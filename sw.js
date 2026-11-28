@@ -16,7 +16,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 

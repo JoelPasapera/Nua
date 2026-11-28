@@ -11,7 +11,7 @@
   let theme = "light";
 
   try {
-    const raw = localStorage.getItem("nua:v1:theme");
+    const raw = localStorage.getItem("nua:v2:theme");
     if (raw !== null) {
       theme = JSON.parse(raw);
     } else if (matchMedia("(prefers-color-scheme: dark)").matches) {

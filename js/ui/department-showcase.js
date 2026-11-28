@@ -49,11 +49,9 @@ function createTile(ctx, department) {
     return null;
   }
 
-  // Con subcategorías se listan; sin ellas, los productos estrella (el conteo ya va aparte).
+  // Las subcategorías orientan; sin ellas basta el conteo.
   const subcategories = (ctx.repository.childrenOf.get(department.id) ?? []).map((child) => child.name);
-  const detail = subcategories.length > 0
-    ? subcategories.join(", ")
-    : featured.map((product) => product.name).slice(0, 2).join(", ");
+  const detail = subcategories.join(", ");
 
   return el("li", {}, [
     el("button", {
@@ -64,7 +62,7 @@ function createTile(ctx, department) {
       el("span", { className: "showcase__collage", attrs: { "aria-hidden": "true" } },
         featured.map((product) => createProductImage(product.thumbnail, { size: 120 }))),
       el("span", { className: "showcase__name", text: department.name }),
-      el("span", { className: "showcase__detail", text: detail }),
+      detail === "" ? null : el("span", { className: "showcase__detail", text: detail }),
       el("span", { className: "showcase__count mono", text: pluralize(total, "producto", "productos") }),
     ]),
   ]);

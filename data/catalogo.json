@@ -1,2784 +1,2034 @@
 {
-  "version": 1,
+  "version": 2,
   "currency": "PEN",
-  "imageCredits": "Imágenes de prueba de DummyJSON (licencia MIT). Sustitúyelas por fotos propias antes de publicar.",
+  "imageCredits": "Renders 3D propios generados con tools/estudio-3d (three.js). Marca Núa.",
   "categories": [
     {
-      "id": "tecnologia",
-      "name": "Tecnología"
+      "id": "jabones",
+      "name": "Jabones y baño"
     },
     {
-      "id": "hogar",
-      "name": "Hogar"
+      "id": "jabon-barra",
+      "name": "Jabones en barra",
+      "parent": "jabones"
     },
     {
-      "id": "electrohogar",
-      "name": "Electrohogar",
-      "parent": "hogar"
+      "id": "jabon-liquido",
+      "name": "Jabón líquido",
+      "parent": "jabones"
     },
     {
-      "id": "cocina",
-      "name": "Cocina",
-      "parent": "hogar"
+      "id": "gel-ducha",
+      "name": "Gel de ducha",
+      "parent": "jabones"
     },
     {
-      "id": "decoracion",
-      "name": "Decoración y muebles",
-      "parent": "hogar"
+      "id": "cabello",
+      "name": "Cuidado del cabello"
     },
     {
-      "id": "moda",
-      "name": "Moda"
+      "id": "shampoo",
+      "name": "Shampoo",
+      "parent": "cabello"
     },
     {
-      "id": "mujer",
-      "name": "Mujer",
-      "parent": "moda"
+      "id": "acondicionador",
+      "name": "Acondicionador",
+      "parent": "cabello"
     },
     {
-      "id": "hombre",
-      "name": "Hombre",
-      "parent": "moda"
+      "id": "tratamientos",
+      "name": "Tratamientos",
+      "parent": "cabello"
     },
     {
-      "id": "infantil",
-      "name": "Niños",
-      "parent": "moda"
+      "id": "desodorantes",
+      "name": "Desodorantes"
     },
     {
-      "id": "calzado",
-      "name": "Calzado",
-      "parent": "moda"
+      "id": "roll-on",
+      "name": "Roll-on",
+      "parent": "desodorantes"
     },
     {
-      "id": "carteras",
-      "name": "Carteras y mochilas",
-      "parent": "moda"
+      "id": "barra",
+      "name": "En barra",
+      "parent": "desodorantes"
     },
     {
-      "id": "accesorios",
-      "name": "Relojes, lentes y joyas",
-      "parent": "moda"
+      "id": "spray",
+      "name": "En spray",
+      "parent": "desodorantes"
     },
     {
-      "id": "belleza",
-      "name": "Belleza"
+      "id": "piel",
+      "name": "Cremas y piel"
     },
     {
-      "id": "deportes",
-      "name": "Deportes"
+      "id": "corporal",
+      "name": "Cuidado corporal",
+      "parent": "piel"
     },
     {
-      "id": "balones",
-      "name": "Balones",
-      "parent": "deportes"
+      "id": "manos",
+      "name": "Manos",
+      "parent": "piel"
     },
     {
-      "id": "raqueta",
-      "name": "Deportes de raqueta",
-      "parent": "deportes"
+      "id": "facial",
+      "name": "Facial",
+      "parent": "piel"
     },
     {
-      "id": "equipamiento",
-      "name": "Equipamiento",
-      "parent": "deportes"
+      "id": "solar",
+      "name": "Protección solar",
+      "parent": "piel"
     },
     {
-      "id": "supermercado",
-      "name": "Supermercado"
+      "id": "afeitado",
+      "name": "Afeitado"
     },
     {
-      "id": "despensa",
-      "name": "Despensa",
-      "parent": "supermercado"
+      "id": "afeitadoras",
+      "name": "Afeitadoras",
+      "parent": "afeitado"
     },
     {
-      "id": "bebidas",
-      "name": "Bebidas",
-      "parent": "supermercado"
+      "id": "espumas",
+      "name": "Espumas y lociones",
+      "parent": "afeitado"
     },
     {
-      "id": "frutas",
-      "name": "Frutas y verduras",
-      "parent": "supermercado"
+      "id": "brochas",
+      "name": "Brochas y accesorios",
+      "parent": "afeitado"
+    },
+    {
+      "id": "toallas",
+      "name": "Toallas y accesorios"
+    },
+    {
+      "id": "toallas-bano",
+      "name": "Toallas",
+      "parent": "toallas"
+    },
+    {
+      "id": "esponjas",
+      "name": "Esponjas",
+      "parent": "toallas"
+    },
+    {
+      "id": "toallitas",
+      "name": "Toallitas húmedas",
+      "parent": "toallas"
+    },
+    {
+      "id": "bucal",
+      "name": "Higiene bucal"
+    },
+    {
+      "id": "packs",
+      "name": "Packs y regalos"
     }
   ],
   "products": [
     {
       "id": "p001",
-      "slug": "aro-de-luz-led-con-tripode",
-      "name": "Aro de luz LED con trípode",
-      "brand": "Enfoque",
-      "category": "tecnologia",
-      "price": 8990,
-      "rating": 3.55,
-      "reviews": 299,
-      "stock": 34,
-      "createdAt": "2026-01-04",
-      "tags": [
-        "aro de luz",
-        "tiktok",
-        "streaming",
-        "selfie",
-        "led"
-      ],
-      "description": "Aro de 26 cm con tres tonos de luz y diez niveles de brillo. El trípode sube hasta 1,7 m y trae soporte para celular: ideal para videos, clases y reuniones.",
-      "specs": [
-        [
-          "Diámetro",
-          "26 cm"
-        ],
-        [
-          "Altura máxima",
-          "1,7 m"
-        ],
-        [
-          "Alimentación",
-          "USB"
-        ],
-        [
-          "Garantía",
-          "6 meses"
-        ]
-      ],
-      "thumbnail": "assets/productos/aro-de-luz-led-con-tripode/miniatura.webp",
-      "images": [
-        "assets/productos/aro-de-luz-led-con-tripode/1.webp"
-      ],
-      "compareAt": 11990
-    },
-    {
-      "id": "p002",
-      "slug": "tripode-con-soporte-para-celular",
-      "name": "Trípode con soporte para celular",
-      "brand": "Enfoque",
-      "category": "tecnologia",
-      "price": 4990,
-      "rating": 4.43,
-      "reviews": 262,
-      "stock": 58,
-      "createdAt": "2026-08-18",
-      "tags": [
-        "trípode",
-        "celular",
-        "fotografía",
-        "video"
-      ],
-      "description": "Trípode compacto de aluminio con cabezal giratorio de 360° y pinza para celulares de hasta 7 pulgadas. Se pliega y cabe en la mochila.",
-      "specs": [
-        [
-          "Altura",
-          "25 a 105 cm"
-        ],
-        [
-          "Material",
-          "Aluminio"
-        ],
-        [
-          "Compatibilidad",
-          "Celulares de 4,7 a 7 pulgadas"
-        ]
-      ],
-      "thumbnail": "assets/productos/tripode-con-soporte-para-celular/miniatura.webp",
-      "hoverThumbnail": "assets/productos/tripode-con-soporte-para-celular/miniatura-2.webp",
-      "images": [
-        "assets/productos/tripode-con-soporte-para-celular/1.webp",
-        "assets/productos/tripode-con-soporte-para-celular/2.webp"
-      ],
-      "compareAt": 6990
-    },
-    {
-      "id": "p003",
-      "slug": "palo-selfie-bluetooth",
-      "name": "Palo selfie con control Bluetooth",
-      "brand": "Enfoque",
-      "category": "tecnologia",
-      "price": 3990,
-      "rating": 3.88,
-      "reviews": 336,
-      "stock": 72,
-      "createdAt": "2026-04-18",
-      "tags": [
-        "palo selfie",
-        "bluetooth",
-        "viaje",
-        "celular"
-      ],
-      "description": "Extensible hasta 80 cm con control remoto Bluetooth desmontable. Funciona con Android y iPhone sin instalar nada.",
-      "specs": [
-        [
-          "Longitud",
-          "19 a 80 cm"
-        ],
-        [
-          "Conexión",
-          "Bluetooth 5.0"
-        ],
-        [
-          "Batería del control",
-          "Recargable, 30 días"
-        ]
-      ],
-      "thumbnail": "assets/productos/palo-selfie-bluetooth/miniatura.webp",
-      "images": [
-        "assets/productos/palo-selfie-bluetooth/1.webp"
-      ]
-    },
-    {
-      "id": "p004",
-      "slug": "tripode-profesional-para-camara",
-      "name": "Trípode profesional para cámara con ruedas",
-      "brand": "Enfoque",
-      "category": "tecnologia",
-      "price": 59990,
+      "slug": "jabon-artesanal-en-barra",
+      "name": "Jabón artesanal en barra 100 g",
+      "brand": "Núa Botánica",
+      "category": "jabon-barra",
+      "price": 1290,
       "rating": 4.4,
-      "reviews": 373,
-      "stock": 0,
-      "createdAt": "2026-08-04",
+      "reviews": 73,
+      "stock": 120,
+      "createdAt": "2026-06-17",
       "tags": [
-        "trípode",
-        "cámara",
-        "producción",
-        "estudio"
+        "jabón",
+        "artesanal",
+        "natural",
+        "glicerina",
+        "barra"
       ],
-      "description": "Trípode de estudio con cabezal fluido y base con ruedas bloqueables, para cámaras de hasta 8 kg en producciones y transmisiones.",
+      "description": "Elaborado en frío con aceites vegetales y glicerina natural. Limpia sin resecar y deja la piel suave. Envuelto en papel kraft compostable.",
       "specs": [
         [
-          "Carga máxima",
-          "8 kg"
+          "Peso",
+          "100 g"
         ],
         [
-          "Altura",
-          "75 a 180 cm"
+          "Elaboración",
+          "Proceso en frío"
         ],
         [
-          "Cabezal",
-          "Fluido, 360°"
-        ]
-      ],
-      "thumbnail": "assets/productos/tripode-profesional-para-camara/miniatura.webp",
-      "images": [
-        "assets/productos/tripode-profesional-para-camara/1.webp"
-      ]
-    },
-    {
-      "id": "p005",
-      "slug": "licuadora-vaso-de-vidrio-1-5-l",
-      "name": "Licuadora con vaso de vidrio 1,5 L",
-      "brand": "Hogara",
-      "category": "electrohogar",
-      "price": 18990,
-      "rating": 4.56,
-      "reviews": 216,
-      "stock": 24,
-      "createdAt": "2026-03-18",
-      "tags": [
-        "licuadora",
-        "batidos",
-        "jugos",
-        "cocina"
-      ],
-      "description": "Motor de 700 W, cinco velocidades y función pulso para picar hielo. Vaso de vidrio templado con medidas grabadas y cuchillas de acero desmontables.",
-      "specs": [
-        [
-          "Potencia",
-          "700 W"
-        ],
-        [
-          "Capacidad",
-          "1,5 L"
-        ],
-        [
-          "Velocidades",
-          "5 + pulso"
-        ],
-        [
-          "Garantía",
-          "1 año"
-        ]
-      ],
-      "thumbnail": "assets/productos/licuadora-vaso-de-vidrio-1-5-l/miniatura.webp",
-      "hoverThumbnail": "assets/productos/licuadora-vaso-de-vidrio-1-5-l/miniatura-2.webp",
-      "images": [
-        "assets/productos/licuadora-vaso-de-vidrio-1-5-l/1.webp",
-        "assets/productos/licuadora-vaso-de-vidrio-1-5-l/2.webp",
-        "assets/productos/licuadora-vaso-de-vidrio-1-5-l/3.webp",
-        "assets/productos/licuadora-vaso-de-vidrio-1-5-l/4.webp"
-      ],
-      "compareAt": 22990
-    },
-    {
-      "id": "p006",
-      "slug": "horno-microondas-20-l",
-      "name": "Horno microondas 20 L",
-      "brand": "Hogara",
-      "category": "electrohogar",
-      "price": 32990,
-      "rating": 4.82,
-      "reviews": 351,
-      "stock": 12,
-      "createdAt": "2026-01-04",
-      "tags": [
-        "microondas",
-        "horno",
-        "cocina",
-        "electrodoméstico"
-      ],
-      "description": "Seis niveles de potencia, descongelado por peso y temporizador de 30 minutos. Plato giratorio de 25 cm y puerta con cierre seguro.",
-      "specs": [
-        [
-          "Capacidad",
-          "20 L"
-        ],
-        [
-          "Potencia",
-          "700 W"
-        ],
-        [
-          "Controles",
-          "Perillas"
-        ],
-        [
-          "Garantía",
-          "1 año"
-        ]
-      ],
-      "thumbnail": "assets/productos/horno-microondas-20-l/miniatura.webp",
-      "hoverThumbnail": "assets/productos/horno-microondas-20-l/miniatura-2.webp",
-      "images": [
-        "assets/productos/horno-microondas-20-l/1.webp",
-        "assets/productos/horno-microondas-20-l/2.webp",
-        "assets/productos/horno-microondas-20-l/3.webp",
-        "assets/productos/horno-microondas-20-l/4.webp"
-      ],
-      "compareAt": 37990
-    },
-    {
-      "id": "p007",
-      "slug": "cocina-de-induccion-4-zonas",
-      "name": "Cocina de inducción de 4 zonas",
-      "brand": "Hogara",
-      "category": "electrohogar",
-      "price": 89990,
-      "rating": 4.11,
-      "reviews": 401,
-      "stock": 5,
-      "createdAt": "2026-10-04",
-      "tags": [
-        "cocina",
-        "inducción",
-        "vitrocerámica",
-        "electrodoméstico"
-      ],
-      "description": "Superficie vitrocerámica de cuatro zonas con control táctil, nueve niveles y bloqueo para niños. Calienta más rápido que el gas y se limpia con un paño.",
-      "specs": [
-        [
-          "Zonas",
-          "4"
-        ],
-        [
-          "Potencia total",
-          "6 800 W"
-        ],
-        [
-          "Control",
-          "Táctil"
-        ],
-        [
-          "Garantía",
-          "2 años"
-        ]
-      ],
-      "thumbnail": "assets/productos/cocina-de-induccion-4-zonas/miniatura.webp",
-      "hoverThumbnail": "assets/productos/cocina-de-induccion-4-zonas/miniatura-2.webp",
-      "images": [
-        "assets/productos/cocina-de-induccion-4-zonas/1.webp",
-        "assets/productos/cocina-de-induccion-4-zonas/2.webp",
-        "assets/productos/cocina-de-induccion-4-zonas/3.webp",
-        "assets/productos/cocina-de-induccion-4-zonas/4.webp"
-      ]
-    },
-    {
-      "id": "p008",
-      "slug": "batidora-de-mano-600-w",
-      "name": "Batidora de mano 600 W",
-      "brand": "Hogara",
-      "category": "electrohogar",
-      "price": 9990,
-      "rating": 3.86,
-      "reviews": 166,
-      "stock": 40,
-      "createdAt": "2026-05-18",
-      "tags": [
-        "batidora",
-        "mixer",
-        "sopas",
-        "cocina"
-      ],
-      "description": "Pie de acero desmontable para triturar sopas, cremas y purés directamente en la olla. Dos velocidades y mango antideslizante.",
-      "specs": [
-        [
-          "Potencia",
-          "600 W"
-        ],
-        [
-          "Pie",
-          "Acero inoxidable"
-        ],
-        [
-          "Velocidades",
-          "2"
-        ],
-        [
-          "Garantía",
-          "1 año"
-        ]
-      ],
-      "thumbnail": "assets/productos/batidora-de-mano-600-w/miniatura.webp",
-      "images": [
-        "assets/productos/batidora-de-mano-600-w/1.webp"
-      ]
-    },
-    {
-      "id": "p009",
-      "slug": "sarten-antiadherente-28-cm",
-      "name": "Sartén antiadherente 28 cm",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 6990,
-      "rating": 3.9,
-      "reviews": 425,
-      "stock": 60,
-      "createdAt": "2026-08-04",
-      "tags": [
-        "sartén",
-        "antiadherente",
-        "inducción"
-      ],
-      "description": "Recubrimiento antiadherente libre de PFOA y base apta para inducción, gas y vitrocerámica. El mango ergonómico no se calienta.",
-      "specs": [
-        [
-          "Diámetro",
-          "28 cm"
-        ],
-        [
-          "Material",
-          "Aluminio forjado"
-        ],
-        [
-          "Apta para",
-          "Todo tipo de cocinas"
-        ]
-      ],
-      "thumbnail": "assets/productos/sarten-antiadherente-28-cm/miniatura.webp",
-      "images": [
-        "assets/productos/sarten-antiadherente-28-cm/1.webp"
-      ],
-      "compareAt": 8990
-    },
-    {
-      "id": "p010",
-      "slug": "olla-de-acero-con-tapa-de-vidrio-6-l",
-      "name": "Olla de acero con tapa de vidrio 6 L",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 11990,
-      "rating": 3.22,
-      "reviews": 116,
-      "stock": 30,
-      "createdAt": "2026-07-18",
-      "tags": [
-        "olla",
-        "acero inoxidable",
-        "inducción"
-      ],
-      "description": "Fondo de triple capa que reparte el calor y evita que se pegue el arroz. Tapa de vidrio templado con salida de vapor.",
-      "specs": [
-        [
-          "Capacidad",
-          "6 L"
-        ],
-        [
-          "Fondo",
-          "Triple capa"
-        ],
-        [
-          "Apta para",
-          "Todo tipo de cocinas"
-        ]
-      ],
-      "thumbnail": "assets/productos/olla-de-acero-con-tapa-de-vidrio-6-l/miniatura.webp",
-      "images": [
-        "assets/productos/olla-de-acero-con-tapa-de-vidrio-6-l/1.webp"
-      ]
-    },
-    {
-      "id": "p011",
-      "slug": "wok-de-acero-al-carbono-32-cm",
-      "name": "Wok de acero al carbono 32 cm",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 8990,
-      "rating": 4.05,
-      "reviews": 253,
-      "stock": 22,
-      "createdAt": "2026-07-04",
-      "tags": [
-        "wok",
-        "saltado",
-        "acero al carbono"
-      ],
-      "description": "Calienta rápido y parejo para saltear a fuego alto: el lomo saltado sale como en restaurante. Mango de madera y asa auxiliar.",
-      "specs": [
-        [
-          "Diámetro",
-          "32 cm"
-        ],
-        [
-          "Material",
-          "Acero al carbono"
-        ],
-        [
-          "Mango",
-          "Madera"
-        ]
-      ],
-      "thumbnail": "assets/productos/wok-de-acero-al-carbono-32-cm/miniatura.webp",
-      "images": [
-        "assets/productos/wok-de-acero-al-carbono-32-cm/1.webp"
-      ]
-    },
-    {
-      "id": "p012",
-      "slug": "cuchillo-de-chef-20-cm",
-      "name": "Cuchillo de chef 20 cm",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 5990,
-      "rating": 3.26,
-      "reviews": 277,
-      "stock": 45,
-      "createdAt": "2026-05-04",
-      "tags": [
-        "cuchillo",
-        "chef",
-        "acero"
-      ],
-      "description": "Hoja de acero inoxidable con filo pulido y mango de madera remachado. Para picar, filetear y cortar en juliana.",
-      "specs": [
-        [
-          "Hoja",
-          "20 cm"
-        ],
-        [
-          "Acero",
-          "Inoxidable de alto carbono"
-        ],
-        [
-          "Mango",
-          "Madera"
-        ]
-      ],
-      "thumbnail": "assets/productos/cuchillo-de-chef-20-cm/miniatura.webp",
-      "images": [
-        "assets/productos/cuchillo-de-chef-20-cm/1.webp"
-      ]
-    },
-    {
-      "id": "p013",
-      "slug": "tabla-de-picar-de-bambu",
-      "name": "Tabla de picar de bambú",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 3990,
-      "rating": 3.7,
-      "reviews": 290,
-      "stock": 80,
-      "createdAt": "2026-10-18",
-      "tags": [
-        "tabla de picar",
-        "bambú",
-        "madera"
-      ],
-      "description": "Bambú macizo que no daña el filo de los cuchillos y resiste la humedad. Bordes redondeados y acabado con aceite vegetal.",
-      "specs": [
-        [
-          "Medidas",
-          "40 × 25 cm"
-        ],
-        [
-          "Grosor",
-          "1,8 cm"
-        ],
-        [
-          "Material",
-          "Bambú"
-        ]
-      ],
-      "thumbnail": "assets/productos/tabla-de-picar-de-bambu/miniatura.webp",
-      "images": [
-        "assets/productos/tabla-de-picar-de-bambu/1.webp"
-      ]
-    },
-    {
-      "id": "p014",
-      "slug": "lonchera-de-acero-de-3-pisos",
-      "name": "Lonchera de acero de 3 pisos",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 5490,
-      "rating": 4.93,
-      "reviews": 314,
-      "stock": 50,
-      "createdAt": "2026-08-18",
-      "tags": [
-        "lonchera",
-        "tupper",
-        "trabajo",
-        "colegio"
-      ],
-      "description": "Tres recipientes apilables de acero inoxidable con asa y cierre lateral. Lleva el segundo, el arroz y el postre sin que se mezclen.",
-      "specs": [
-        [
-          "Capacidad",
-          "3 × 600 ml"
-        ],
-        [
-          "Material",
-          "Acero inoxidable"
+          "Piel",
+          "Todo tipo de piel"
         ],
         [
           "Libre de",
-          "BPA"
+          "Parabenos y sulfatos"
         ]
       ],
-      "thumbnail": "assets/productos/lonchera-de-acero-de-3-pisos/miniatura.webp",
+      "thumbnail": "assets/productos/jabon-artesanal-en-barra/lavanda-min.webp",
+      "hoverThumbnail": "assets/productos/jabon-artesanal-en-barra/grupo-min.webp",
       "images": [
-        "assets/productos/lonchera-de-acero-de-3-pisos/1.webp"
+        "assets/productos/jabon-artesanal-en-barra/lavanda.webp",
+        "assets/productos/jabon-artesanal-en-barra/grupo.webp"
       ],
-      "compareAt": 6490
-    },
-    {
-      "id": "p015",
-      "slug": "especiero-giratorio-4-frascos",
-      "name": "Especiero giratorio con 4 frascos",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 4990,
-      "rating": 4.87,
-      "reviews": 190,
-      "stock": 35,
-      "createdAt": "2026-03-18",
-      "tags": [
-        "especiero",
-        "condimentos",
-        "organizador"
-      ],
-      "description": "Base giratoria con cuatro frascos de vidrio y tapas dosificadoras de acero. Tus condimentos a mano y ordenados.",
-      "specs": [
-        [
-          "Frascos",
-          "4 de vidrio"
-        ],
-        [
-          "Tapas",
-          "Acero inoxidable"
-        ],
-        [
-          "Base",
-          "Giratoria"
-        ]
-      ],
-      "thumbnail": "assets/productos/especiero-giratorio-4-frascos/miniatura.webp",
-      "images": [
-        "assets/productos/especiero-giratorio-4-frascos/1.webp"
-      ]
-    },
-    {
-      "id": "p016",
-      "slug": "exprimidor-de-citricos-con-jarra",
-      "name": "Exprimidor de cítricos con jarra",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 2490,
-      "rating": 4.63,
-      "reviews": 327,
-      "stock": 90,
-      "createdAt": "2026-03-04",
-      "tags": [
-        "exprimidor",
-        "limón",
-        "jugo"
-      ],
-      "description": "Cono para naranjas y limones sobre una jarra con pico vertedor. Retiene las pepas y se lava en un minuto.",
-      "specs": [
-        [
-          "Capacidad",
-          "500 ml"
-        ],
-        [
-          "Material",
-          "Plástico libre de BPA y vidrio"
-        ]
-      ],
-      "thumbnail": "assets/productos/exprimidor-de-citricos-con-jarra/miniatura.webp",
-      "images": [
-        "assets/productos/exprimidor-de-citricos-con-jarra/1.webp"
-      ]
-    },
-    {
-      "id": "p017",
-      "slug": "taza-termica-negra-350-ml",
-      "name": "Taza térmica negra 350 ml",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 2990,
-      "rating": 4.46,
-      "reviews": 142,
-      "stock": 120,
-      "createdAt": "2026-07-18",
-      "tags": [
-        "taza",
-        "café",
-        "térmica"
-      ],
-      "description": "Doble pared que mantiene el café caliente y no quema la mano. Acabado mate antideslizante.",
-      "specs": [
-        [
-          "Capacidad",
-          "350 ml"
-        ],
-        [
-          "Material",
-          "Acero inoxidable"
-        ],
-        [
-          "Apta para",
-          "Lavavajillas"
-        ]
-      ],
-      "thumbnail": "assets/productos/taza-termica-negra-350-ml/miniatura.webp",
-      "hoverThumbnail": "assets/productos/taza-termica-negra-350-ml/miniatura-2.webp",
-      "images": [
-        "assets/productos/taza-termica-negra-350-ml/1.webp",
-        "assets/productos/taza-termica-negra-350-ml/2.webp"
-      ]
-    },
-    {
-      "id": "p018",
-      "slug": "bandeja-de-madera-con-asas",
-      "name": "Bandeja de madera con asas",
-      "brand": "Cocina Viva",
-      "category": "cocina",
-      "price": 5990,
-      "rating": 4.62,
-      "reviews": 264,
-      "stock": 25,
-      "createdAt": "2026-10-18",
-      "tags": [
-        "bandeja",
-        "madera",
-        "desayuno"
-      ],
-      "description": "Para servir el desayuno en la cama o llevar el piqueo a la sala. Madera laqueada con asas recortadas.",
-      "specs": [
-        [
-          "Medidas",
-          "45 × 30 cm"
-        ],
-        [
-          "Material",
-          "MDF con chapa de madera"
-        ]
-      ],
-      "thumbnail": "assets/productos/bandeja-de-madera-con-asas/miniatura.webp",
-      "images": [
-        "assets/productos/bandeja-de-madera-con-asas/1.webp"
-      ]
-    },
-    {
-      "id": "p019",
-      "slug": "lampara-de-mesa-clasica",
-      "name": "Lámpara de mesa clásica",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 12990,
-      "rating": 3.55,
-      "reviews": 68,
-      "stock": 18,
-      "createdAt": "2026-11-18",
-      "tags": [
-        "lámpara",
-        "iluminación",
-        "dormitorio"
-      ],
-      "description": "Pantalla de tela plisada y base de resina con acabado bronce. Luz cálida para el velador o la sala.",
-      "specs": [
-        [
-          "Altura",
-          "58 cm"
-        ],
-        [
-          "Foco",
-          "E27, no incluido"
-        ],
-        [
-          "Cable",
-          "1,5 m"
-        ]
-      ],
-      "thumbnail": "assets/productos/lampara-de-mesa-clasica/miniatura.webp",
-      "images": [
-        "assets/productos/lampara-de-mesa-clasica/1.webp"
-      ]
-    },
-    {
-      "id": "p020",
-      "slug": "maceta-de-ceramica-con-planta",
-      "name": "Maceta de cerámica con planta artificial",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 7990,
-      "rating": 3.01,
-      "reviews": 31,
-      "stock": 26,
-      "createdAt": "2026-08-04",
-      "tags": [
-        "planta",
-        "maceta",
-        "decoración"
-      ],
-      "description": "Planta artificial de hojas densas en maceta de cerámica gris. Verde todo el año, sin riego.",
-      "specs": [
-        [
-          "Altura",
-          "35 cm"
-        ],
-        [
-          "Maceta",
-          "Cerámica"
-        ]
-      ],
-      "thumbnail": "assets/productos/maceta-de-ceramica-con-planta/miniatura.webp",
-      "hoverThumbnail": "assets/productos/maceta-de-ceramica-con-planta/miniatura-2.webp",
-      "images": [
-        "assets/productos/maceta-de-ceramica-con-planta/1.webp",
-        "assets/productos/maceta-de-ceramica-con-planta/2.webp",
-        "assets/productos/maceta-de-ceramica-con-planta/3.webp",
-        "assets/productos/maceta-de-ceramica-con-planta/4.webp"
-      ]
-    },
-    {
-      "id": "p021",
-      "slug": "planta-decorativa-con-base-metalica",
-      "name": "Planta decorativa con base metálica",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 9990,
-      "rating": 4.67,
-      "reviews": 414,
-      "stock": 14,
-      "createdAt": "2026-04-18",
-      "tags": [
-        "planta",
-        "base",
-        "decoración"
-      ],
-      "description": "Maceta elevada sobre una base de metal negro: da altura y color a cualquier rincón.",
-      "specs": [
-        [
-          "Altura total",
-          "80 cm"
-        ],
-        [
-          "Base",
-          "Metal con pintura epoxi"
-        ]
-      ],
-      "thumbnail": "assets/productos/planta-decorativa-con-base-metalica/miniatura.webp",
-      "hoverThumbnail": "assets/productos/planta-decorativa-con-base-metalica/miniatura-2.webp",
-      "images": [
-        "assets/productos/planta-decorativa-con-base-metalica/1.webp",
-        "assets/productos/planta-decorativa-con-base-metalica/2.webp",
-        "assets/productos/planta-decorativa-con-base-metalica/3.webp"
-      ],
-      "compareAt": 12990
-    },
-    {
-      "id": "p022",
-      "slug": "portarretratos-arbol-familiar",
-      "name": "Portarretratos árbol familiar (10 fotos)",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 8990,
-      "rating": 4.53,
-      "reviews": 377,
-      "stock": 20,
-      "createdAt": "2026-01-04",
-      "tags": [
-        "portarretratos",
-        "fotos",
-        "regalo",
-        "pared"
-      ],
-      "description": "Diez marcos de distintos tamaños y un árbol de vinilo para armar tu pared de recuerdos. Incluye plantilla de montaje.",
-      "specs": [
-        [
-          "Marcos",
-          "10"
-        ],
-        [
-          "Medida total",
-          "120 × 90 cm"
-        ]
-      ],
-      "thumbnail": "assets/productos/portarretratos-arbol-familiar/miniatura.webp",
-      "images": [
-        "assets/productos/portarretratos-arbol-familiar/1.webp"
-      ]
-    },
-    {
-      "id": "p023",
-      "slug": "mesa-de-noche-de-cerezo",
-      "name": "Mesa de noche de cerezo",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 44990,
-      "rating": 3.6,
-      "reviews": 70,
-      "stock": 6,
-      "createdAt": "2026-02-18",
-      "tags": [
-        "velador",
-        "mesa de noche",
-        "dormitorio",
-        "mueble"
-      ],
-      "description": "Velador de madera con acabado cerezo, cajón con corredera y repisa abierta.",
-      "specs": [
-        [
-          "Medidas",
-          "55 × 45 × 40 cm"
-        ],
-        [
-          "Material",
-          "Madera y MDF"
-        ],
-        [
-          "Armado",
-          "Incluido en Lima"
-        ]
-      ],
-      "thumbnail": "assets/productos/mesa-de-noche-de-cerezo/miniatura.webp",
-      "hoverThumbnail": "assets/productos/mesa-de-noche-de-cerezo/miniatura-2.webp",
-      "images": [
-        "assets/productos/mesa-de-noche-de-cerezo/1.webp",
-        "assets/productos/mesa-de-noche-de-cerezo/2.webp",
-        "assets/productos/mesa-de-noche-de-cerezo/3.webp"
-      ]
-    },
-    {
-      "id": "p024",
-      "slug": "silla-colgante-tipo-huevo",
-      "name": "Silla colgante tipo huevo",
-      "brand": "Nido",
-      "category": "decoracion",
-      "price": 79990,
-      "rating": 3.16,
-      "reviews": 340,
-      "stock": 4,
-      "createdAt": "2026-08-18",
-      "tags": [
-        "silla colgante",
-        "terraza",
-        "jardín",
-        "mueble"
-      ],
-      "description": "Silla de ratán sintético con cojín, soporte de acero incluido. Resiste sol y lluvia.",
-      "specs": [
-        [
-          "Carga máxima",
-          "120 kg"
-        ],
-        [
-          "Altura",
-          "195 cm"
-        ],
-        [
-          "Material",
-          "Ratán sintético y acero"
-        ]
-      ],
-      "thumbnail": "assets/productos/silla-colgante-tipo-huevo/miniatura.webp",
-      "hoverThumbnail": "assets/productos/silla-colgante-tipo-huevo/miniatura-2.webp",
-      "images": [
-        "assets/productos/silla-colgante-tipo-huevo/1.webp",
-        "assets/productos/silla-colgante-tipo-huevo/2.webp",
-        "assets/productos/silla-colgante-tipo-huevo/3.webp"
-      ],
-      "compareAt": 94990
-    },
-    {
-      "id": "p025",
-      "slug": "vestido-largo-estampado-de-hojas",
-      "name": "Vestido largo estampado de hojas",
-      "brand": "Lúcuma",
-      "category": "mujer",
-      "price": 11990,
-      "rating": 4.77,
-      "reviews": 160,
-      "stock": 30,
-      "createdAt": "2026-10-18",
-      "tags": [
-        "vestido",
-        "verano",
-        "estampado"
-      ],
-      "description": "Vestido largo de viscosa con hombros descubiertos y estampado tropical. Fresco y ligero para el verano.",
-      "specs": [
-        [
-          "Material",
-          "100 % viscosa"
-        ],
-        [
-          "Largo",
-          "Hasta el tobillo"
-        ],
-        [
-          "Cuidado",
-          "Lavar a mano"
-        ]
-      ],
-      "thumbnail": "assets/productos/vestido-largo-estampado-de-hojas/miniatura.webp",
-      "hoverThumbnail": "assets/productos/vestido-largo-estampado-de-hojas/miniatura-2.webp",
-      "images": [
-        "assets/productos/vestido-largo-estampado-de-hojas/1.webp",
-        "assets/productos/vestido-largo-estampado-de-hojas/2.webp",
-        "assets/productos/vestido-largo-estampado-de-hojas/3.webp",
-        "assets/productos/vestido-largo-estampado-de-hojas/4.webp"
-      ],
-      "compareAt": 14990,
-      "variantName": "Talla",
+      "variantName": "Aroma",
       "variants": [
         {
-          "id": "s",
-          "label": "S"
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/jabon-artesanal-en-barra/lavanda.webp",
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/lavanda-min.webp",
+          "color": "#7f6bbd"
         },
         {
-          "id": "m",
-          "label": "M"
+          "id": "avena",
+          "label": "Avena y miel",
+          "image": "assets/productos/jabon-artesanal-en-barra/avena.webp",
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/avena-min.webp",
+          "color": "#b8893f"
         },
         {
-          "id": "l",
-          "label": "L"
+          "id": "carbon",
+          "label": "Carbón activado",
+          "image": "assets/productos/jabon-artesanal-en-barra/carbon.webp",
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/carbon-min.webp",
+          "color": "#5fc4a6"
         },
         {
-          "id": "xl",
-          "label": "XL"
+          "id": "rosa",
+          "label": "Rosa mosqueta",
+          "image": "assets/productos/jabon-artesanal-en-barra/rosa.webp",
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/rosa-min.webp",
+          "color": "#c85a6a"
+        },
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/jabon-artesanal-en-barra/coco.webp",
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/coco-min.webp",
+          "color": "#a67c52"
         }
       ]
     },
     {
-      "id": "p026",
-      "slug": "vestido-camisero-de-lino",
-      "name": "Vestido camisero de lino",
-      "brand": "Lúcuma",
-      "category": "mujer",
-      "price": 13990,
-      "rating": 4.4,
-      "reviews": 197,
-      "stock": 20,
-      "createdAt": "2026-03-04",
+      "id": "p002",
+      "slug": "jabon-exfoliante-de-cafe",
+      "name": "Jabón exfoliante de café 120 g",
+      "brand": "Núa Botánica",
+      "category": "jabon-barra",
+      "price": 1590,
+      "rating": 4.7,
+      "reviews": 348,
+      "stock": 60,
+      "createdAt": "2026-10-03",
       "tags": [
-        "vestido",
-        "lino",
-        "oficina"
+        "jabón",
+        "exfoliante",
+        "café",
+        "barra"
       ],
-      "description": "Corte recto con botonadura delantera completa. Lino que respira, para la oficina o un almuerzo.",
+      "description": "Con café molido que exfolia suavemente y activa la circulación. Ideal para codos, rodillas y pies.",
+      "specs": [
+        [
+          "Peso",
+          "120 g"
+        ],
+        [
+          "Exfoliante",
+          "Café molido"
+        ],
+        [
+          "Uso",
+          "2 a 3 veces por semana"
+        ]
+      ],
+      "thumbnail": "assets/productos/jabon-exfoliante-de-cafe/unica-min.webp",
+      "hoverThumbnail": "assets/productos/jabon-exfoliante-de-cafe/detalle-min.webp",
+      "images": [
+        "assets/productos/jabon-exfoliante-de-cafe/unica.webp",
+        "assets/productos/jabon-exfoliante-de-cafe/detalle.webp"
+      ],
+      "compareAt": 1890
+    },
+    {
+      "id": "p003",
+      "slug": "jabon-liquido-para-manos-300-ml",
+      "name": "Jabón líquido para manos 300 ml",
+      "brand": "Núa Botánica",
+      "category": "jabon-liquido",
+      "price": 1690,
+      "rating": 4.7,
+      "reviews": 76,
+      "stock": 90,
+      "createdAt": "2026-09-03",
+      "tags": [
+        "jabón líquido",
+        "manos",
+        "dosificador",
+        "antibacterial"
+      ],
+      "description": "Fórmula cremosa con glicerina que limpia a fondo y cuida las manos aunque las laves muchas veces al día. Dosificador que no gotea.",
+      "specs": [
+        [
+          "Contenido",
+          "300 ml"
+        ],
+        [
+          "Dosificador",
+          "Bomba"
+        ],
+        [
+          "pH",
+          "Neutro"
+        ]
+      ],
+      "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/aloe-min.webp",
+      "hoverThumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/jabon-liquido-para-manos-300-ml/aloe.webp",
+        "assets/productos/jabon-liquido-para-manos-300-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/jabon-liquido-para-manos-300-ml/aloe.webp",
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/aloe-min.webp",
+          "color": "#5e9e2c"
+        },
+        {
+          "id": "citricos",
+          "label": "Cítricos",
+          "image": "assets/productos/jabon-liquido-para-manos-300-ml/citricos.webp",
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/citricos-min.webp",
+          "color": "#e08a1e"
+        },
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/jabon-liquido-para-manos-300-ml/lavanda.webp",
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        }
+      ]
+    },
+    {
+      "id": "p004",
+      "slug": "recarga-jabon-liquido-1-l",
+      "name": "Recarga de jabón líquido 1 L",
+      "brand": "Núa Botánica",
+      "category": "jabon-liquido",
+      "price": 2990,
+      "rating": 4.4,
+      "reviews": 73,
+      "stock": 45,
+      "createdAt": "2026-06-17",
+      "tags": [
+        "jabón líquido",
+        "recarga",
+        "ahorro",
+        "manos"
+      ],
+      "description": "Rinde para tres llenados del dosificador y genera menos plástico. Misma fórmula cremosa con glicerina.",
+      "specs": [
+        [
+          "Contenido",
+          "1 L"
+        ],
+        [
+          "Rinde",
+          "3 recargas de 300 ml"
+        ]
+      ],
+      "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/aloe-min.webp",
+      "hoverThumbnail": "assets/productos/recarga-jabon-liquido-1-l/grupo-min.webp",
+      "images": [
+        "assets/productos/recarga-jabon-liquido-1-l/aloe.webp",
+        "assets/productos/recarga-jabon-liquido-1-l/grupo.webp"
+      ],
+      "compareAt": 3490,
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/recarga-jabon-liquido-1-l/aloe.webp",
+          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/aloe-min.webp",
+          "color": "#5e9e2c"
+        },
+        {
+          "id": "citricos",
+          "label": "Cítricos",
+          "image": "assets/productos/recarga-jabon-liquido-1-l/citricos.webp",
+          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/citricos-min.webp",
+          "color": "#e08a1e"
+        }
+      ]
+    },
+    {
+      "id": "p005",
+      "slug": "gel-de-ducha-500-ml",
+      "name": "Gel de ducha 500 ml",
+      "brand": "Núa Botánica",
+      "category": "gel-ducha",
+      "price": 2190,
+      "rating": 4.2,
+      "reviews": 24,
+      "stock": 110,
+      "createdAt": "2026-08-03",
+      "tags": [
+        "gel de ducha",
+        "baño",
+        "espuma",
+        "hidratante"
+      ],
+      "description": "Espuma abundante y suave que limpia sin resecar. Con extracto de aloe y vitamina E. Aroma que dura en la piel.",
+      "specs": [
+        [
+          "Contenido",
+          "500 ml"
+        ],
+        [
+          "Con",
+          "Aloe vera y vitamina E"
+        ],
+        [
+          "pH",
+          "5,5"
+        ]
+      ],
+      "thumbnail": "assets/productos/gel-de-ducha-500-ml/coco-min.webp",
+      "hoverThumbnail": "assets/productos/gel-de-ducha-500-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/gel-de-ducha-500-ml/coco.webp",
+        "assets/productos/gel-de-ducha-500-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/gel-de-ducha-500-ml/coco.webp",
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/coco-min.webp",
+          "color": "#a67c52"
+        },
+        {
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/gel-de-ducha-500-ml/menta.webp",
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/menta-min.webp",
+          "color": "#2f9e83"
+        },
+        {
+          "id": "citricos",
+          "label": "Cítricos",
+          "image": "assets/productos/gel-de-ducha-500-ml/citricos.webp",
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/citricos-min.webp",
+          "color": "#e08a1e"
+        },
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/gel-de-ducha-500-ml/lavanda.webp",
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        }
+      ]
+    },
+    {
+      "id": "p006",
+      "slug": "gel-de-ducha-hombre-sport-400-ml",
+      "name": "Gel de ducha hombre Sport 400 ml",
+      "brand": "Núa Men",
+      "category": "gel-ducha",
+      "price": 2190,
+      "rating": 4.9,
+      "reviews": 342,
+      "stock": 70,
+      "createdAt": "2026-06-03",
+      "tags": [
+        "gel de ducha",
+        "hombre",
+        "sport",
+        "3 en 1"
+      ],
+      "description": "Tres en uno: cuerpo, cabello y rostro. Notas frescas y amaderadas que te acompañan todo el día.",
+      "specs": [
+        [
+          "Contenido",
+          "400 ml"
+        ],
+        [
+          "Uso",
+          "Cuerpo, cabello y rostro"
+        ]
+      ],
+      "thumbnail": "assets/productos/gel-de-ducha-hombre-sport-400-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/gel-de-ducha-hombre-sport-400-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/gel-de-ducha-hombre-sport-400-ml/unica.webp",
+        "assets/productos/gel-de-ducha-hombre-sport-400-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p007",
+      "slug": "shampoo-sin-sulfatos-400-ml",
+      "name": "Shampoo sin sulfatos 400 ml",
+      "brand": "Núa Botánica",
+      "category": "shampoo",
+      "price": 2690,
+      "rating": 4.5,
+      "reviews": 137,
+      "stock": 95,
+      "createdAt": "2026-04-17",
+      "tags": [
+        "shampoo",
+        "sin sulfatos",
+        "cabello",
+        "natural"
+      ],
+      "description": "Limpieza suave que respeta el color y la hidratación natural del cabello. Sin sulfatos, siliconas ni parabenos.",
+      "specs": [
+        [
+          "Contenido",
+          "400 ml"
+        ],
+        [
+          "Libre de",
+          "Sulfatos, siliconas y parabenos"
+        ],
+        [
+          "Cabello",
+          "Todo tipo"
+        ]
+      ],
+      "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda-min.webp",
+      "hoverThumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda.webp",
+        "assets/productos/shampoo-sin-sulfatos-400-ml/grupo.webp"
+      ],
+      "compareAt": 3190,
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda.webp",
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        },
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/shampoo-sin-sulfatos-400-ml/coco.webp",
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/coco-min.webp",
+          "color": "#a67c52"
+        },
+        {
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/shampoo-sin-sulfatos-400-ml/menta.webp",
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/menta-min.webp",
+          "color": "#2f9e83"
+        }
+      ]
+    },
+    {
+      "id": "p008",
+      "slug": "shampoo-anticaspa-carbon-400-ml",
+      "name": "Shampoo anticaspa con carbón 400 ml",
+      "brand": "Núa Botánica",
+      "category": "shampoo",
+      "price": 2890,
+      "rating": 4.2,
+      "reviews": 39,
+      "stock": 40,
+      "createdAt": "2026-11-17",
+      "tags": [
+        "shampoo",
+        "anticaspa",
+        "carbón activado",
+        "cuero cabelludo"
+      ],
+      "description": "El carbón activado absorbe el exceso de grasa y el zinc controla la caspa desde el primer lavado.",
+      "specs": [
+        [
+          "Contenido",
+          "400 ml"
+        ],
+        [
+          "Activos",
+          "Carbón activado y piritionato de zinc"
+        ]
+      ],
+      "thumbnail": "assets/productos/shampoo-anticaspa-carbon-400-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/shampoo-anticaspa-carbon-400-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/shampoo-anticaspa-carbon-400-ml/unica.webp",
+        "assets/productos/shampoo-anticaspa-carbon-400-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p009",
+      "slug": "shampoo-para-ninos-300-ml",
+      "name": "Shampoo para niños 300 ml",
+      "brand": "Núa Kids",
+      "category": "shampoo",
+      "price": 2290,
+      "rating": 4.7,
+      "reviews": 350,
+      "stock": 55,
+      "createdAt": "2026-05-03",
+      "tags": [
+        "shampoo",
+        "niños",
+        "no pica los ojos",
+        "suave"
+      ],
+      "description": "Fórmula suave que no pica los ojos y desenreda. Aroma dulce a manzana.",
+      "specs": [
+        [
+          "Contenido",
+          "300 ml"
+        ],
+        [
+          "Edad",
+          "Desde 3 años"
+        ],
+        [
+          "Fórmula",
+          "No pica los ojos"
+        ]
+      ],
+      "thumbnail": "assets/productos/shampoo-para-ninos-300-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/shampoo-para-ninos-300-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/shampoo-para-ninos-300-ml/unica.webp",
+        "assets/productos/shampoo-para-ninos-300-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p010",
+      "slug": "acondicionador-400-ml",
+      "name": "Acondicionador 400 ml",
+      "brand": "Núa Botánica",
+      "category": "acondicionador",
+      "price": 2690,
+      "rating": 4.8,
+      "reviews": 180,
+      "stock": 80,
+      "createdAt": "2026-06-03",
+      "tags": [
+        "acondicionador",
+        "cabello",
+        "desenredante",
+        "brillo"
+      ],
+      "description": "Desenreda, suaviza y aporta brillo sin apelmazar. Con aceite de coco y proteína de trigo.",
+      "specs": [
+        [
+          "Contenido",
+          "400 ml"
+        ],
+        [
+          "Con",
+          "Aceite de coco y proteína de trigo"
+        ]
+      ],
+      "thumbnail": "assets/productos/acondicionador-400-ml/coco-min.webp",
+      "hoverThumbnail": "assets/productos/acondicionador-400-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/acondicionador-400-ml/coco.webp",
+        "assets/productos/acondicionador-400-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/acondicionador-400-ml/coco.webp",
+          "thumbnail": "assets/productos/acondicionador-400-ml/coco-min.webp",
+          "color": "#a67c52"
+        },
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/acondicionador-400-ml/lavanda.webp",
+          "thumbnail": "assets/productos/acondicionador-400-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        }
+      ]
+    },
+    {
+      "id": "p011",
+      "slug": "mascarilla-capilar-250-g",
+      "name": "Mascarilla capilar 250 g",
+      "brand": "Núa Botánica",
+      "category": "tratamientos",
+      "price": 3490,
+      "rating": 4.2,
+      "reviews": 382,
+      "stock": 35,
+      "createdAt": "2026-08-03",
+      "tags": [
+        "mascarilla",
+        "tratamiento",
+        "hidratación",
+        "cabello seco"
+      ],
+      "description": "Tratamiento intensivo para cabello seco o dañado. Aplica 5 minutos después del shampoo y enjuaga.",
+      "specs": [
+        [
+          "Contenido",
+          "250 g"
+        ],
+        [
+          "Uso",
+          "1 a 2 veces por semana"
+        ]
+      ],
+      "thumbnail": "assets/productos/mascarilla-capilar-250-g/argan-min.webp",
+      "hoverThumbnail": "assets/productos/mascarilla-capilar-250-g/grupo-min.webp",
+      "images": [
+        "assets/productos/mascarilla-capilar-250-g/argan.webp",
+        "assets/productos/mascarilla-capilar-250-g/grupo.webp"
+      ],
+      "compareAt": 3990,
+      "variantName": "Ingrediente",
+      "variants": [
+        {
+          "id": "argan",
+          "label": "Argán",
+          "image": "assets/productos/mascarilla-capilar-250-g/argan.webp",
+          "thumbnail": "assets/productos/mascarilla-capilar-250-g/argan-min.webp",
+          "color": "#9b7a3c"
+        },
+        {
+          "id": "aguacate",
+          "label": "Aguacate",
+          "image": "assets/productos/mascarilla-capilar-250-g/aguacate.webp",
+          "thumbnail": "assets/productos/mascarilla-capilar-250-g/aguacate-min.webp",
+          "color": "#5c7f2a"
+        }
+      ]
+    },
+    {
+      "id": "p012",
+      "slug": "aceite-capilar-de-argan-30-ml",
+      "name": "Aceite capilar de argán 30 ml",
+      "brand": "Núa Botánica",
+      "category": "tratamientos",
+      "price": 3990,
+      "rating": 4.5,
+      "reviews": 70,
+      "stock": 25,
+      "createdAt": "2026-10-03",
+      "tags": [
+        "aceite",
+        "argán",
+        "puntas",
+        "brillo",
+        "frizz"
+      ],
+      "description": "Unas gotas en medios y puntas controlan el frizz y dan brillo sin dejar grasa. Frasco de vidrio ámbar con gotero.",
+      "specs": [
+        [
+          "Contenido",
+          "30 ml"
+        ],
+        [
+          "Ingrediente",
+          "Aceite de argán puro"
+        ],
+        [
+          "Envase",
+          "Vidrio ámbar"
+        ]
+      ],
+      "thumbnail": "assets/productos/aceite-capilar-de-argan-30-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/aceite-capilar-de-argan-30-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/aceite-capilar-de-argan-30-ml/unica.webp",
+        "assets/productos/aceite-capilar-de-argan-30-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p013",
+      "slug": "desodorante-roll-on-50-ml",
+      "name": "Desodorante roll-on 50 ml",
+      "brand": "Núa Botánica",
+      "category": "roll-on",
+      "price": 1490,
+      "rating": 4.6,
+      "reviews": 24,
+      "stock": 150,
+      "createdAt": "2026-03-03",
+      "tags": [
+        "desodorante",
+        "roll-on",
+        "48 horas",
+        "sin alcohol"
+      ],
+      "description": "Protección de 48 horas sin alcohol y sin manchar la ropa. Se seca en segundos.",
+      "specs": [
+        [
+          "Contenido",
+          "50 ml"
+        ],
+        [
+          "Protección",
+          "48 horas"
+        ],
+        [
+          "Sin",
+          "Alcohol"
+        ]
+      ],
+      "thumbnail": "assets/productos/desodorante-roll-on-50-ml/neutro-min.webp",
+      "hoverThumbnail": "assets/productos/desodorante-roll-on-50-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/desodorante-roll-on-50-ml/neutro.webp",
+        "assets/productos/desodorante-roll-on-50-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "neutro",
+          "label": "Sin aroma",
+          "image": "assets/productos/desodorante-roll-on-50-ml/neutro.webp",
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/neutro-min.webp",
+          "color": "#8a94a6"
+        },
+        {
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/desodorante-roll-on-50-ml/aloe.webp",
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/aloe-min.webp",
+          "color": "#5e9e2c"
+        },
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/desodorante-roll-on-50-ml/lavanda.webp",
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        }
+      ]
+    },
+    {
+      "id": "p014",
+      "slug": "desodorante-roll-on-hombre-sport",
+      "name": "Desodorante roll-on hombre Sport 50 ml",
+      "brand": "Núa Men",
+      "category": "roll-on",
+      "price": 1490,
+      "rating": 4.2,
+      "reviews": 153,
+      "stock": 100,
+      "createdAt": "2026-06-17",
+      "tags": [
+        "desodorante",
+        "roll-on",
+        "hombre",
+        "sport"
+      ],
+      "description": "Protección de 48 horas para el día más activo. Fragancia fresca y deportiva.",
+      "specs": [
+        [
+          "Contenido",
+          "50 ml"
+        ],
+        [
+          "Protección",
+          "48 horas"
+        ]
+      ],
+      "thumbnail": "assets/productos/desodorante-roll-on-hombre-sport/unica-min.webp",
+      "hoverThumbnail": "assets/productos/desodorante-roll-on-hombre-sport/detalle-min.webp",
+      "images": [
+        "assets/productos/desodorante-roll-on-hombre-sport/unica.webp",
+        "assets/productos/desodorante-roll-on-hombre-sport/detalle.webp"
+      ]
+    },
+    {
+      "id": "p015",
+      "slug": "desodorante-natural-en-barra-60-g",
+      "name": "Desodorante natural en barra 60 g",
+      "brand": "Núa Botánica",
+      "category": "barra",
+      "price": 2490,
+      "rating": 4.1,
+      "reviews": 24,
+      "stock": 40,
+      "createdAt": "2026-09-03",
+      "tags": [
+        "desodorante",
+        "natural",
+        "barra",
+        "sin aluminio",
+        "bicarbonato"
+      ],
+      "description": "Sin sales de aluminio: neutraliza el olor con bicarbonato y aceite de coco. Deja respirar la piel.",
+      "specs": [
+        [
+          "Contenido",
+          "60 g"
+        ],
+        [
+          "Sin",
+          "Aluminio ni alcohol"
+        ],
+        [
+          "Activos",
+          "Bicarbonato y aceite de coco"
+        ]
+      ],
+      "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/carbon-min.webp",
+      "hoverThumbnail": "assets/productos/desodorante-natural-en-barra-60-g/grupo-min.webp",
+      "images": [
+        "assets/productos/desodorante-natural-en-barra-60-g/carbon.webp",
+        "assets/productos/desodorante-natural-en-barra-60-g/grupo.webp"
+      ],
+      "compareAt": 2990,
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "carbon",
+          "label": "Carbón activado",
+          "image": "assets/productos/desodorante-natural-en-barra-60-g/carbon.webp",
+          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/carbon-min.webp",
+          "color": "#5fc4a6"
+        },
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/desodorante-natural-en-barra-60-g/coco.webp",
+          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/coco-min.webp",
+          "color": "#a67c52"
+        }
+      ]
+    },
+    {
+      "id": "p016",
+      "slug": "desodorante-en-spray-150-ml",
+      "name": "Desodorante en spray 150 ml",
+      "brand": "Núa Botánica",
+      "category": "spray",
+      "price": 1890,
+      "rating": 4.1,
+      "reviews": 363,
+      "stock": 85,
+      "createdAt": "2026-04-17",
+      "tags": [
+        "desodorante",
+        "spray",
+        "aerosol",
+        "secado rápido"
+      ],
+      "description": "Secado instantáneo y frescura de 48 horas. Válvula de bruma fina que rinde más.",
+      "specs": [
+        [
+          "Contenido",
+          "150 ml"
+        ],
+        [
+          "Protección",
+          "48 horas"
+        ]
+      ],
+      "thumbnail": "assets/productos/desodorante-en-spray-150-ml/sport-min.webp",
+      "hoverThumbnail": "assets/productos/desodorante-en-spray-150-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/desodorante-en-spray-150-ml/sport.webp",
+        "assets/productos/desodorante-en-spray-150-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "sport",
+          "label": "Sport",
+          "image": "assets/productos/desodorante-en-spray-150-ml/sport.webp",
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/sport-min.webp",
+          "color": "#5fb0e0"
+        },
+        {
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/desodorante-en-spray-150-ml/menta.webp",
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/menta-min.webp",
+          "color": "#2f9e83"
+        },
+        {
+          "id": "rosa",
+          "label": "Rosa mosqueta",
+          "image": "assets/productos/desodorante-en-spray-150-ml/rosa.webp",
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/rosa-min.webp",
+          "color": "#c85a6a"
+        }
+      ]
+    },
+    {
+      "id": "p017",
+      "slug": "crema-corporal-500-ml",
+      "name": "Crema corporal hidratante 500 ml",
+      "brand": "Núa Botánica",
+      "category": "corporal",
+      "price": 3290,
+      "rating": 4.7,
+      "reviews": 301,
+      "stock": 70,
+      "createdAt": "2026-09-17",
+      "tags": [
+        "crema",
+        "corporal",
+        "hidratante",
+        "piel seca"
+      ],
+      "description": "Hidratación de 24 horas que se absorbe rápido y no deja sensación grasosa. Con manteca de karité.",
+      "specs": [
+        [
+          "Contenido",
+          "500 ml"
+        ],
+        [
+          "Hidratación",
+          "24 horas"
+        ],
+        [
+          "Con",
+          "Manteca de karité"
+        ]
+      ],
+      "thumbnail": "assets/productos/crema-corporal-500-ml/coco-min.webp",
+      "hoverThumbnail": "assets/productos/crema-corporal-500-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/crema-corporal-500-ml/coco.webp",
+        "assets/productos/crema-corporal-500-ml/grupo.webp"
+      ],
+      "compareAt": 3790,
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/crema-corporal-500-ml/coco.webp",
+          "thumbnail": "assets/productos/crema-corporal-500-ml/coco-min.webp",
+          "color": "#a67c52"
+        },
+        {
+          "id": "avena",
+          "label": "Avena y miel",
+          "image": "assets/productos/crema-corporal-500-ml/avena.webp",
+          "thumbnail": "assets/productos/crema-corporal-500-ml/avena-min.webp",
+          "color": "#b8893f"
+        },
+        {
+          "id": "rosa",
+          "label": "Rosa mosqueta",
+          "image": "assets/productos/crema-corporal-500-ml/rosa.webp",
+          "thumbnail": "assets/productos/crema-corporal-500-ml/rosa-min.webp",
+          "color": "#c85a6a"
+        }
+      ]
+    },
+    {
+      "id": "p018",
+      "slug": "crema-de-manos-75-ml",
+      "name": "Crema de manos 75 ml",
+      "brand": "Núa Botánica",
+      "category": "manos",
+      "price": 1690,
+      "rating": 4.5,
+      "reviews": 228,
+      "stock": 120,
+      "createdAt": "2026-05-03",
+      "tags": [
+        "crema",
+        "manos",
+        "hidratante",
+        "tubo",
+        "cartera"
+      ],
+      "description": "Repara manos secas y agrietadas en pocos días. Tamaño ideal para la cartera o el escritorio.",
+      "specs": [
+        [
+          "Contenido",
+          "75 ml"
+        ],
+        [
+          "Absorción",
+          "Rápida"
+        ]
+      ],
+      "thumbnail": "assets/productos/crema-de-manos-75-ml/aloe-min.webp",
+      "hoverThumbnail": "assets/productos/crema-de-manos-75-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/crema-de-manos-75-ml/aloe.webp",
+        "assets/productos/crema-de-manos-75-ml/grupo.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/crema-de-manos-75-ml/aloe.webp",
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/aloe-min.webp",
+          "color": "#5e9e2c"
+        },
+        {
+          "id": "karite",
+          "label": "Karité",
+          "image": "assets/productos/crema-de-manos-75-ml/karite.webp",
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/karite-min.webp",
+          "color": "#b08a4f"
+        },
+        {
+          "id": "lavanda",
+          "label": "Lavanda",
+          "image": "assets/productos/crema-de-manos-75-ml/lavanda.webp",
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/lavanda-min.webp",
+          "color": "#7f6bbd"
+        }
+      ]
+    },
+    {
+      "id": "p019",
+      "slug": "crema-facial-hidratante-50-g",
+      "name": "Crema facial hidratante 50 g",
+      "brand": "Núa Skin",
+      "category": "facial",
+      "price": 4490,
+      "rating": 4.8,
+      "reviews": 156,
+      "stock": 30,
+      "createdAt": "2026-11-03",
+      "tags": [
+        "crema",
+        "facial",
+        "hidratante",
+        "rostro",
+        "antiedad"
+      ],
+      "description": "Textura ligera para el día y la noche. Hidrata, unifica el tono y suaviza líneas finas.",
+      "specs": [
+        [
+          "Contenido",
+          "50 g"
+        ],
+        [
+          "Uso",
+          "Mañana y noche"
+        ],
+        [
+          "Piel",
+          "Normal a seca"
+        ]
+      ],
+      "thumbnail": "assets/productos/crema-facial-hidratante-50-g/rosa-min.webp",
+      "hoverThumbnail": "assets/productos/crema-facial-hidratante-50-g/grupo-min.webp",
+      "images": [
+        "assets/productos/crema-facial-hidratante-50-g/rosa.webp",
+        "assets/productos/crema-facial-hidratante-50-g/grupo.webp"
+      ],
+      "variantName": "Ingrediente",
+      "variants": [
+        {
+          "id": "rosa",
+          "label": "Rosa mosqueta",
+          "image": "assets/productos/crema-facial-hidratante-50-g/rosa.webp",
+          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/rosa-min.webp",
+          "color": "#c85a6a"
+        },
+        {
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/crema-facial-hidratante-50-g/aloe.webp",
+          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/aloe-min.webp",
+          "color": "#5e9e2c"
+        }
+      ]
+    },
+    {
+      "id": "p020",
+      "slug": "serum-facial-vitamina-c-30-ml",
+      "name": "Sérum facial con vitamina C 30 ml",
+      "brand": "Núa Skin",
+      "category": "facial",
+      "price": 5490,
+      "rating": 4.7,
+      "reviews": 19,
+      "stock": 20,
+      "createdAt": "2026-11-17",
+      "tags": [
+        "sérum",
+        "vitamina C",
+        "facial",
+        "luminosidad",
+        "manchas"
+      ],
+      "description": "Vitamina C estabilizada que ilumina, atenúa manchas y protege del daño ambiental. Unas gotas cada mañana.",
+      "specs": [
+        [
+          "Contenido",
+          "30 ml"
+        ],
+        [
+          "Activo",
+          "Vitamina C al 10 %"
+        ],
+        [
+          "Envase",
+          "Vidrio con gotero"
+        ]
+      ],
+      "thumbnail": "assets/productos/serum-facial-vitamina-c-30-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/serum-facial-vitamina-c-30-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/serum-facial-vitamina-c-30-ml/unica.webp",
+        "assets/productos/serum-facial-vitamina-c-30-ml/detalle.webp"
+      ],
+      "compareAt": 6490
+    },
+    {
+      "id": "p021",
+      "slug": "protector-solar-fps-50-120-ml",
+      "name": "Protector solar FPS 50 120 ml",
+      "brand": "Núa Skin",
+      "category": "solar",
+      "price": 4990,
+      "rating": 4.3,
+      "reviews": 58,
+      "stock": 50,
+      "createdAt": "2026-04-03",
+      "tags": [
+        "protector solar",
+        "bloqueador",
+        "FPS 50",
+        "sol",
+        "verano"
+      ],
+      "description": "Protección muy alta frente a rayos UVA y UVB. Toque seco, no deja la piel blanca y resiste al agua.",
+      "specs": [
+        [
+          "Contenido",
+          "120 ml"
+        ],
+        [
+          "Protección",
+          "FPS 50, UVA y UVB"
+        ],
+        [
+          "Resistente al agua",
+          "Sí, 80 minutos"
+        ]
+      ],
+      "thumbnail": "assets/productos/protector-solar-fps-50-120-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/protector-solar-fps-50-120-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/protector-solar-fps-50-120-ml/unica.webp",
+        "assets/productos/protector-solar-fps-50-120-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p022",
+      "slug": "afeitadora-de-4-hojas",
+      "name": "Afeitadora de 4 hojas",
+      "brand": "Núa Men",
+      "category": "afeitadoras",
+      "price": 1990,
+      "rating": 4.9,
+      "reviews": 59,
+      "stock": 90,
+      "createdAt": "2026-02-17",
+      "tags": [
+        "afeitadora",
+        "rasuradora",
+        "4 hojas",
+        "hombre"
+      ],
+      "description": "Cuatro hojas de acero con banda lubricante de aloe para un afeitado al ras y sin irritación. Mango antideslizante.",
+      "specs": [
+        [
+          "Hojas",
+          "4"
+        ],
+        [
+          "Banda",
+          "Aloe vera"
+        ],
+        [
+          "Mango",
+          "Antideslizante"
+        ]
+      ],
+      "thumbnail": "assets/productos/afeitadora-de-4-hojas/verde-min.webp",
+      "hoverThumbnail": "assets/productos/afeitadora-de-4-hojas/grupo-min.webp",
+      "images": [
+        "assets/productos/afeitadora-de-4-hojas/verde.webp",
+        "assets/productos/afeitadora-de-4-hojas/grupo.webp"
+      ],
+      "variantName": "Color",
+      "variants": [
+        {
+          "id": "verde",
+          "label": "Verde",
+          "image": "assets/productos/afeitadora-de-4-hojas/verde.webp",
+          "thumbnail": "assets/productos/afeitadora-de-4-hojas/verde-min.webp",
+          "color": "#7cbf3a"
+        },
+        {
+          "id": "azul",
+          "label": "Azul",
+          "image": "assets/productos/afeitadora-de-4-hojas/azul.webp",
+          "thumbnail": "assets/productos/afeitadora-de-4-hojas/azul-min.webp",
+          "color": "#3f86c9"
+        }
+      ]
+    },
+    {
+      "id": "p023",
+      "slug": "afeitadora-clasica-de-seguridad",
+      "name": "Afeitadora clásica de seguridad",
+      "brand": "Núa Men",
+      "category": "afeitadoras",
+      "price": 6990,
+      "rating": 4.7,
+      "reviews": 68,
+      "stock": 18,
+      "createdAt": "2026-07-03",
+      "tags": [
+        "afeitadora",
+        "seguridad",
+        "metal",
+        "clásica",
+        "cero plástico"
+      ],
+      "description": "Afeitadora de doble filo en metal, para toda la vida: solo cambias la hoja. Incluye 5 hojas de repuesto.",
       "specs": [
         [
           "Material",
-          "Lino y algodón"
+          "Aleación de zinc"
         ],
         [
-          "Largo",
-          "Media pierna"
+          "Incluye",
+          "5 hojas de doble filo"
         ]
       ],
-      "thumbnail": "assets/productos/vestido-camisero-de-lino/miniatura.webp",
-      "hoverThumbnail": "assets/productos/vestido-camisero-de-lino/miniatura-2.webp",
+      "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/plata-min.webp",
+      "hoverThumbnail": "assets/productos/afeitadora-clasica-de-seguridad/grupo-min.webp",
       "images": [
-        "assets/productos/vestido-camisero-de-lino/1.webp",
-        "assets/productos/vestido-camisero-de-lino/2.webp",
-        "assets/productos/vestido-camisero-de-lino/3.webp",
-        "assets/productos/vestido-camisero-de-lino/4.webp"
+        "assets/productos/afeitadora-clasica-de-seguridad/plata.webp",
+        "assets/productos/afeitadora-clasica-de-seguridad/grupo.webp"
       ],
-      "variantName": "Talla",
+      "variantName": "Acabado",
       "variants": [
         {
-          "id": "s",
-          "label": "S"
+          "id": "plata",
+          "label": "Plata",
+          "image": "assets/productos/afeitadora-clasica-de-seguridad/plata.webp",
+          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/plata-min.webp",
+          "color": "#c9cdd3"
         },
         {
-          "id": "m",
-          "label": "M"
+          "id": "dorado",
+          "label": "Dorado",
+          "image": "assets/productos/afeitadora-clasica-de-seguridad/dorado.webp",
+          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/dorado-min.webp",
+          "color": "#c9a86a"
+        }
+      ]
+    },
+    {
+      "id": "p024",
+      "slug": "espuma-de-afeitar-200-ml",
+      "name": "Espuma de afeitar 200 ml",
+      "brand": "Núa Men",
+      "category": "espumas",
+      "price": 1790,
+      "rating": 4.4,
+      "reviews": 81,
+      "stock": 75,
+      "createdAt": "2026-08-17",
+      "tags": [
+        "espuma",
+        "afeitar",
+        "afeitado",
+        "piel sensible"
+      ],
+      "description": "Espuma densa que suaviza la barba y protege la piel durante el afeitado.",
+      "specs": [
+        [
+          "Contenido",
+          "200 ml"
+        ],
+        [
+          "Piel",
+          "Normal y sensible"
+        ]
+      ],
+      "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/menta-min.webp",
+      "hoverThumbnail": "assets/productos/espuma-de-afeitar-200-ml/grupo-min.webp",
+      "images": [
+        "assets/productos/espuma-de-afeitar-200-ml/menta.webp",
+        "assets/productos/espuma-de-afeitar-200-ml/grupo.webp"
+      ],
+      "variantName": "Tipo",
+      "variants": [
+        {
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/espuma-de-afeitar-200-ml/menta.webp",
+          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/menta-min.webp",
+          "color": "#2f9e83"
         },
         {
-          "id": "l",
-          "label": "L"
+          "id": "aloe",
+          "label": "Piel sensible",
+          "image": "assets/productos/espuma-de-afeitar-200-ml/aloe.webp",
+          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/aloe-min.webp",
+          "color": "#5e9e2c"
+        }
+      ]
+    },
+    {
+      "id": "p025",
+      "slug": "locion-after-shave-100-ml",
+      "name": "Loción after shave 100 ml",
+      "brand": "Núa Men",
+      "category": "espumas",
+      "price": 2490,
+      "rating": 4.2,
+      "reviews": 189,
+      "stock": 40,
+      "createdAt": "2026-04-17",
+      "tags": [
+        "after shave",
+        "loción",
+        "afeitado",
+        "calmante"
+      ],
+      "description": "Calma y refresca la piel después del afeitado. Sin alcohol, con hamamelis y mentol.",
+      "specs": [
+        [
+          "Contenido",
+          "100 ml"
+        ],
+        [
+          "Sin",
+          "Alcohol"
+        ],
+        [
+          "Con",
+          "Hamamelis y mentol"
+        ]
+      ],
+      "thumbnail": "assets/productos/locion-after-shave-100-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/locion-after-shave-100-ml/detalle-min.webp",
+      "images": [
+        "assets/productos/locion-after-shave-100-ml/unica.webp",
+        "assets/productos/locion-after-shave-100-ml/detalle.webp"
+      ]
+    },
+    {
+      "id": "p026",
+      "slug": "brocha-de-afeitar",
+      "name": "Brocha de afeitar",
+      "brand": "Núa Men",
+      "category": "brochas",
+      "price": 3990,
+      "rating": 4.9,
+      "reviews": 134,
+      "stock": 22,
+      "createdAt": "2026-10-03",
+      "tags": [
+        "brocha",
+        "afeitado",
+        "espuma",
+        "regalo"
+      ],
+      "description": "Cerdas sintéticas suaves que levantan espuma cremosa en segundos. Mango con aro dorado.",
+      "specs": [
+        [
+          "Cerdas",
+          "Sintéticas tipo tejón"
+        ],
+        [
+          "Altura",
+          "11 cm"
+        ]
+      ],
+      "thumbnail": "assets/productos/brocha-de-afeitar/madera-min.webp",
+      "hoverThumbnail": "assets/productos/brocha-de-afeitar/grupo-min.webp",
+      "images": [
+        "assets/productos/brocha-de-afeitar/madera.webp",
+        "assets/productos/brocha-de-afeitar/grupo.webp"
+      ],
+      "variantName": "Mango",
+      "variants": [
+        {
+          "id": "madera",
+          "label": "Madera",
+          "image": "assets/productos/brocha-de-afeitar/madera.webp",
+          "thumbnail": "assets/productos/brocha-de-afeitar/madera-min.webp",
+          "color": "#6b4426"
         },
         {
-          "id": "xl",
-          "label": "XL"
+          "id": "negro",
+          "label": "Negro",
+          "image": "assets/productos/brocha-de-afeitar/negro.webp",
+          "thumbnail": "assets/productos/brocha-de-afeitar/negro-min.webp",
+          "color": "#22252b"
         }
       ]
     },
     {
       "id": "p027",
-      "slug": "vestido-de-gala-floral",
-      "name": "Vestido de gala floral",
-      "brand": "Lúcuma",
-      "category": "mujer",
-      "price": 24990,
-      "rating": 3.64,
-      "reviews": 258,
-      "stock": 8,
-      "createdAt": "2026-04-18",
+      "slug": "toalla-de-bano-70x140",
+      "name": "Toalla de baño 70 × 140 cm",
+      "brand": "Núa Home",
+      "category": "toallas-bano",
+      "price": 4990,
+      "rating": 4.7,
+      "reviews": 179,
+      "stock": 60,
+      "createdAt": "2026-01-17",
       "tags": [
-        "vestido",
-        "gala",
-        "fiesta",
-        "matrimonio"
+        "toalla",
+        "baño",
+        "algodón",
+        "500 g/m²"
       ],
-      "description": "Vestido largo de fiesta con escote off-shoulder y estampado floral sobre fondo oscuro.",
+      "description": "Rizo de algodón peinado de 500 g/m²: absorbente, suave y de secado rápido. Ribete tejido en el borde.",
       "specs": [
         [
+          "Medidas",
+          "70 × 140 cm"
+        ],
+        [
           "Material",
-          "Crepé"
+          "100 % algodón peinado"
         ],
         [
-          "Largo",
-          "Hasta el piso"
-        ],
-        [
-          "Forro",
-          "Sí"
+          "Gramaje",
+          "500 g/m²"
         ]
       ],
-      "thumbnail": "assets/productos/vestido-de-gala-floral/miniatura.webp",
-      "hoverThumbnail": "assets/productos/vestido-de-gala-floral/miniatura-2.webp",
+      "thumbnail": "assets/productos/toalla-de-bano-70x140/blanco-min.webp",
+      "hoverThumbnail": "assets/productos/toalla-de-bano-70x140/grupo-min.webp",
       "images": [
-        "assets/productos/vestido-de-gala-floral/1.webp",
-        "assets/productos/vestido-de-gala-floral/2.webp",
-        "assets/productos/vestido-de-gala-floral/3.webp",
-        "assets/productos/vestido-de-gala-floral/4.webp"
+        "assets/productos/toalla-de-bano-70x140/blanco.webp",
+        "assets/productos/toalla-de-bano-70x140/grupo.webp"
       ],
-      "variantName": "Talla",
+      "variantName": "Color",
       "variants": [
         {
-          "id": "s",
-          "label": "S"
+          "id": "blanco",
+          "label": "Blanco",
+          "image": "assets/productos/toalla-de-bano-70x140/blanco.webp",
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/blanco-min.webp",
+          "color": "#ecece7"
         },
         {
-          "id": "m",
-          "label": "M"
+          "id": "salvia",
+          "label": "Verde salvia",
+          "image": "assets/productos/toalla-de-bano-70x140/salvia.webp",
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/salvia-min.webp",
+          "color": "#7f9c72"
         },
         {
-          "id": "l",
-          "label": "L"
+          "id": "gris",
+          "label": "Gris perla",
+          "image": "assets/productos/toalla-de-bano-70x140/gris.webp",
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/gris-min.webp",
+          "color": "#8c929b"
         },
         {
-          "id": "xl",
-          "label": "XL"
+          "id": "azul",
+          "label": "Azul petróleo",
+          "image": "assets/productos/toalla-de-bano-70x140/azul.webp",
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/azul-min.webp",
+          "color": "#3f6b80"
         }
       ]
     },
     {
       "id": "p028",
-      "slug": "camisa-de-franela-a-cuadros",
-      "name": "Camisa de franela a cuadros",
-      "brand": "Sastre",
-      "category": "hombre",
-      "price": 9990,
-      "rating": 3.46,
-      "reviews": 214,
-      "stock": 40,
-      "createdAt": "2026-01-18",
+      "slug": "toalla-de-mano-50x90",
+      "name": "Toalla de mano 50 × 90 cm",
+      "brand": "Núa Home",
+      "category": "toallas-bano",
+      "price": 2490,
+      "rating": 4.8,
+      "reviews": 314,
+      "stock": 80,
+      "createdAt": "2026-06-03",
       "tags": [
-        "camisa",
-        "franela",
-        "cuadros"
+        "toalla",
+        "mano",
+        "algodón"
       ],
-      "description": "Franela de algodón cepillado, abrigadora y suave. Cuadros rojos y negros de corte regular.",
+      "description": "Del mismo rizo de algodón que la toalla de baño, en tamaño para el lavatorio.",
       "specs": [
         [
-          "Material",
-          "100 % algodón"
+          "Medidas",
+          "50 × 90 cm"
         ],
         [
-          "Corte",
-          "Regular"
+          "Material",
+          "100 % algodón peinado"
         ]
       ],
-      "thumbnail": "assets/productos/camisa-de-franela-a-cuadros/miniatura.webp",
-      "hoverThumbnail": "assets/productos/camisa-de-franela-a-cuadros/miniatura-2.webp",
+      "thumbnail": "assets/productos/toalla-de-mano-50x90/blanco-min.webp",
+      "hoverThumbnail": "assets/productos/toalla-de-mano-50x90/grupo-min.webp",
       "images": [
-        "assets/productos/camisa-de-franela-a-cuadros/1.webp",
-        "assets/productos/camisa-de-franela-a-cuadros/2.webp",
-        "assets/productos/camisa-de-franela-a-cuadros/3.webp",
-        "assets/productos/camisa-de-franela-a-cuadros/4.webp"
+        "assets/productos/toalla-de-mano-50x90/blanco.webp",
+        "assets/productos/toalla-de-mano-50x90/grupo.webp"
       ],
-      "variantName": "Talla",
+      "variantName": "Color",
       "variants": [
         {
-          "id": "s",
-          "label": "S"
+          "id": "blanco",
+          "label": "Blanco",
+          "image": "assets/productos/toalla-de-mano-50x90/blanco.webp",
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/blanco-min.webp",
+          "color": "#ecece7"
         },
         {
-          "id": "m",
-          "label": "M"
+          "id": "salvia",
+          "label": "Verde salvia",
+          "image": "assets/productos/toalla-de-mano-50x90/salvia.webp",
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/salvia-min.webp",
+          "color": "#7f9c72"
         },
         {
-          "id": "l",
-          "label": "L"
-        },
-        {
-          "id": "xl",
-          "label": "XL"
+          "id": "arena",
+          "label": "Arena",
+          "image": "assets/productos/toalla-de-mano-50x90/arena.webp",
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/arena-min.webp",
+          "color": "#c4a87a"
         }
       ]
     },
     {
       "id": "p029",
-      "slug": "camisa-hawaiana-manga-corta",
-      "name": "Camisa hawaiana manga corta",
-      "brand": "Sastre",
-      "category": "hombre",
-      "price": 7990,
+      "slug": "juego-de-3-toallas",
+      "name": "Juego de 3 toallas",
+      "brand": "Núa Home",
+      "category": "toallas-bano",
+      "price": 11990,
       "rating": 4.4,
-      "reviews": 251,
-      "stock": 35,
-      "createdAt": "2026-05-04",
+      "reviews": 351,
+      "stock": 15,
+      "createdAt": "2026-03-17",
       "tags": [
-        "camisa",
-        "verano",
-        "playa",
-        "manga corta"
+        "toallas",
+        "juego",
+        "regalo",
+        "algodón"
       ],
-      "description": "Estampado de hojas en tonos azules y cuello abierto. La camisa de verano que combina con todo.",
+      "description": "Toalla de baño, toalla de mano y toalla de cara en tonos combinados. Ideal para regalar.",
       "specs": [
         [
-          "Material",
-          "Viscosa"
+          "Incluye",
+          "70 × 140, 50 × 90 y 30 × 30 cm"
         ],
         [
-          "Corte",
-          "Recto"
+          "Material",
+          "100 % algodón peinado"
         ]
       ],
-      "thumbnail": "assets/productos/camisa-hawaiana-manga-corta/miniatura.webp",
-      "hoverThumbnail": "assets/productos/camisa-hawaiana-manga-corta/miniatura-2.webp",
+      "thumbnail": "assets/productos/juego-de-3-toallas/unica-min.webp",
+      "hoverThumbnail": "assets/productos/juego-de-3-toallas/detalle-min.webp",
       "images": [
-        "assets/productos/camisa-hawaiana-manga-corta/1.webp",
-        "assets/productos/camisa-hawaiana-manga-corta/2.webp",
-        "assets/productos/camisa-hawaiana-manga-corta/3.webp",
-        "assets/productos/camisa-hawaiana-manga-corta/4.webp"
+        "assets/productos/juego-de-3-toallas/unica.webp",
+        "assets/productos/juego-de-3-toallas/detalle.webp"
       ],
-      "compareAt": 9990,
-      "variantName": "Talla",
-      "variants": [
-        {
-          "id": "s",
-          "label": "S"
-        },
-        {
-          "id": "m",
-          "label": "M"
-        },
-        {
-          "id": "l",
-          "label": "L"
-        },
-        {
-          "id": "xl",
-          "label": "XL"
-        }
-      ]
+      "compareAt": 13990
     },
     {
       "id": "p030",
-      "slug": "camisa-oxford-de-cuadros",
-      "name": "Camisa Oxford de cuadros",
-      "brand": "Sastre",
-      "category": "hombre",
-      "price": 10990,
-      "rating": 3.64,
-      "reviews": 140,
-      "stock": 28,
-      "createdAt": "2026-05-18",
+      "slug": "esponja-de-bano",
+      "name": "Esponja de baño",
+      "brand": "Núa Home",
+      "category": "esponjas",
+      "price": 990,
+      "rating": 4.2,
+      "reviews": 345,
+      "stock": 130,
+      "createdAt": "2026-04-17",
       "tags": [
-        "camisa",
-        "oxford",
-        "oficina"
+        "esponja",
+        "malla",
+        "baño",
+        "exfoliante"
       ],
-      "description": "Tela Oxford de cuadros azules, cuello con botones y manga larga. Para la oficina sin corbata.",
+      "description": "Malla suave que multiplica la espuma del gel y exfolia con delicadeza. Con cordón para colgar.",
       "specs": [
         [
           "Material",
-          "Algodón Oxford"
+          "Malla de nylon"
         ],
         [
-          "Corte",
-          "Slim"
+          "Cambio recomendado",
+          "Cada 2 meses"
         ]
       ],
-      "thumbnail": "assets/productos/camisa-oxford-de-cuadros/miniatura.webp",
-      "hoverThumbnail": "assets/productos/camisa-oxford-de-cuadros/miniatura-2.webp",
+      "thumbnail": "assets/productos/esponja-de-bano/menta-min.webp",
+      "hoverThumbnail": "assets/productos/esponja-de-bano/grupo-min.webp",
       "images": [
-        "assets/productos/camisa-oxford-de-cuadros/1.webp",
-        "assets/productos/camisa-oxford-de-cuadros/2.webp",
-        "assets/productos/camisa-oxford-de-cuadros/3.webp",
-        "assets/productos/camisa-oxford-de-cuadros/4.webp"
+        "assets/productos/esponja-de-bano/menta.webp",
+        "assets/productos/esponja-de-bano/grupo.webp"
       ],
-      "variantName": "Talla",
+      "variantName": "Color",
       "variants": [
         {
-          "id": "s",
-          "label": "S"
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/esponja-de-bano/menta.webp",
+          "thumbnail": "assets/productos/esponja-de-bano/menta-min.webp",
+          "color": "#8fd0c0"
         },
         {
-          "id": "m",
-          "label": "M"
+          "id": "rosa",
+          "label": "Rosa",
+          "image": "assets/productos/esponja-de-bano/rosa.webp",
+          "thumbnail": "assets/productos/esponja-de-bano/rosa-min.webp",
+          "color": "#f0a8b8"
         },
         {
-          "id": "l",
-          "label": "L"
-        },
-        {
-          "id": "xl",
-          "label": "XL"
+          "id": "lila",
+          "label": "Lila",
+          "image": "assets/productos/esponja-de-bano/lila.webp",
+          "thumbnail": "assets/productos/esponja-de-bano/lila-min.webp",
+          "color": "#b8a6e0"
         }
       ]
     },
     {
       "id": "p031",
-      "slug": "vestido-escoces-para-nina",
-      "name": "Vestido escocés para niña",
-      "brand": "Lúcuma",
-      "category": "infantil",
-      "price": 8990,
-      "rating": 4.05,
-      "reviews": 271,
-      "stock": 22,
-      "createdAt": "2026-10-04",
+      "slug": "toallitas-humedas-80-unidades",
+      "name": "Toallitas húmedas (80 unidades)",
+      "brand": "Núa Home",
+      "category": "toallitas",
+      "price": 890,
+      "rating": 4.2,
+      "reviews": 232,
+      "stock": 200,
+      "createdAt": "2026-04-03",
       "tags": [
-        "vestido",
-        "niña",
-        "escocés"
+        "toallitas",
+        "húmedas",
+        "bebé",
+        "viaje"
       ],
-      "description": "Vestido a cuadros con lazo en la cintura y falda con vuelo. Perfecto para cumpleaños.",
+      "description": "Toallitas suaves y resistentes, sin alcohol. Tapa que mantiene la humedad hasta la última.",
       "specs": [
         [
-          "Material",
-          "Algodón"
+          "Unidades",
+          "80"
         ],
         [
-          "Cierre",
-          "Botones en la espalda"
+          "Sin",
+          "Alcohol ni perfume fuerte"
         ]
       ],
-      "thumbnail": "assets/productos/vestido-escoces-para-nina/miniatura.webp",
-      "hoverThumbnail": "assets/productos/vestido-escoces-para-nina/miniatura-2.webp",
+      "thumbnail": "assets/productos/toallitas-humedas-80-unidades/avena-min.webp",
+      "hoverThumbnail": "assets/productos/toallitas-humedas-80-unidades/grupo-min.webp",
       "images": [
-        "assets/productos/vestido-escoces-para-nina/1.webp",
-        "assets/productos/vestido-escoces-para-nina/2.webp",
-        "assets/productos/vestido-escoces-para-nina/3.webp",
-        "assets/productos/vestido-escoces-para-nina/4.webp"
+        "assets/productos/toallitas-humedas-80-unidades/avena.webp",
+        "assets/productos/toallitas-humedas-80-unidades/grupo.webp"
       ],
-      "variantName": "Talla",
+      "variantName": "Tipo",
       "variants": [
         {
-          "id": "4",
-          "label": "4"
+          "id": "avena",
+          "label": "Avena",
+          "image": "assets/productos/toallitas-humedas-80-unidades/avena.webp",
+          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/avena-min.webp",
+          "color": "#b8893f"
         },
         {
-          "id": "6",
-          "label": "6"
-        },
-        {
-          "id": "8",
-          "label": "8"
-        },
-        {
-          "id": "10",
-          "label": "10"
+          "id": "aloe",
+          "label": "Aloe vera",
+          "image": "assets/productos/toallitas-humedas-80-unidades/aloe.webp",
+          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/aloe-min.webp",
+          "color": "#5e9e2c"
         }
       ]
     },
     {
       "id": "p032",
-      "slug": "vestido-de-lunares-para-nina",
-      "name": "Vestido de lunares para niña",
-      "brand": "Lúcuma",
-      "category": "infantil",
-      "price": 7990,
-      "rating": 4.17,
-      "reviews": 123,
-      "stock": 18,
-      "createdAt": "2026-07-04",
+      "slug": "cepillo-dental-cerdas-suaves",
+      "name": "Cepillo dental de cerdas suaves",
+      "brand": "Núa Dental",
+      "category": "bucal",
+      "price": 690,
+      "rating": 4.2,
+      "reviews": 232,
+      "stock": 250,
+      "createdAt": "2026-04-03",
       "tags": [
-        "vestido",
-        "niña",
-        "lunares"
+        "cepillo",
+        "dental",
+        "dientes",
+        "suave"
       ],
-      "description": "Lunares azules sobre fondo blanco, mangas con vuelo y falda amplia.",
+      "description": "Cerdas suaves con puntas redondeadas que cuidan las encías. Mango ergonómico con agarre de goma.",
       "specs": [
         [
-          "Material",
-          "Algodón"
+          "Cerdas",
+          "Suaves"
         ],
         [
-          "Cuidado",
-          "Lavable en lavadora"
+          "Cambio recomendado",
+          "Cada 3 meses"
         ]
       ],
-      "thumbnail": "assets/productos/vestido-de-lunares-para-nina/miniatura.webp",
-      "hoverThumbnail": "assets/productos/vestido-de-lunares-para-nina/miniatura-2.webp",
+      "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/azul-min.webp",
+      "hoverThumbnail": "assets/productos/cepillo-dental-cerdas-suaves/grupo-min.webp",
       "images": [
-        "assets/productos/vestido-de-lunares-para-nina/1.webp",
-        "assets/productos/vestido-de-lunares-para-nina/2.webp",
-        "assets/productos/vestido-de-lunares-para-nina/3.webp",
-        "assets/productos/vestido-de-lunares-para-nina/4.webp"
+        "assets/productos/cepillo-dental-cerdas-suaves/azul.webp",
+        "assets/productos/cepillo-dental-cerdas-suaves/grupo.webp"
       ],
-      "compareAt": 9490,
-      "variantName": "Talla",
+      "variantName": "Color",
       "variants": [
         {
-          "id": "4",
-          "label": "4"
+          "id": "azul",
+          "label": "Azul",
+          "image": "assets/productos/cepillo-dental-cerdas-suaves/azul.webp",
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/azul-min.webp",
+          "color": "#3f86c9"
         },
         {
-          "id": "6",
-          "label": "6"
+          "id": "verde",
+          "label": "Verde",
+          "image": "assets/productos/cepillo-dental-cerdas-suaves/verde.webp",
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/verde-min.webp",
+          "color": "#6bbf3a"
         },
         {
-          "id": "8",
-          "label": "8"
-        },
-        {
-          "id": "10",
-          "label": "10"
+          "id": "rosa",
+          "label": "Rosa",
+          "image": "assets/productos/cepillo-dental-cerdas-suaves/rosa.webp",
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/rosa-min.webp",
+          "color": "#e8789a"
         }
       ]
     },
     {
       "id": "p033",
-      "slug": "stilettos-dorados-metalizados",
-      "name": "Stilettos dorados metalizados",
-      "brand": "Paso Firme",
-      "category": "calzado",
-      "price": 16990,
-      "rating": 3.26,
-      "reviews": 208,
-      "stock": 15,
-      "createdAt": "2026-06-18",
+      "slug": "pasta-dental-con-fluor-100-ml",
+      "name": "Pasta dental con flúor 100 ml",
+      "brand": "Núa Dental",
+      "category": "bucal",
+      "price": 990,
+      "rating": 4.1,
+      "reviews": 168,
+      "stock": 180,
+      "createdAt": "2026-06-03",
       "tags": [
-        "zapatos",
-        "tacón",
-        "fiesta"
+        "pasta dental",
+        "dientes",
+        "flúor",
+        "menta"
       ],
-      "description": "Punta fina y tacón de 9 cm en acabado dorado. Plantilla acolchada para aguantar toda la noche.",
+      "description": "Protección anticaries con flúor y aliento fresco por horas. Sabor menta suave.",
       "specs": [
         [
-          "Tacón",
-          "9 cm"
+          "Contenido",
+          "100 ml"
         ],
         [
-          "Material",
-          "Sintético metalizado"
+          "Flúor",
+          "1450 ppm"
         ]
       ],
-      "thumbnail": "assets/productos/stilettos-dorados-metalizados/miniatura.webp",
-      "hoverThumbnail": "assets/productos/stilettos-dorados-metalizados/miniatura-2.webp",
+      "thumbnail": "assets/productos/pasta-dental-con-fluor-100-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/pasta-dental-con-fluor-100-ml/detalle-min.webp",
       "images": [
-        "assets/productos/stilettos-dorados-metalizados/1.webp",
-        "assets/productos/stilettos-dorados-metalizados/2.webp",
-        "assets/productos/stilettos-dorados-metalizados/3.webp",
-        "assets/productos/stilettos-dorados-metalizados/4.webp"
-      ],
-      "variantName": "Talla",
-      "variants": [
-        {
-          "id": "35",
-          "label": "35"
-        },
-        {
-          "id": "36",
-          "label": "36"
-        },
-        {
-          "id": "37",
-          "label": "37"
-        },
-        {
-          "id": "38",
-          "label": "38"
-        },
-        {
-          "id": "39",
-          "label": "39"
-        }
+        "assets/productos/pasta-dental-con-fluor-100-ml/unica.webp",
+        "assets/productos/pasta-dental-con-fluor-100-ml/detalle.webp"
       ]
     },
     {
       "id": "p034",
-      "slug": "zapatos-de-tacon-rojos",
-      "name": "Zapatos de tacón rojos",
-      "brand": "Paso Firme",
-      "category": "calzado",
-      "price": 14990,
-      "rating": 3.25,
-      "reviews": 282,
-      "stock": 3,
-      "createdAt": "2026-02-18",
+      "slug": "pasta-dental-blanqueadora-carbon",
+      "name": "Pasta dental blanqueadora con carbón 75 ml",
+      "brand": "Núa Dental",
+      "category": "bucal",
+      "price": 1190,
+      "rating": 4.2,
+      "reviews": 344,
+      "stock": 60,
+      "createdAt": "2026-04-03",
       "tags": [
-        "zapatos",
-        "tacón",
-        "rojo"
+        "pasta dental",
+        "blanqueadora",
+        "carbón activado"
       ],
-      "description": "Clásico rojo en charol con tacón de 8 cm. El toque de color para un look sobrio.",
+      "description": "El carbón activado remueve manchas superficiales para una sonrisa más blanca, sin dañar el esmalte.",
       "specs": [
         [
-          "Tacón",
-          "8 cm"
+          "Contenido",
+          "75 ml"
         ],
         [
-          "Material",
-          "Charol sintético"
+          "Activo",
+          "Carbón activado"
         ]
       ],
-      "thumbnail": "assets/productos/zapatos-de-tacon-rojos/miniatura.webp",
-      "hoverThumbnail": "assets/productos/zapatos-de-tacon-rojos/miniatura-2.webp",
+      "thumbnail": "assets/productos/pasta-dental-blanqueadora-carbon/unica-min.webp",
+      "hoverThumbnail": "assets/productos/pasta-dental-blanqueadora-carbon/detalle-min.webp",
       "images": [
-        "assets/productos/zapatos-de-tacon-rojos/1.webp",
-        "assets/productos/zapatos-de-tacon-rojos/2.webp",
-        "assets/productos/zapatos-de-tacon-rojos/3.webp",
-        "assets/productos/zapatos-de-tacon-rojos/4.webp"
-      ],
-      "compareAt": 18990,
-      "variantName": "Talla",
-      "variants": [
-        {
-          "id": "35",
-          "label": "35"
-        },
-        {
-          "id": "36",
-          "label": "36"
-        },
-        {
-          "id": "37",
-          "label": "37"
-        },
-        {
-          "id": "38",
-          "label": "38"
-        },
-        {
-          "id": "39",
-          "label": "39"
-        }
+        "assets/productos/pasta-dental-blanqueadora-carbon/unica.webp",
+        "assets/productos/pasta-dental-blanqueadora-carbon/detalle.webp"
       ]
     },
     {
       "id": "p035",
-      "slug": "zapatos-de-tacon-negros",
-      "name": "Zapatos de tacón negros",
-      "brand": "Paso Firme",
-      "category": "calzado",
-      "price": 15990,
-      "rating": 3.9,
-      "reviews": 134,
-      "stock": 20,
-      "createdAt": "2026-10-18",
+      "slug": "enjuague-bucal-500-ml",
+      "name": "Enjuague bucal 500 ml",
+      "brand": "Núa Dental",
+      "category": "bucal",
+      "price": 1890,
+      "rating": 4.1,
+      "reviews": 196,
+      "stock": 70,
+      "createdAt": "2026-02-03",
       "tags": [
-        "zapatos",
-        "tacón",
-        "oficina"
+        "enjuague bucal",
+        "aliento",
+        "sin alcohol"
       ],
-      "description": "Negro brillante con punta fina: van con todo, del traje sastre al jean.",
+      "description": "Sin alcohol, no arde. Combate las bacterias del mal aliento y fortalece el esmalte.",
       "specs": [
         [
-          "Tacón",
-          "8 cm"
+          "Contenido",
+          "500 ml"
         ],
         [
-          "Material",
-          "Charol sintético"
+          "Sin",
+          "Alcohol"
         ]
       ],
-      "thumbnail": "assets/productos/zapatos-de-tacon-negros/miniatura.webp",
-      "hoverThumbnail": "assets/productos/zapatos-de-tacon-negros/miniatura-2.webp",
+      "thumbnail": "assets/productos/enjuague-bucal-500-ml/unica-min.webp",
+      "hoverThumbnail": "assets/productos/enjuague-bucal-500-ml/detalle-min.webp",
       "images": [
-        "assets/productos/zapatos-de-tacon-negros/1.webp",
-        "assets/productos/zapatos-de-tacon-negros/2.webp",
-        "assets/productos/zapatos-de-tacon-negros/3.webp",
-        "assets/productos/zapatos-de-tacon-negros/4.webp"
-      ],
-      "variantName": "Talla",
-      "variants": [
-        {
-          "id": "35",
-          "label": "35"
-        },
-        {
-          "id": "36",
-          "label": "36"
-        },
-        {
-          "id": "37",
-          "label": "37"
-        },
-        {
-          "id": "38",
-          "label": "38"
-        },
-        {
-          "id": "39",
-          "label": "39"
-        }
+        "assets/productos/enjuague-bucal-500-ml/unica.webp",
+        "assets/productos/enjuague-bucal-500-ml/detalle.webp"
       ]
     },
     {
       "id": "p036",
-      "slug": "mochila-blanca-de-cuero-sintetico",
-      "name": "Mochila blanca de cuero sintético",
-      "brand": "Trenza",
-      "category": "carteras",
-      "price": 12990,
-      "rating": 3.36,
-      "reviews": 184,
+      "slug": "kit-de-bano-relajante",
+      "name": "Kit de baño relajante",
+      "brand": "Núa Botánica",
+      "category": "packs",
+      "price": 7990,
+      "rating": 4.6,
+      "reviews": 162,
       "stock": 25,
-      "createdAt": "2026-08-18",
+      "createdAt": "2026-04-03",
       "tags": [
-        "mochila",
-        "cuero sintético",
-        "universidad"
+        "kit",
+        "regalo",
+        "baño",
+        "lavanda",
+        "pack"
       ],
-      "description": "Mochila urbana con compartimento para laptop de 13 pulgadas y herrajes dorados.",
+      "description": "Shampoo, gel de ducha y jabón artesanal de lavanda, más una esponja de baño. Llega listo para regalar.",
       "specs": [
-        [
-          "Medidas",
-          "32 × 28 × 12 cm"
-        ],
-        [
-          "Laptop",
-          "Hasta 13 pulgadas"
-        ]
-      ],
-      "thumbnail": "assets/productos/mochila-blanca-de-cuero-sintetico/miniatura.webp",
-      "hoverThumbnail": "assets/productos/mochila-blanca-de-cuero-sintetico/miniatura-2.webp",
-      "images": [
-        "assets/productos/mochila-blanca-de-cuero-sintetico/1.webp",
-        "assets/productos/mochila-blanca-de-cuero-sintetico/2.webp",
-        "assets/productos/mochila-blanca-de-cuero-sintetico/3.webp"
-      ],
-      "compareAt": 15990
-    },
-    {
-      "id": "p037",
-      "slug": "cartera-de-mano-azul-marino",
-      "name": "Cartera de mano azul marino",
-      "brand": "Trenza",
-      "category": "carteras",
-      "price": 15990,
-      "rating": 3.9,
-      "reviews": 73,
-      "stock": 16,
-      "createdAt": "2026-09-04",
-      "tags": [
-        "cartera",
-        "bolso",
-        "azul"
-      ],
-      "description": "Cartera estructurada con dos asas y bolsillo interior con cierre. Elegante para el día a día.",
-      "specs": [
-        [
-          "Medidas",
-          "30 × 24 × 12 cm"
-        ],
-        [
-          "Material",
-          "Cuero sintético"
-        ]
-      ],
-      "thumbnail": "assets/productos/cartera-de-mano-azul-marino/miniatura.webp",
-      "hoverThumbnail": "assets/productos/cartera-de-mano-azul-marino/miniatura-2.webp",
-      "images": [
-        "assets/productos/cartera-de-mano-azul-marino/1.webp",
-        "assets/productos/cartera-de-mano-azul-marino/2.webp",
-        "assets/productos/cartera-de-mano-azul-marino/3.webp"
-      ]
-    },
-    {
-      "id": "p038",
-      "slug": "cartera-negra-estructurada",
-      "name": "Cartera negra estructurada",
-      "brand": "Trenza",
-      "category": "carteras",
-      "price": 17990,
-      "rating": 4.3,
-      "reviews": 221,
-      "stock": 10,
-      "createdAt": "2026-01-04",
-      "tags": [
-        "cartera",
-        "bolso",
-        "negro"
-      ],
-      "description": "Diseño estructurado con bolsillo frontal y correa larga desmontable. Cabe la tablet.",
-      "specs": [
-        [
-          "Medidas",
-          "32 × 25 × 14 cm"
-        ],
-        [
-          "Correa",
-          "Desmontable"
-        ]
-      ],
-      "thumbnail": "assets/productos/cartera-negra-estructurada/miniatura.webp",
-      "hoverThumbnail": "assets/productos/cartera-negra-estructurada/miniatura-2.webp",
-      "images": [
-        "assets/productos/cartera-negra-estructurada/1.webp",
-        "assets/productos/cartera-negra-estructurada/2.webp",
-        "assets/productos/cartera-negra-estructurada/3.webp"
-      ]
-    },
-    {
-      "id": "p039",
-      "slug": "reloj-cronografo-con-correa-de-cuero",
-      "name": "Reloj cronógrafo con correa de cuero",
-      "brand": "Tiempo",
-      "category": "accesorios",
-      "price": 34990,
-      "rating": 4.19,
-      "reviews": 90,
-      "stock": 12,
-      "createdAt": "2026-07-18",
-      "tags": [
-        "reloj",
-        "hombre",
-        "cuero",
-        "regalo"
-      ],
-      "description": "Cronógrafo con caja dorada, esfera blanca y correa de cuero marrón. Resistente al agua hasta 50 m.",
-      "specs": [
-        [
-          "Caja",
-          "42 mm"
-        ],
-        [
-          "Movimiento",
-          "Cuarzo"
-        ],
-        [
-          "Resistencia",
-          "5 ATM"
-        ]
-      ],
-      "thumbnail": "assets/productos/reloj-cronografo-con-correa-de-cuero/miniatura.webp",
-      "hoverThumbnail": "assets/productos/reloj-cronografo-con-correa-de-cuero/miniatura-2.webp",
-      "images": [
-        "assets/productos/reloj-cronografo-con-correa-de-cuero/1.webp",
-        "assets/productos/reloj-cronografo-con-correa-de-cuero/2.webp",
-        "assets/productos/reloj-cronografo-con-correa-de-cuero/3.webp"
-      ]
-    },
-    {
-      "id": "p040",
-      "slug": "reloj-de-acero-con-esfera-negra",
-      "name": "Reloj de acero con esfera negra",
-      "brand": "Tiempo",
-      "category": "accesorios",
-      "price": 27990,
-      "rating": 3.52,
-      "reviews": 47,
-      "stock": 14,
-      "createdAt": "2026-09-04",
-      "tags": [
-        "reloj",
-        "acero",
-        "regalo"
-      ],
-      "description": "Minimalista: esfera negra, índices plateados y pulsera de acero con cierre desplegable.",
-      "specs": [
-        [
-          "Caja",
-          "40 mm"
-        ],
-        [
-          "Movimiento",
-          "Cuarzo"
-        ],
-        [
-          "Resistencia",
-          "3 ATM"
-        ]
-      ],
-      "thumbnail": "assets/productos/reloj-de-acero-con-esfera-negra/miniatura.webp",
-      "hoverThumbnail": "assets/productos/reloj-de-acero-con-esfera-negra/miniatura-2.webp",
-      "images": [
-        "assets/productos/reloj-de-acero-con-esfera-negra/1.webp",
-        "assets/productos/reloj-de-acero-con-esfera-negra/2.webp",
-        "assets/productos/reloj-de-acero-con-esfera-negra/3.webp"
-      ],
-      "compareAt": 32990
-    },
-    {
-      "id": "p041",
-      "slug": "lentes-de-sol-de-media-montura",
-      "name": "Lentes de sol de media montura",
-      "brand": "Mirada",
-      "category": "accesorios",
-      "price": 8990,
-      "rating": 4.41,
-      "reviews": 247,
-      "stock": 40,
-      "createdAt": "2026-01-04",
-      "tags": [
-        "lentes de sol",
-        "uv400",
-        "verano"
-      ],
-      "description": "Montura carey en la parte superior y lunas verdes con filtro UV400.",
-      "specs": [
-        [
-          "Protección",
-          "UV400"
-        ],
         [
           "Incluye",
-          "Estuche y paño"
-        ]
-      ],
-      "thumbnail": "assets/productos/lentes-de-sol-de-media-montura/miniatura.webp",
-      "hoverThumbnail": "assets/productos/lentes-de-sol-de-media-montura/miniatura-2.webp",
-      "images": [
-        "assets/productos/lentes-de-sol-de-media-montura/1.webp",
-        "assets/productos/lentes-de-sol-de-media-montura/2.webp",
-        "assets/productos/lentes-de-sol-de-media-montura/3.webp"
-      ]
-    },
-    {
-      "id": "p042",
-      "slug": "lentes-de-sol-aviador-verdes",
-      "name": "Lentes de sol aviador verdes",
-      "brand": "Mirada",
-      "category": "accesorios",
-      "price": 9990,
-      "rating": 4.55,
-      "reviews": 321,
-      "stock": 32,
-      "createdAt": "2026-08-04",
-      "tags": [
-        "lentes de sol",
-        "aviador",
-        "uv400"
-      ],
-      "description": "Montura metálica delgada y lunas verdes polarizadas que reducen el reflejo.",
-      "specs": [
-        [
-          "Protección",
-          "UV400 polarizado"
+          "Shampoo 400 ml, gel de ducha 500 ml, jabón 100 g y esponja"
         ],
         [
-          "Montura",
-          "Metal"
+          "Aroma",
+          "Lavanda"
         ]
       ],
-      "thumbnail": "assets/productos/lentes-de-sol-aviador-verdes/miniatura.webp",
-      "hoverThumbnail": "assets/productos/lentes-de-sol-aviador-verdes/miniatura-2.webp",
+      "thumbnail": "assets/productos/kit-de-bano-relajante/unica-min.webp",
+      "hoverThumbnail": "assets/productos/kit-de-bano-relajante/alterno-min.webp",
       "images": [
-        "assets/productos/lentes-de-sol-aviador-verdes/1.webp",
-        "assets/productos/lentes-de-sol-aviador-verdes/2.webp",
-        "assets/productos/lentes-de-sol-aviador-verdes/3.webp"
-      ]
-    },
-    {
-      "id": "p043",
-      "slug": "lentes-de-sol-tipo-escudo",
-      "name": "Lentes de sol tipo escudo",
-      "brand": "Mirada",
-      "category": "accesorios",
-      "price": 7990,
-      "rating": 3.02,
-      "reviews": 395,
-      "stock": 26,
-      "createdAt": "2026-04-04",
-      "tags": [
-        "lentes de sol",
-        "escudo",
-        "deporte"
-      ],
-      "description": "Luna única transparente de gran cobertura. Livianos y con estilo deportivo.",
-      "specs": [
-        [
-          "Protección",
-          "UV400"
-        ],
-        [
-          "Peso",
-          "28 g"
-        ]
-      ],
-      "thumbnail": "assets/productos/lentes-de-sol-tipo-escudo/miniatura.webp",
-      "hoverThumbnail": "assets/productos/lentes-de-sol-tipo-escudo/miniatura-2.webp",
-      "images": [
-        "assets/productos/lentes-de-sol-tipo-escudo/1.webp",
-        "assets/productos/lentes-de-sol-tipo-escudo/2.webp",
-        "assets/productos/lentes-de-sol-tipo-escudo/3.webp"
+        "assets/productos/kit-de-bano-relajante/unica.webp",
+        "assets/productos/kit-de-bano-relajante/alterno.webp"
       ],
       "compareAt": 9990
     },
     {
-      "id": "p044",
-      "slug": "aretes-colgantes-de-cristal-verde",
-      "name": "Aretes colgantes de cristal verde",
-      "brand": "Aurora",
-      "category": "accesorios",
-      "price": 6990,
-      "rating": 3.96,
-      "reviews": 23,
-      "stock": 18,
-      "createdAt": "2026-11-04",
-      "tags": [
-        "aretes",
-        "cristal",
-        "fiesta"
-      ],
-      "description": "Gota de cristal verde esmeralda con baño de oro. Ganchos hipoalergénicos.",
-      "specs": [
-        [
-          "Largo",
-          "5 cm"
-        ],
-        [
-          "Baño",
-          "Oro 18 k"
-        ]
-      ],
-      "thumbnail": "assets/productos/aretes-colgantes-de-cristal-verde/miniatura.webp",
-      "hoverThumbnail": "assets/productos/aretes-colgantes-de-cristal-verde/miniatura-2.webp",
-      "images": [
-        "assets/productos/aretes-colgantes-de-cristal-verde/1.webp",
-        "assets/productos/aretes-colgantes-de-cristal-verde/2.webp",
-        "assets/productos/aretes-colgantes-de-cristal-verde/3.webp"
-      ]
-    },
-    {
-      "id": "p045",
-      "slug": "aretes-de-aro-estilo-ajedrez",
-      "name": "Aretes de aro estilo ajedrez",
-      "brand": "Aurora",
-      "category": "accesorios",
-      "price": 4990,
-      "rating": 3.57,
-      "reviews": 60,
-      "stock": 30,
-      "createdAt": "2026-03-18",
-      "tags": [
-        "aretes",
-        "acrílico",
-        "tendencia"
-      ],
-      "description": "Aros grandes de acrílico con estampado de ajedrez en verde y crema. Muy livianos.",
-      "specs": [
-        [
-          "Diámetro",
-          "6 cm"
-        ],
-        [
-          "Material",
-          "Acrílico"
-        ]
-      ],
-      "thumbnail": "assets/productos/aretes-de-aro-estilo-ajedrez/miniatura.webp",
-      "hoverThumbnail": "assets/productos/aretes-de-aro-estilo-ajedrez/miniatura-2.webp",
-      "images": [
-        "assets/productos/aretes-de-aro-estilo-ajedrez/1.webp",
-        "assets/productos/aretes-de-aro-estilo-ajedrez/2.webp",
-        "assets/productos/aretes-de-aro-estilo-ajedrez/3.webp"
-      ]
-    },
-    {
-      "id": "p046",
-      "slug": "aretes-de-hoja-tropical",
-      "name": "Aretes de hoja tropical",
-      "brand": "Aurora",
-      "category": "accesorios",
-      "price": 4490,
-      "rating": 4.4,
-      "reviews": 97,
-      "stock": 24,
-      "createdAt": "2026-07-04",
-      "tags": [
-        "aretes",
-        "verano",
-        "hoja"
-      ],
-      "description": "Hoja de monstera en tono mostaza con poste dorado. El accesorio del verano.",
-      "specs": [
-        [
-          "Largo",
-          "6,5 cm"
-        ],
-        [
-          "Material",
-          "Resina"
-        ]
-      ],
-      "thumbnail": "assets/productos/aretes-de-hoja-tropical/miniatura.webp",
-      "hoverThumbnail": "assets/productos/aretes-de-hoja-tropical/miniatura-2.webp",
-      "images": [
-        "assets/productos/aretes-de-hoja-tropical/1.webp",
-        "assets/productos/aretes-de-hoja-tropical/2.webp",
-        "assets/productos/aretes-de-hoja-tropical/3.webp"
-      ]
-    },
-    {
-      "id": "p047",
-      "slug": "paleta-de-sombras-de-18-tonos",
-      "name": "Paleta de sombras de 18 tonos con espejo",
-      "brand": "Brillo",
-      "category": "belleza",
-      "price": 5990,
-      "rating": 3.8,
-      "reviews": 83,
-      "stock": 45,
-      "createdAt": "2026-08-04",
-      "tags": [
-        "maquillaje",
-        "sombras",
-        "ojos"
-      ],
-      "description": "Mates y metalizados de alta pigmentación, del nude al vino. Espejo grande en la tapa.",
-      "specs": [
-        [
-          "Tonos",
-          "18"
-        ],
-        [
-          "Acabados",
-          "Mate y metalizado"
-        ],
-        [
-          "Libre de",
-          "Crueldad animal"
-        ]
-      ],
-      "thumbnail": "assets/productos/paleta-de-sombras-de-18-tonos/miniatura.webp",
-      "images": [
-        "assets/productos/paleta-de-sombras-de-18-tonos/1.webp"
-      ],
-      "compareAt": 7490
-    },
-    {
-      "id": "p048",
-      "slug": "labial-rojo-mate-de-larga-duracion",
-      "name": "Labial rojo mate de larga duración",
-      "brand": "Brillo",
-      "category": "belleza",
-      "price": 3490,
-      "rating": 4.36,
-      "reviews": 157,
-      "stock": 70,
-      "createdAt": "2026-04-04",
-      "tags": [
-        "labial",
-        "maquillaje",
-        "rojo"
-      ],
-      "description": "Rojo clásico que dura hasta 8 horas sin resecar. Fórmula con vitamina E.",
-      "specs": [
-        [
-          "Acabado",
-          "Mate"
-        ],
-        [
-          "Duración",
-          "Hasta 8 horas"
-        ]
-      ],
-      "thumbnail": "assets/productos/labial-rojo-mate-de-larga-duracion/miniatura.webp",
-      "images": [
-        "assets/productos/labial-rojo-mate-de-larga-duracion/1.webp"
-      ]
-    },
-    {
-      "id": "p049",
-      "slug": "polvo-compacto-traslucido",
-      "name": "Polvo compacto traslúcido",
-      "brand": "Brillo",
-      "category": "belleza",
-      "price": 3990,
-      "rating": 4.64,
-      "reviews": 120,
-      "stock": 55,
-      "createdAt": "2026-11-18",
-      "tags": [
-        "polvo",
-        "maquillaje",
-        "rostro"
-      ],
-      "description": "Sella el maquillaje y controla el brillo sin dejar efecto blanco. Incluye esponja.",
-      "specs": [
-        [
-          "Contenido",
-          "10 g"
-        ],
-        [
-          "Tono",
-          "Traslúcido"
-        ]
-      ],
-      "thumbnail": "assets/productos/polvo-compacto-traslucido/miniatura.webp",
-      "images": [
-        "assets/productos/polvo-compacto-traslucido/1.webp"
-      ]
-    },
-    {
-      "id": "p050",
-      "slug": "esmalte-de-unas-rojo-intenso",
-      "name": "Esmalte de uñas rojo intenso",
-      "brand": "Brillo",
-      "category": "belleza",
-      "price": 1990,
-      "rating": 4.32,
-      "reviews": 194,
-      "stock": 0,
-      "createdAt": "2026-07-18",
-      "tags": [
-        "esmalte",
-        "uñas",
-        "rojo"
-      ],
-      "description": "Cubre en una capa y seca en 60 segundos. Brillo tipo gel sin lámpara.",
-      "specs": [
-        [
-          "Contenido",
-          "12 ml"
-        ],
-        [
-          "Secado",
-          "60 segundos"
-        ]
-      ],
-      "thumbnail": "assets/productos/esmalte-de-unas-rojo-intenso/miniatura.webp",
-      "images": [
-        "assets/productos/esmalte-de-unas-rojo-intenso/1.webp"
-      ]
-    },
-    {
-      "id": "p051",
-      "slug": "pelota-de-futbol-n-5",
-      "name": "Pelota de fútbol n.º 5",
-      "brand": "Andes Sport",
-      "category": "balones",
-      "price": 6990,
-      "rating": 3.28,
-      "reviews": 408,
-      "stock": 50,
-      "createdAt": "2026-09-18",
-      "tags": [
-        "fútbol",
-        "pelota",
-        "balón"
-      ],
-      "description": "Paneles cosidos a máquina y cámara de butilo que mantiene el aire. Para grass natural o sintético.",
-      "specs": [
-        [
-          "Tamaño",
-          "N.º 5"
-        ],
-        [
-          "Superficie",
-          "Grass natural y sintético"
-        ]
-      ],
-      "thumbnail": "assets/productos/pelota-de-futbol-n-5/miniatura.webp",
-      "images": [
-        "assets/productos/pelota-de-futbol-n-5/1.webp"
-      ],
-      "compareAt": 8990
-    },
-    {
-      "id": "p052",
-      "slug": "pelota-de-voley",
-      "name": "Pelota de vóley",
-      "brand": "Andes Sport",
-      "category": "balones",
-      "price": 5990,
-      "rating": 3.84,
-      "reviews": 210,
-      "stock": 38,
-      "createdAt": "2026-08-18",
-      "tags": [
-        "vóley",
-        "pelota",
-        "balón"
-      ],
-      "description": "Cuero sintético suave al tacto que no lastima los antebrazos. Peso y tamaño oficiales.",
-      "specs": [
-        [
-          "Tamaño",
-          "N.º 5"
-        ],
-        [
-          "Peso",
-          "270 g"
-        ]
-      ],
-      "thumbnail": "assets/productos/pelota-de-voley/miniatura.webp",
-      "images": [
-        "assets/productos/pelota-de-voley/1.webp"
-      ]
-    },
-    {
-      "id": "p053",
-      "slug": "balon-de-futbol-americano",
-      "name": "Balón de fútbol americano",
-      "brand": "Andes Sport",
-      "category": "balones",
-      "price": 7990,
-      "rating": 4.91,
-      "reviews": 38,
+      "id": "p037",
+      "slug": "kit-de-afeitado-clasico",
+      "name": "Kit de afeitado clásico",
+      "brand": "Núa Men",
+      "category": "packs",
+      "price": 12990,
+      "rating": 4.5,
+      "reviews": 21,
       "stock": 12,
-      "createdAt": "2026-07-18",
+      "createdAt": "2026-03-17",
       "tags": [
-        "fútbol americano",
-        "balón"
+        "kit",
+        "afeitado",
+        "regalo",
+        "hombre",
+        "pack"
       ],
-      "description": "Cuero sintético con agarre texturizado y cordones cosidos. Tamaño oficial juvenil.",
+      "description": "Afeitadora de seguridad, brocha, espuma de afeitar y loción after shave. El regalo perfecto.",
       "specs": [
-        [
-          "Tamaño",
-          "Oficial juvenil"
-        ],
-        [
-          "Material",
-          "Cuero sintético"
-        ]
-      ],
-      "thumbnail": "assets/productos/balon-de-futbol-americano/miniatura.webp",
-      "images": [
-        "assets/productos/balon-de-futbol-americano/1.webp"
-      ]
-    },
-    {
-      "id": "p054",
-      "slug": "raqueta-de-tenis-de-aluminio",
-      "name": "Raqueta de tenis de aluminio",
-      "brand": "Andes Sport",
-      "category": "raqueta",
-      "price": 14990,
-      "rating": 4.03,
-      "reviews": 173,
-      "stock": 20,
-      "createdAt": "2026-05-04",
-      "tags": [
-        "tenis",
-        "raqueta"
-      ],
-      "description": "Marco de aluminio ligero, ya encordada, con funda incluida. Ideal para empezar.",
-      "specs": [
-        [
-          "Peso",
-          "280 g"
-        ],
-        [
-          "Cabeza",
-          "105 pulgadas²"
-        ],
         [
           "Incluye",
-          "Funda"
+          "Afeitadora de seguridad, brocha, espuma 200 ml y after shave 100 ml"
         ]
       ],
-      "thumbnail": "assets/productos/raqueta-de-tenis-de-aluminio/miniatura.webp",
+      "thumbnail": "assets/productos/kit-de-afeitado-clasico/unica-min.webp",
+      "hoverThumbnail": "assets/productos/kit-de-afeitado-clasico/alterno-min.webp",
       "images": [
-        "assets/productos/raqueta-de-tenis-de-aluminio/1.webp"
-      ]
+        "assets/productos/kit-de-afeitado-clasico/unica.webp",
+        "assets/productos/kit-de-afeitado-clasico/alterno.webp"
+      ],
+      "compareAt": 15990
     },
     {
-      "id": "p055",
-      "slug": "pelotas-de-tenis-pack-de-3",
-      "name": "Pelotas de tenis (pack de 3)",
-      "brand": "Andes Sport",
-      "category": "raqueta",
-      "price": 2990,
-      "rating": 4.06,
-      "reviews": 136,
-      "stock": 90,
-      "createdAt": "2026-01-18",
-      "tags": [
-        "tenis",
-        "pelotas"
-      ],
-      "description": "Fieltro de alta resistencia para canchas duras y de arcilla. Tubo presurizado.",
-      "specs": [
-        [
-          "Unidades",
-          "3"
-        ],
-        [
-          "Superficie",
-          "Todas"
-        ]
-      ],
-      "thumbnail": "assets/productos/pelotas-de-tenis-pack-de-3/miniatura.webp",
-      "images": [
-        "assets/productos/pelotas-de-tenis-pack-de-3/1.webp"
-      ]
-    },
-    {
-      "id": "p056",
-      "slug": "plumillas-de-badminton-pack-de-6",
-      "name": "Plumillas de bádminton (pack de 6)",
-      "brand": "Andes Sport",
-      "category": "raqueta",
-      "price": 2490,
-      "rating": 3.9,
-      "reviews": 371,
-      "stock": 64,
-      "createdAt": "2026-06-04",
-      "tags": [
-        "bádminton",
-        "plumillas"
-      ],
-      "description": "Plumas naturales y base de corcho para un vuelo estable.",
-      "specs": [
-        [
-          "Unidades",
-          "6"
-        ],
-        [
-          "Velocidad",
-          "Media"
-        ]
-      ],
-      "thumbnail": "assets/productos/plumillas-de-badminton-pack-de-6/miniatura.webp",
-      "images": [
-        "assets/productos/plumillas-de-badminton-pack-de-6/1.webp"
-      ]
-    },
-    {
-      "id": "p057",
-      "slug": "guante-de-beisbol-de-cuero",
-      "name": "Guante de béisbol de cuero",
-      "brand": "Andes Sport",
-      "category": "equipamiento",
-      "price": 11990,
-      "rating": 3.96,
-      "reviews": 112,
-      "stock": 9,
-      "createdAt": "2026-03-18",
-      "tags": [
-        "béisbol",
-        "guante",
-        "cuero"
-      ],
-      "description": "Cuero curtido con bolsillo profundo y ajuste en la muñeca. Para mano izquierda.",
-      "specs": [
-        [
-          "Talla",
-          "11,5 pulgadas"
-        ],
-        [
-          "Material",
-          "Cuero"
-        ]
-      ],
-      "thumbnail": "assets/productos/guante-de-beisbol-de-cuero/miniatura.webp",
-      "hoverThumbnail": "assets/productos/guante-de-beisbol-de-cuero/miniatura-2.webp",
-      "images": [
-        "assets/productos/guante-de-beisbol-de-cuero/1.webp",
-        "assets/productos/guante-de-beisbol-de-cuero/2.webp",
-        "assets/productos/guante-de-beisbol-de-cuero/3.webp"
-      ]
-    },
-    {
-      "id": "p058",
-      "slug": "aro-de-basquet-con-red",
-      "name": "Aro de básquet con red",
-      "brand": "Andes Sport",
-      "category": "equipamiento",
-      "price": 18990,
-      "rating": 4.6,
-      "reviews": 186,
-      "stock": 7,
-      "createdAt": "2026-10-18",
-      "tags": [
-        "básquet",
-        "aro",
-        "red"
-      ],
-      "description": "Aro de acero de medida oficial con resortes y red de nylon. Pernos de montaje incluidos.",
-      "specs": [
-        [
-          "Diámetro",
-          "45 cm"
-        ],
-        [
-          "Material",
-          "Acero"
-        ]
-      ],
-      "thumbnail": "assets/productos/aro-de-basquet-con-red/miniatura.webp",
-      "images": [
-        "assets/productos/aro-de-basquet-con-red/1.webp"
-      ],
-      "compareAt": 22990
-    },
-    {
-      "id": "p059",
-      "slug": "palo-de-golf-hierro-7",
-      "name": "Palo de golf hierro 7",
-      "brand": "Andes Sport",
-      "category": "equipamiento",
-      "price": 21990,
-      "rating": 4.41,
-      "reviews": 62,
-      "stock": 6,
-      "createdAt": "2026-05-18",
-      "tags": [
-        "golf",
-        "palo",
-        "hierro"
-      ],
-      "description": "Cabeza de acero con cavidad posterior que perdona los golpes descentrados. Varilla de acero regular.",
-      "specs": [
-        [
-          "Tipo",
-          "Hierro 7"
-        ],
-        [
-          "Varilla",
-          "Acero, flex regular"
-        ]
-      ],
-      "thumbnail": "assets/productos/palo-de-golf-hierro-7/miniatura.webp",
-      "images": [
-        "assets/productos/palo-de-golf-hierro-7/1.webp"
-      ]
-    },
-    {
-      "id": "p060",
-      "slug": "arroz-extra-5-kg",
-      "name": "Arroz extra 5 kg",
-      "brand": "Despensa Núa",
-      "category": "despensa",
-      "price": 2490,
-      "rating": 3.18,
-      "reviews": 155,
-      "stock": 200,
-      "createdAt": "2026-02-04",
-      "tags": [
-        "arroz",
-        "abarrotes"
-      ],
-      "description": "Grano largo y entero que graneado sale suelto. Bolsa de papel con ventana.",
-      "specs": [
-        [
-          "Peso",
-          "5 kg"
-        ],
-        [
-          "Tipo",
-          "Extra, grano largo"
-        ]
-      ],
-      "thumbnail": "assets/productos/arroz-extra-5-kg/miniatura.webp",
-      "images": [
-        "assets/productos/arroz-extra-5-kg/1.webp"
-      ]
-    },
-    {
-      "id": "p061",
-      "slug": "aceite-vegetal-de-girasol-1-l",
-      "name": "Aceite vegetal de girasol 1 L",
-      "brand": "Despensa Núa",
-      "category": "despensa",
-      "price": 1190,
-      "rating": 4.8,
-      "reviews": 329,
-      "stock": 150,
-      "createdAt": "2026-05-04",
-      "tags": [
-        "aceite",
-        "girasol",
-        "abarrotes"
-      ],
-      "description": "Aceite 100 % girasol, ligero y sin colesterol. Para freír y aderezar.",
-      "specs": [
-        [
-          "Contenido",
-          "1 L"
-        ],
-        [
-          "Tipo",
-          "100 % girasol"
-        ]
-      ],
-      "thumbnail": "assets/productos/aceite-vegetal-de-girasol-1-l/miniatura.webp",
-      "images": [
-        "assets/productos/aceite-vegetal-de-girasol-1-l/1.webp"
-      ],
-      "compareAt": 1390
-    },
-    {
-      "id": "p062",
-      "slug": "huevos-pardos-x-15",
-      "name": "Huevos pardos (x15)",
-      "brand": "Campo Fresco",
-      "category": "despensa",
-      "price": 1390,
-      "rating": 4.6,
-      "reviews": 20,
-      "stock": 80,
-      "createdAt": "2026-04-18",
-      "tags": [
-        "huevos",
-        "desayuno"
-      ],
-      "description": "Huevos frescos de granja seleccionados por tamaño. Bandeja de 15 unidades.",
-      "specs": [
-        [
-          "Unidades",
-          "15"
-        ],
-        [
-          "Tamaño",
-          "Grande"
-        ]
-      ],
-      "thumbnail": "assets/productos/huevos-pardos-x-15/miniatura.webp",
-      "images": [
-        "assets/productos/huevos-pardos-x-15/1.webp"
-      ]
-    },
-    {
-      "id": "p063",
-      "slug": "leche-fresca-entera-1-l",
-      "name": "Leche fresca entera 1 L",
-      "brand": "Campo Fresco",
-      "category": "despensa",
-      "price": 590,
-      "rating": 4.2,
-      "reviews": 353,
-      "stock": 120,
-      "createdAt": "2026-03-04",
-      "tags": [
-        "leche",
-        "lácteos",
-        "desayuno"
-      ],
-      "description": "Leche fresca pasteurizada en botella de vidrio retornable. Mantener refrigerada.",
-      "specs": [
-        [
-          "Contenido",
-          "1 L"
-        ],
-        [
-          "Tipo",
-          "Entera"
-        ]
-      ],
-      "thumbnail": "assets/productos/leche-fresca-entera-1-l/miniatura.webp",
-      "images": [
-        "assets/productos/leche-fresca-entera-1-l/1.webp"
-      ]
-    },
-    {
-      "id": "p064",
-      "slug": "jugo-de-naranja-1-l",
-      "name": "Jugo de naranja 1 L",
-      "brand": "Campo Fresco",
-      "category": "bebidas",
-      "price": 890,
-      "rating": 3.94,
-      "reviews": 242,
-      "stock": 90,
-      "createdAt": "2026-03-18",
-      "tags": [
-        "jugo",
-        "naranja",
-        "bebida"
-      ],
-      "description": "Jugo exprimido de naranjas de Chanchamayo, sin azúcar añadida.",
-      "specs": [
-        [
-          "Contenido",
-          "1 L"
-        ],
-        [
-          "Azúcar añadida",
-          "No"
-        ]
-      ],
-      "thumbnail": "assets/productos/jugo-de-naranja-1-l/miniatura.webp",
-      "images": [
-        "assets/productos/jugo-de-naranja-1-l/1.webp"
-      ]
-    },
-    {
-      "id": "p065",
-      "slug": "agua-sin-gas-2-5-l",
-      "name": "Agua sin gas 2,5 L",
-      "brand": "Despensa Núa",
-      "category": "bebidas",
-      "price": 390,
-      "rating": 4.96,
-      "reviews": 303,
-      "stock": 300,
-      "createdAt": "2026-05-04",
-      "tags": [
-        "agua",
-        "bebida"
-      ],
-      "description": "Agua de mesa tratada por ósmosis inversa. Botella reciclable.",
-      "specs": [
-        [
-          "Contenido",
-          "2,5 L"
-        ],
-        [
-          "Gas",
-          "Sin gas"
-        ]
-      ],
-      "thumbnail": "assets/productos/agua-sin-gas-2-5-l/miniatura.webp",
-      "images": [
-        "assets/productos/agua-sin-gas-2-5-l/1.webp"
-      ]
-    },
-    {
-      "id": "p066",
-      "slug": "fresas-500-g",
-      "name": "Fresas 500 g",
-      "brand": "Campo Fresco",
-      "category": "frutas",
-      "price": 990,
-      "rating": 3.08,
-      "reviews": 229,
+      "id": "p038",
+      "slug": "kit-viajero",
+      "name": "Kit viajero de aseo",
+      "brand": "Núa Botánica",
+      "category": "packs",
+      "price": 3990,
+      "rating": 4.1,
+      "reviews": 287,
       "stock": 40,
-      "createdAt": "2026-09-04",
+      "createdAt": "2026-02-17",
       "tags": [
-        "fresas",
-        "fruta"
+        "kit",
+        "viaje",
+        "mini",
+        "pack"
       ],
-      "description": "Fresas de Huaral cosechadas el día anterior. Dulces y firmes.",
+      "description": "Lo esencial para tu maleta de mano: shampoo y gel de ducha de 100 ml, cepillo y pasta dental.",
       "specs": [
         [
-          "Peso",
-          "500 g"
+          "Incluye",
+          "Shampoo 100 ml, gel 100 ml, cepillo dental y pasta 100 ml"
         ],
         [
-          "Origen",
-          "Huaral, Lima"
+          "Apto para",
+          "Equipaje de mano"
         ]
       ],
-      "thumbnail": "assets/productos/fresas-500-g/miniatura.webp",
+      "thumbnail": "assets/productos/kit-viajero/unica-min.webp",
+      "hoverThumbnail": "assets/productos/kit-viajero/alterno-min.webp",
       "images": [
-        "assets/productos/fresas-500-g/1.webp"
-      ]
-    },
-    {
-      "id": "p067",
-      "slug": "manzana-roja-1-kg",
-      "name": "Manzana roja 1 kg",
-      "brand": "Campo Fresco",
-      "category": "frutas",
-      "price": 790,
-      "rating": 4.19,
-      "reviews": 181,
-      "stock": 60,
-      "createdAt": "2026-02-04",
-      "tags": [
-        "manzana",
-        "fruta"
+        "assets/productos/kit-viajero/unica.webp",
+        "assets/productos/kit-viajero/alterno.webp"
       ],
-      "description": "Manzana roja crocante y jugosa, ideal para la lonchera.",
-      "specs": [
-        [
-          "Peso",
-          "1 kg (6 a 8 unidades)"
-        ]
-      ],
-      "thumbnail": "assets/productos/manzana-roja-1-kg/miniatura.webp",
-      "images": [
-        "assets/productos/manzana-roja-1-kg/1.webp"
-      ]
-    },
-    {
-      "id": "p068",
-      "slug": "limon-1-kg",
-      "name": "Limón 1 kg",
-      "brand": "Campo Fresco",
-      "category": "frutas",
-      "price": 590,
-      "rating": 3.53,
-      "reviews": 316,
-      "stock": 70,
-      "createdAt": "2026-10-18",
-      "tags": [
-        "limón",
-        "ceviche",
-        "fruta"
-      ],
-      "description": "Limón de Piura, jugoso y ácido: el del ceviche.",
-      "specs": [
-        [
-          "Peso",
-          "1 kg"
-        ],
-        [
-          "Origen",
-          "Piura"
-        ]
-      ],
-      "thumbnail": "assets/productos/limon-1-kg/miniatura.webp",
-      "images": [
-        "assets/productos/limon-1-kg/1.webp"
-      ],
-      "compareAt": 790
-    },
-    {
-      "id": "p069",
-      "slug": "kiwi-x-6",
-      "name": "Kiwi (x6)",
-      "brand": "Campo Fresco",
-      "category": "frutas",
-      "price": 1290,
-      "rating": 4.93,
-      "reviews": 279,
-      "stock": 25,
-      "createdAt": "2026-07-04",
-      "tags": [
-        "kiwi",
-        "fruta"
-      ],
-      "description": "Seis kiwis en su punto, ricos en vitamina C.",
-      "specs": [
-        [
-          "Unidades",
-          "6"
-        ]
-      ],
-      "thumbnail": "assets/productos/kiwi-x-6/miniatura.webp",
-      "images": [
-        "assets/productos/kiwi-x-6/1.webp"
-      ]
+      "compareAt": 4790
     }
   ]
 }

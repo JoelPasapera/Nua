@@ -12,7 +12,7 @@ import { createOrderId, validateCheckout } from "../js/domain/checkout.js";
 import { addBusinessDays, deliveryRange } from "../js/domain/delivery.js";
 import { suggestForFreeShipping } from "../js/domain/recommendations.js";
 import { createCatalogRepository } from "../js/domain/catalog-repository.js";
-import { MAX_QTY_PER_LINE } from "../js/data/commerce-rules.js";
+import { FREE_SHIPPING_THRESHOLD, MAX_QTY_PER_LINE } from "../js/data/commerce-rules.js";
 import { CATEGORIES, PRODUCTS, makeProduct } from "./fixtures.js";
 
 const repository = createCatalogRepository(PRODUCTS, CATEGORIES);
@@ -74,12 +74,13 @@ test("resolveCart descarta productos que ya no existen", () => {
 
 const lines = resolveCart([{ productId: "olla", variantId: "unica", qty: 1 }], repository); // S/ 119.90
 
-test("sin cupón: subtotal + envío a Lima", () => {
-  const summary = summarize(lines, null, "lima");
-  assert.equal(summary.subtotal, 11990);
+test("sin cupón: subtotal + envío a Lima por debajo del umbral", () => {
+  const cheap = resolveCart([{ productId: "labial", variantId: "unica", qty: 1 }], repository); // S/ 34.90
+  const summary = summarize(cheap, null, "lima");
+  assert.equal(summary.subtotal, 3490);
   assert.equal(summary.shipping, 1000);
-  assert.equal(summary.total, 12990);
-  assert.equal(summary.freeShippingRemaining, 15000 - 11990);
+  assert.equal(summary.total, 4490);
+  assert.equal(summary.freeShippingRemaining, FREE_SHIPPING_THRESHOLD - 3490);
 });
 
 test("cupón de porcentaje redondea al céntimo", () => {

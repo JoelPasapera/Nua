@@ -9,7 +9,7 @@
  * restricciones); en ese caso la tienda sigue funcionando, solo que sin recordar.
  */
 
-const NAMESPACE = "nua:v1:";
+const NAMESPACE = "nua:v2:";
 
 /**
  * Lee un valor. Si no existe, no se puede leer o el validador lo rechaza,

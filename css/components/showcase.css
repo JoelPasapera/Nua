@@ -12,7 +12,7 @@
   .showcase__list {
     display: grid;
     /* auto-fit: las tarjetas se estiran y ocupan toda la fila, sin huecos al final. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: var(--space-s);
   }
 
@@ -97,6 +97,12 @@
 
 /* En pantallas estrechas el detalle se oculta: el nombre y el conteo bastan. */
 @layer components {
+  @media (width < 40rem) {
+    .showcase__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   @media (width < 30rem) {
     .showcase__detail {
       display: none;

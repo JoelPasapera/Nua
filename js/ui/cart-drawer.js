@@ -77,7 +77,7 @@ export function initCartDrawer(ctx, hooks) {
 
     return el("li", { className: "cart-line", dataset: { key: line.key } }, [
       el("a", { className: "cart-line__media", attrs: { href: buildProductHash(product.slug), tabindex: -1, "aria-hidden": "true" } }, [
-        createProductImage(product.thumbnail, { size: 120 }),
+        createProductImage(variant.thumbnail ?? product.thumbnail, { size: 120 }),
       ]),
       el("div", { className: "cart-line__info" }, [
         el("a", { className: "cart-line__name", text: product.name, attrs: { href: buildProductHash(product.slug) }, dataset: { closeCart: "" } }),
@@ -145,7 +145,7 @@ export function initCartDrawer(ctx, hooks) {
   function createEmptyState() {
     return el("div", { className: "cart-empty" }, [
       el("p", { className: "cart-empty__title", text: "Tu carrito está vacío." }),
-      el("p", { text: "Empieza por las ofertas o busca lo que necesitas." }),
+      el("p", { text: "Empieza por un jabón artesanal o busca lo que necesitas." }),
       el("button", { className: "button", text: "Explorar el catálogo", attrs: { type: "button" }, dataset: { dialogClose: "" } }),
     ]);
   }

@@ -29,7 +29,7 @@ import { buildProductHash } from "../core/router.js";
 /** @typedef {import("./cart-commands.js").CartCommands} CartCommands */
 
 const RELATED_LIMIT = 4;
-const DEFAULT_TITLE = "Núa | Tienda virtual";
+const DEFAULT_TITLE = "Núa | Aseo personal";
 
 /**
  * Texto de disponibilidad.
@@ -106,6 +106,21 @@ function createSpecs(product) {
     el("dd", { text: value }),
   ]);
   return el("dl", { className: "specs" }, rows);
+}
+
+/**
+ * Fotos de la galería para una variante: su foto propia primero y después el
+ * resto de fotos del producto (la de grupo o el acercamiento).
+ * @param {Product} product
+ * @param {ProductVariant} variant
+ * @returns {string[]}
+ */
+function imagesFor(product, variant) {
+  if (variant.image === undefined) {
+    return product.images;
+  }
+  const others = product.images.filter((src) => src !== variant.image && src !== product.variants[0].image);
+  return [variant.image, ...others];
 }
 
 /**
@@ -203,10 +218,14 @@ export function initProductDialog(ctx, cartCommands) {
     let variant = product.variants[0];
     const soldOut = product.stock <= 0;
 
-    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(product.images, product.name)]);
+    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(imagesFor(product, variant), product.name)]);
 
     const picker = createVariantPicker(product, variant, (next) => {
       variant = next;
+      // Si la variante tiene foto propia (otro aroma, otro color), la galería cambia.
+      if (next.image !== undefined) {
+        mediaFrame.replaceChildren(createGallery(imagesFor(product, next), `${product.name}, ${next.label}`));
+      }
     });
 
     const stepper = createQuantityStepper({

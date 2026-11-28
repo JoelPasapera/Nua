@@ -55,41 +55,50 @@ Cupones de prueba: `NUA10` (10 %), `ENVIOGRATIS` (desde S/ 50), `BIENVENIDA15` (
 - Íconos de la app y de la pestaña generados a partir del mismo dibujo, sobre azul noche.
 - Colores, tipografía y contraste: ver `DESIGN.md`.
 
-## Catálogo: productos e imágenes
+## Catálogo: productos de aseo e imágenes
 
-Todo el catálogo está dentro del proyecto:
+Núa es una tienda de **aseo personal con marca propia**. Todo el catálogo está dentro del proyecto:
 
 ```
-data/catalogo.json          categorías (árbol) y productos
-assets/productos/<slug>/    miniatura.webp (360 px) y 1.webp…4.webp (800 px) por producto
+data/catalogo.json          categorías (árbol) y 38 productos
+assets/productos/<slug>/    una foto por variante (aroma, color) y una de grupo o de detalle,
+                            cada una en 800 px y en miniatura de 360 px (WebP)
 ```
 
-| Departamento | Subcategorías |
+| Categoría | Subcategorías |
 |---|---|
-| Tecnología | (foto y video para celular) |
-| Hogar | Electrohogar · Cocina · Decoración y muebles |
-| Moda | Mujer · Hombre · Niños · Calzado · Carteras y mochilas · Relojes, lentes y joyas |
-| Belleza | (maquillaje) |
-| Deportes | Balones · Deportes de raqueta · Equipamiento |
-| Supermercado | Despensa · Bebidas · Frutas y verduras |
+| Jabones y baño | Jabones en barra · Jabón líquido · Gel de ducha |
+| Cuidado del cabello | Shampoo · Acondicionador · Tratamientos |
+| Desodorantes | Roll-on · En barra · En spray |
+| Cremas y piel | Cuidado corporal · Manos · Facial · Protección solar |
+| Afeitado | Afeitadoras · Espumas y lociones · Brochas y accesorios |
+| Toallas y accesorios | Toallas · Esponjas · Toallitas húmedas |
+| Higiene bucal | (cepillo, pastas y enjuague) |
+| Packs y regalos | (kit de baño, de afeitado y viajero) |
 
-**Añadir un producto:** crea su carpeta en `assets/productos/`, añade un objeto en `products` de
-`data/catalogo.json` y listo. Campos: `id`, `slug`, `name`, `brand`, `category` (id de una
-subcategoría o de un departamento sin subcategorías), `price` y `compareAt` en **céntimos**, `rating`,
-`reviews`, `stock`, `createdAt`, `tags`, `description`, `specs` (pares `["Característica", "Valor"]`),
-`thumbnail`, `images` y, si tiene tallas o colores, `variantName` y `variants`
-(`{ "id": "m", "label": "M" }` o con `"color": "#rrggbb"`). Un producto mal formado se descarta con un
-aviso en la consola, sin romper la tienda.
+Las líneas de la marca (Núa Botánica, Men, Skin, Dental, Home y Kids) funcionan como filtro de marca.
+Los aromas y colores son variantes con **foto propia**: al elegir otro aroma en la ficha, cambia la
+imagen, y el carrito y los pedidos muestran el frasco del aroma elegido.
 
-**Imágenes de prueba:** son renders de producto de [DummyJSON](https://github.com/Ovi/DummyJSON)
-(licencia MIT), elegidos sin logotipos de marcas reales. Las marcas del catálogo son ficticias.
-Sustituye las imágenes por fotos propias antes de publicar la tienda.
+**Imágenes:** son renders 3D propios hechos con el estudio de `tools/estudio-3d` (three.js en Chrome,
+solo como herramienta; la tienda no lo usa). Para añadir productos o cambiar precios y aromas, edita
+`tools/estudio-3d/catalog_def.py` y ejecuta `python3 build.py ../..`: regenera las imágenes y el JSON.
+También puedes editar `data/catalogo.json` a mano y usar fotos propias.
+
+**Añadir un producto a mano:** crea su carpeta en `assets/productos/` y añade un objeto en `products`
+de `data/catalogo.json`. Campos: `id`, `slug`, `name`, `brand`, `category` (id de una subcategoría o de
+una categoría sin subcategorías), `price` y `compareAt` en **céntimos**, `rating`, `reviews`, `stock`,
+`createdAt`, `tags`, `description`, `specs` (pares `["Característica", "Valor"]`), `thumbnail`,
+`hoverThumbnail`, `images` y, si tiene aromas o colores, `variantName` y `variants`
+(`{ "id": "lavanda", "label": "Lavanda", "color": "#7f6bbd", "image": "...", "thumbnail": "..." }`).
+Un producto mal formado se descarta con un aviso en la consola, sin romper la tienda.
 
 ## Arquitectura
 
 ```
 index.html                 arranque: estructura semántica y contenedores
 sw.js · manifest.webmanifest  funcionamiento sin conexión e instalación como app
+tools/estudio-3d/          herramienta interna que genera las imágenes del catálogo
 package.json               solo scripts (start, test, typecheck); sin dependencias
 tests/                     pruebas unitarias del dominio (node:test)
 data/catalogo.json         catálogo (categorías y productos)

@@ -11,7 +11,9 @@
  * @typedef {Object} ProductVariant
  * @property {string} id        Identificador único dentro del producto.
  * @property {string} label     Nombre visible ("M", "Azul noche").
- * @property {string} [color]   Si existe (#rrggbb), se muestra como muestra de color.
+ * @property {string} [color]      Si existe (#rrggbb), se muestra como muestra de color.
+ * @property {string} [image]      Foto principal de esta variante (por ejemplo, el frasco de ese aroma).
+ * @property {string} [thumbnail]  Miniatura de esa foto.
  */
 
 /**

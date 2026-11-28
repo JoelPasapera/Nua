@@ -2,10 +2,12 @@
 
 ## Encargo
 
-- **De qué trata:** tienda virtual general con siete departamentos (tecnología, hogar, moda, belleza,
-  deportes y supermercado) y productos de alta rotación.
-- **Para quién:** compradores en Lima y provincias que comparan precios desde el celular.
-- **Trabajo principal:** que la persona encuentre rápido lo que busca en el catálogo y complete el pedido sin fricción.
+- **De qué trata:** tienda virtual de aseo personal con marca propia (Núa): jabones, shampoo,
+  desodorantes, cremas, afeitado, toallas e higiene bucal.
+- **Para quién:** personas en Lima y provincias que reponen su aseo de cada mes y buscan algo más
+  natural que el supermercado; también quien busca un regalo (packs).
+- **Trabajo principal:** que la persona encuentre su producto y su aroma en segundos y complete el
+  pedido sin fricción (envío gratis desde S/ 99).
 
 ## Paleta (oklch), tomada del logotipo
 
@@ -59,9 +61,9 @@ Alineación a la izquierda; rejilla de catálogo con `auto-fill` y consultas de 
 
 ## Principios
 
-1. **El elemento memorable:** los productos (renders con fondo transparente) "flotan" sobre un recorte
-   de papel cuadriculado más denso, como objetos colocados sobre la hoja de pedido. La ficha repite la
-   línea roja de margen junto a la galería.
+1. **El elemento memorable:** los envases son renders 3D propios, todos con la misma luz de estudio y
+   la etiqueta de la marca (hoja + NÚA), apoyados sobre un recorte de papel cuadriculado. Al elegir
+   otro aroma, el frasco de la foto cambia de color.
 2. La hoja cuadriculada es el lienzo; todo lo demás (tarjetas, botones) es sobrio: borde fino, sin sombras.
 3. El rojo se gasta solo en el margen y en las rebajas; el azul tinta marca lo accionable.
 

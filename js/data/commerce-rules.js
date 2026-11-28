@@ -40,7 +40,7 @@ export const SHIPPING_RULES = Object.freeze([
 ]);
 
 /** Subtotal (ya descontado) desde el que el envío es gratis. */
-export const FREE_SHIPPING_THRESHOLD = 15000;
+export const FREE_SHIPPING_THRESHOLD = 9900;
 
 /** Máximo de unidades de una misma línea, aunque haya más stock. */
 export const MAX_QTY_PER_LINE = 20;

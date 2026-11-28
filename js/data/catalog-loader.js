@@ -118,6 +118,12 @@ function parseVariants(raw) {
     if (typeof item.color === "string" && HEX_COLOR.test(item.color)) {
       variant.color = item.color;
     }
+    if (typeof item.image === "string" && item.image.trim() !== "") {
+      variant.image = item.image;
+    }
+    if (typeof item.thumbnail === "string" && item.thumbnail.trim() !== "") {
+      variant.thumbnail = item.thumbnail;
+    }
     return variant;
   });
 }

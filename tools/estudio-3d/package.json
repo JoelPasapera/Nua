@@ -1,0 +1,7 @@
+{
+  "name": "nua-estudio-3d",
+  "private": true,
+  "description": "Herramienta interna: genera las imágenes del catálogo con renders 3D. No forma parte de la tienda.",
+  "type": "module",
+  "devDependencies": { "three": "0.170.0" }
+}

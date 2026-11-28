@@ -1,7 +1,7 @@
 {
-  "name": "Núa | Tienda virtual",
+  "name": "Núa | Aseo personal",
   "short_name": "Núa",
-  "description": "Tecnología, hogar, moda, belleza, deportes y supermercado con envío a todo el Perú.",
+  "description": "Jabones, shampoo, desodorantes, cremas, afeitado y toallas con envío a todo el Perú.",
   "lang": "es-PE",
   "start_url": "./",
   "scope": "./",
@@ -9,12 +9,31 @@
   "background_color": "#0b1230",
   "theme_color": "#0b1230",
   "icons": [
-    { "src": "assets/img/icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/img/icono-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/img/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Ofertas", "url": "./#/?oferta=1" },
-    { "name": "Supermercado", "url": "./#/?cat=supermercado" }
+    {
+      "name": "Ofertas",
+      "url": "./#/?oferta=1"
+    },
+    {
+      "name": "Packs y regalos",
+      "url": "./#/?cat=packs"
+    }
   ]
 }

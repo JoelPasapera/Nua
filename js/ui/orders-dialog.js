@@ -84,7 +84,7 @@ export function initOrdersDialog(ctx, hooks) {
       const variant = ctx.repository.variantOf(product, line.variantId);
       const variantText = product.variants.length > 1 ? ` (${product.variantName.toLowerCase()} ${variant.label})` : "";
       return el("li", { className: "order-line" }, [
-        el("span", { className: "order-line__media" }, [createProductImage(product.thumbnail, { size: 96 })]),
+        el("span", { className: "order-line__media" }, [createProductImage(variant.thumbnail ?? product.thumbnail, { size: 96 })]),
         el("span", { text: `${line.qty} × ${product.name}${variantText}` }),
       ]);
     });
