@@ -37,7 +37,7 @@ export function initHeaderBadges(ctx) {
     (state) => countItems(state.cart),
     (count, previous) => {
       renderBadge(cartBadge, count);
-      cartButton?.setAttribute("aria-label", count === 0 ? "Abrir carrito, vacío" : `Abrir carrito, ${count} unidades`);
+      cartButton?.setAttribute("aria-label", count === 0 ? "Abrir mi lista, vacía" : `Abrir mi lista, ${count} unidades`);
 
       // Un pequeño "latido" cuando crece, para que se note que se añadió algo.
       if (cartBadge !== null && previous !== undefined && count > previous) {

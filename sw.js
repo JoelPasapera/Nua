@@ -6,7 +6,8 @@
  * Responsabilidad única: guardar en caché la tienda y servirla cuando no hay red.
  *
  * Estrategias:
- *   - Navegación (index.html): red primero; sin red, la copia guardada.
+ *   - Navegación y catálogo: red primero; sin red, la copia guardada.
+ *   - Panel de administración: siempre red, nunca caché.
  *   - Catálogo, código y estilos: copia guardada al instante y actualización en
  *     segundo plano (stale-while-revalidate). La próxima visita ya tiene lo nuevo.
  *   - Imágenes y fuentes: caché primero (no cambian; si cambian, cambia su nombre).
@@ -16,7 +17,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v5";
+const VERSION = "v7";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
@@ -53,22 +54,34 @@ function isMedia(request) {
 }
 
 /**
- * Red primero; sin red, la copia guardada de la página.
+ * Red primero; sin red, la copia guardada. Se usa para las páginas y para el
+ * catálogo, que cambia cada vez que se guarda desde el panel.
  * @param {Request} request
+ * @param {string} [fallbackKey]  Copia a usar si esa petición nunca se guardó.
  * @returns {Promise<Response>}
  */
-async function networkFirst(request) {
+async function networkFirst(request, fallbackKey) {
   const cache = await caches.open(SHELL_CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-cache" });
     if (response.ok) {
-      await cache.put("index.html", response.clone());
+      await cache.put(request, response.clone());
     }
     return response;
   } catch {
-    const cached = await cache.match("index.html");
+    const cached = (await cache.match(request, { ignoreSearch: true }))
+      ?? (fallbackKey === undefined ? undefined : await cache.match(fallbackKey));
     return cached ?? Response.error();
   }
+}
+
+/**
+ * El panel de administración siempre va a la red: nunca debe editar una copia vieja.
+ * @param {URL} url
+ * @returns {boolean}
+ */
+function isAdmin(url) {
+  return url.pathname.endsWith("/admin.html") || url.pathname.includes("/js/admin/") || url.pathname.endsWith("/css/admin.css");
 }
 
 /**
@@ -135,7 +148,16 @@ sw.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (isAdmin(url)) {
+    return;
+  }
+
   if (request.mode === "navigate") {
+    event.respondWith(networkFirst(request, "index.html"));
+    return;
+  }
+
+  if (url.pathname.endsWith("/data/catalogo.json")) {
     event.respondWith(networkFirst(request));
     return;
   }

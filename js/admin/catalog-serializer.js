@@ -1,0 +1,173 @@
+// @ts-check
+
+/**
+ * @file Validación y escritura del catálogo editado.
+ * Responsabilidad única: comprobar que cada producto está completo y convertir
+ * el estado del panel en el JSON que lee la tienda (data/catalogo.json).
+ * Funciones puras, sin DOM.
+ */
+
+import { thumbOf } from "./image-store.js";
+
+/** @typedef {import("../types.js").Product} Product */
+/** @typedef {import("../types.js").Category} Category */
+
+/**
+ * @typedef {Object} ValidationIssue
+ * @property {string} productId
+ * @property {string} productName
+ * @property {string} message
+ */
+
+/**
+ * Revisa todos los productos. Una lista vacía significa que se puede guardar.
+ * @param {readonly Product[]} products
+ * @param {readonly Category[]} categories
+ * @returns {ValidationIssue[]}
+ */
+export function validateCatalog(products, categories) {
+  const categoryIds = new Set(categories.map((category) => category.id));
+  /** @type {ValidationIssue[]} */
+  const issues = [];
+  /** @type {Map<string, number>} */
+  const slugCount = new Map();
+  for (const product of products) {
+    slugCount.set(product.slug, (slugCount.get(product.slug) ?? 0) + 1);
+  }
+
+  for (const product of products) {
+    const name = product.name.trim() === "" ? "(sin nombre)" : product.name;
+    /** @param {string} message */
+    const add = (message) => issues.push({ productId: product.id, productName: name, message });
+
+    if (product.name.trim() === "") {
+      add("Falta el nombre.");
+    }
+    if (!Number.isInteger(product.price) || product.price <= 0) {
+      add("El precio debe ser mayor que cero.");
+    }
+    if (product.compareAt !== undefined && product.compareAt <= product.price) {
+      add("El precio anterior debe ser mayor que el precio actual (o déjalo vacío).");
+    }
+    if (!Number.isInteger(product.stock) || product.stock < 0) {
+      add("El stock debe ser un número entero, 0 o más.");
+    }
+    if (!categoryIds.has(product.category)) {
+      add("Elige una categoría.");
+    }
+    if (product.images.length === 0) {
+      add("Sube al menos una foto.");
+    }
+    if ((slugCount.get(product.slug) ?? 0) > 1) {
+      add("Hay otro producto con el mismo nombre de enlace. Cambia un poco el nombre.");
+    }
+
+    const labels = product.variants.map((variant) => variant.label.trim().toLowerCase());
+    if (product.variants.length > 1) {
+      if (labels.some((label) => label === "")) {
+        add(`Cada ${product.variantName.toLowerCase()} necesita un nombre.`);
+      }
+      if (new Set(labels).size !== labels.length) {
+        add(`Hay dos ${product.variantName.toLowerCase()}s con el mismo nombre.`);
+      }
+    }
+    for (const variant of product.variants) {
+      if (variant.image !== undefined && !product.images.includes(variant.image)) {
+        add(`La foto de «${variant.label}» ya no está entre las fotos del producto.`);
+      }
+    }
+  }
+
+  return issues;
+}
+
+/**
+ * Convierte un producto del panel al formato del catálogo (deduce miniaturas).
+ * @param {Product} product
+ * @returns {Record<string, unknown>}
+ */
+function serializeProduct(product) {
+  /** @type {Record<string, unknown>} */
+  const out = {
+    id: product.id,
+    slug: product.slug,
+    name: product.name.trim(),
+    brand: product.brand.trim() === "" ? "Núa" : product.brand.trim(),
+    category: product.category,
+    price: product.price,
+  };
+  if (product.compareAt !== undefined) {
+    out.compareAt = product.compareAt;
+  }
+  Object.assign(out, {
+    rating: product.rating,
+    reviews: product.reviews,
+    stock: product.stock,
+    createdAt: product.createdAt,
+    tags: product.tags,
+    description: product.description.trim(),
+    specs: product.specs.filter(([term, value]) => term.trim() !== "" && value.trim() !== ""),
+    thumbnail: thumbOf(product.images[0]),
+  });
+  if (product.images.length > 1) {
+    out.hoverThumbnail = thumbOf(product.images[1]);
+  }
+  out.images = product.images;
+
+  if (product.variants.length > 1) {
+    out.variantName = product.variantName;
+    out.variants = product.variants.map((variant) => {
+      /** @type {Record<string, string>} */
+      const v = { id: variant.id, label: variant.label.trim() };
+      if (variant.color !== undefined) {
+        v.color = variant.color;
+      }
+      if (variant.image !== undefined) {
+        v.image = variant.image;
+        v.thumbnail = thumbOf(variant.image);
+      }
+      return v;
+    });
+  }
+  return out;
+}
+
+/**
+ * JSON completo del catálogo, con formato legible.
+ * @param {readonly Product[]} products
+ * @param {readonly Category[]} categories
+ * @returns {string}
+ */
+export function serializeCatalog(products, categories) {
+  const catalog = {
+    version: 2,
+    currency: "PEN",
+    updatedAt: new Date().toISOString(),
+    categories,
+    products: products.map(serializeProduct),
+  };
+  return `${JSON.stringify(catalog, null, 2)}\n`;
+}
+
+/**
+ * Todas las rutas de imagen que usa el catálogo (fotos grandes y miniaturas).
+ * @param {readonly Product[]} products
+ * @returns {Set<string>}
+ */
+export function referencedImages(products) {
+  /** @type {Set<string>} */
+  const paths = new Set();
+  for (const product of products) {
+    for (const image of product.images) {
+      paths.add(image);
+      paths.add(thumbOf(image));
+    }
+    for (const variant of product.variants) {
+      if (variant.image !== undefined) {
+        paths.add(variant.image);
+        paths.add(thumbOf(variant.image));
+      }
+    }
+  }
+  return paths;
+}

@@ -1,8 +1,8 @@
 // @ts-check
 
 /**
- * @file Comandos de carrito con respuesta visible.
- * Responsabilidad única: añadir al carrito y avisar del resultado con un toast,
+ * @file Comandos de «Mi lista» con respuesta visible.
+ * Responsabilidad única: añadir a la lista y avisar del resultado con un toast,
  * igual desde la tarjeta que desde la ficha.
  */
 
@@ -24,16 +24,16 @@ export function createCartCommands(ctx, openCart) {
       const added = ctx.actions.addToCart(product, variantId, qty);
 
       if (!added) {
-        ctx.toast.show(`Ya tienes en el carrito todas las unidades disponibles de ${product.name}.`, { tone: "warning" });
+        ctx.toast.show(`Ya tienes en tu lista todas las unidades disponibles de ${product.name}.`, { tone: "warning" });
         return;
       }
 
       const variant = ctx.repository.variantOf(product, variantId);
       const detail = product.variants.length > 1 ? ` (${product.variantName.toLowerCase()} ${variant.label})` : "";
 
-      ctx.toast.show(`Añadiste ${product.name}${detail} al carrito.`, {
+      ctx.toast.show(`Añadiste ${product.name}${detail} a tu lista.`, {
         tone: "success",
-        action: { label: "Ver carrito", onClick: openCart },
+        action: { label: "Ver lista", onClick: openCart },
       });
     },
   };

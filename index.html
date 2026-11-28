@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Núa | Aseo personal</title>
-  <meta name="description" content="Jabones, shampoo, desodorantes, cremas, afeitado y toallas de la marca Núa. Envío gratis desde S/ 99 a todo el Perú.">
+  <meta name="description" content="Catálogo Núa: jabones, shampoo, desodorantes, cremas, afeitado y toallas. Arma tu lista y haz tu pedido por WhatsApp.">
   <meta name="theme-color" content="#f6f9f4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Núa | Aseo personal">
@@ -39,8 +39,6 @@
   <link rel="stylesheet" href="css/components/product-detail.css">
   <link rel="stylesheet" href="css/components/gallery.css">
   <link rel="stylesheet" href="css/components/cart.css">
-  <link rel="stylesheet" href="css/components/checkout.css">
-  <link rel="stylesheet" href="css/components/orders.css">
   <link rel="stylesheet" href="css/components/toast.css">
   <link rel="stylesheet" href="css/utilities.css">
 
@@ -106,17 +104,13 @@
           <span class="visually-hidden">Ver solo favoritos</span>
           <span class="icon-button__badge" data-favorites-count hidden>0</span>
         </button>
-        <button class="icon-button" type="button" data-orders-open title="Mis pedidos">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg>
-          <span class="visually-hidden">Mis pedidos</span>
-        </button>
         <button class="icon-button" type="button" data-theme-toggle title="Cambiar tema">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" class="fill"/></svg>
           <span class="visually-hidden" data-theme-label>Cambiar a tema oscuro</span>
         </button>
         <button class="icon-button icon-button--cart" type="button" data-cart-open>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
-          <span class="visually-hidden">Abrir carrito</span>
+          <span class="visually-hidden">Abrir mi lista</span>
           <span class="icon-button__badge" data-cart-count hidden>0</span>
         </button>
       </nav>
@@ -131,7 +125,7 @@
         Tu aseo de cada día,
         <span class="intro__scribble">hecho con cuidado<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14 C 60 4, 120 18, 180 9 S 270 6, 298 12"/></svg></span>
       </h1>
-      <p class="intro__lead">Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Envío gratis desde S/ 99 a todo el Perú.</p>
+      <p class="intro__lead">Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Arma tu lista y envíanosla por WhatsApp.</p>
     </section>
 
     <!-- ========================= Escaparate ========================= -->
@@ -209,7 +203,6 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p><strong class="footer-brand"><span class="footer-word">Núa</span></strong>, aseo personal. Lima, Perú.</p>
-      <p class="mono">Cupones de prueba: NUA10, ENVIOGRATIS, BIENVENIDA15</p>
       <p class="site-footer__credits">Imágenes: renders 3D propios de productos de prueba de la marca Núa.</p>
     </div>
   </footer>
@@ -220,8 +213,11 @@
   <dialog class="dialog dialog--drawer" aria-labelledby="cart-title" data-cart-dialog>
     <div class="cart">
       <header class="cart__head">
-        <h2 id="cart-title" class="cart__title">Tu carrito</h2>
-        <button class="icon-button" type="button" data-dialog-close aria-label="Cerrar carrito">
+        <div>
+          <h2 id="cart-title" class="cart__title">Mi lista</h2>
+          <p class="cart__date mono" data-cart-date></p>
+        </div>
+        <button class="icon-button" type="button" data-dialog-close aria-label="Cerrar mi lista">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </header>
@@ -230,9 +226,6 @@
     </div>
   </dialog>
 
-  <dialog class="dialog dialog--checkout" aria-labelledby="checkout-title" data-checkout-dialog></dialog>
-
-  <dialog class="dialog dialog--orders" aria-labelledby="orders-title" data-orders-dialog></dialog>
 
   <div class="toast-region" role="status" aria-live="polite" data-toast-region></div>
 </body>

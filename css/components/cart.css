@@ -112,76 +112,37 @@
     font-weight: 700;
   }
 
-  /* ---- Progreso hacia envío gratis ---- */
-  .shipping-progress {
-    display: grid;
-    gap: 0.35rem;
+  /* ---- Fecha de la lista (útil en las capturas) ---- */
+  .cart__date {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .cart__date:empty {
+    display: none;
+  }
+
+  /* ---- Enviar la lista ---- */
+  .list-hint {
     font-size: var(--step--1);
+    color: var(--color-text-muted);
   }
 
-  .shipping-progress__bar {
-    inline-size: 100%;
-    block-size: 0.45rem;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--color-border);
-    overflow: hidden;
-    appearance: none;
-    accent-color: var(--color-accent);
-  }
-
-  .shipping-progress__bar::-webkit-progress-bar {
-    background: var(--color-border);
-  }
-
-  .shipping-progress__bar::-webkit-progress-value {
-    background: var(--color-accent);
-  }
-
-  .shipping-progress__bar::-moz-progress-bar {
-    background: var(--color-accent);
-  }
-
-  .shipping-progress[data-reached="true"] .shipping-progress__text {
-    color: var(--color-success);
-    font-weight: 700;
-  }
-
-  /* ---- Cupón ---- */
-  .coupon {
-    display: grid;
-    gap: 0.3rem;
-    justify-items: start;
-  }
-
-  .coupon__row {
+  .list-actions {
     display: flex;
     gap: var(--space-2xs);
-    inline-size: 100%;
   }
 
-  .coupon__row .input {
-    text-transform: uppercase;
+  .list-actions .button:first-child {
+    flex: 1;
   }
 
-  .coupon__row .input::placeholder {
-    text-transform: none;
-  }
-
-  .coupon__message {
-    font-size: var(--step--1);
-    font-weight: 600;
-  }
-
-  .coupon__message--ok {
-    color: var(--color-success);
-  }
-
-  .coupon__message--error {
+  .list-clear {
+    justify-self: center;
     color: var(--color-sale);
   }
 
-  /* ---- Resumen (compartido con el checkout) ---- */
+  /* ---- Resumen ---- */
   .summary {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -196,9 +157,6 @@
     text-align: end;
   }
 
-  .summary__discount {
-    color: var(--color-success);
-  }
 
   .summary__total {
     padding-block-start: 0.45rem;

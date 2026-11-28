@@ -141,7 +141,8 @@ export function createProductCard(product, options) {
     el("h3", { className: "product-card__title", attrs: { id: titleId } }, [
       el("a", { className: "product-card__link", text: product.name, attrs: { href } }),
     ]),
-    createRating(product.rating, product.reviews),
+    // Sin reseñas reales no se muestran estrellas.
+    product.reviews > 0 ? createRating(product.rating, product.reviews) : null,
     el("p", { className: "product-card__desc", text: product.description }),
     createVariantSummary(product),
     el("div", { className: "product-card__foot" }, [createPrice(product), addButton]),

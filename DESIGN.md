@@ -6,8 +6,8 @@
   desodorantes, cremas, afeitado, toallas e higiene bucal.
 - **Para quién:** personas en Lima y provincias que reponen su aseo de cada mes y buscan algo más
   natural que el supermercado; también quien busca un regalo (packs).
-- **Trabajo principal:** que la persona encuentre su producto y su aroma en segundos y complete el
-  pedido sin fricción (envío gratis desde S/ 99).
+- **Trabajo principal:** que la persona encuentre su producto y su aroma en segundos, arme su lista
+  con cantidades y la envíe por WhatsApp. Es un catálogo: sin envíos, cupones ni pago en la web.
 
 ## Paleta (oklch), tomada del logotipo
 

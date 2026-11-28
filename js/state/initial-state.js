@@ -19,12 +19,10 @@ import { MAX_QTY_PER_LINE, RECENT_LIMIT } from "../data/commerce-rules.js";
 /** Claves de almacenamiento, compartidas con js/state/persistence.js. */
 export const STORAGE_KEYS = Object.freeze({
   cart: "cart",
-  coupon: "coupon",
   favorites: "favorites",
   recent: "recent",
   view: "view",
   theme: "theme",
-  orders: "orders",
 });
 
 /* ---------------------------- Guardias de tipo ---------------------------- */
@@ -73,14 +71,6 @@ function isView(value) {
  */
 function isTheme(value) {
   return value === "light" || value === "dark";
-}
-
-/**
- * @param {unknown} value
- * @returns {value is string | null}
- */
-function isNullableString(value) {
-  return value === null || typeof value === "string";
 }
 
 /* ---------------------------- Saneado contra el catálogo ---------------------------- */
@@ -141,7 +131,6 @@ export function createInitialState(repository) {
   return {
     query: { ...DEFAULT_QUERY },
     cart: sanitizeCart(cart, repository),
-    coupon: readStored(STORAGE_KEYS.coupon, /** @type {string | null} */ (null), isNullableString),
     favorites: keepKnownIds(favorites, repository),
     recent: keepKnownIds(recent, repository).slice(0, RECENT_LIMIT),
     view: readStored(STORAGE_KEYS.view, /** @type {CatalogView} */ ("grid"), isView),

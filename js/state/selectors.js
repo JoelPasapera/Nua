@@ -11,13 +11,12 @@
 
 import { runQuery } from "../domain/catalog-query.js";
 import { resolveCart } from "../domain/cart.js";
-import { summarize } from "../domain/pricing.js";
+import { summarizeList } from "../domain/order-list.js";
 
 /** @typedef {import("../types.js").AppState} AppState */
 /** @typedef {import("../types.js").CatalogResult} CatalogResult */
 /** @typedef {import("../types.js").ResolvedCartLine} ResolvedCartLine */
-/** @typedef {import("../types.js").CartSummary} CartSummary */
-/** @typedef {import("../types.js").ShippingZone} ShippingZone */
+/** @typedef {import("../types.js").ListSummary} ListSummary */
 /** @typedef {import("../domain/catalog-repository.js").CatalogRepository} CatalogRepository */
 /** @typedef {import("../domain/search-index.js").SearchIndex} SearchIndex */
 
@@ -69,14 +68,12 @@ export function createSelectors(repository, searchIndex) {
     (cart) => resolveCart(cart, repository),
   );
 
-  const cartSummary = memoizeLast(
+  const listSummary = memoizeLast(
     /**
      * @param {ResolvedCartLine[]} lines
-     * @param {string | null} coupon
-     * @param {ShippingZone} zone
-     * @returns {CartSummary}
+     * @returns {ListSummary}
      */
-    (lines, coupon, zone) => summarize(lines, coupon, zone),
+    (lines) => summarizeList(lines),
   );
 
   return {
@@ -86,11 +83,8 @@ export function createSelectors(repository, searchIndex) {
     /** @param {AppState} state */
     resolvedCart: (state) => resolvedCart(state.cart),
 
-    /**
-     * @param {AppState} state
-     * @param {ShippingZone} zone
-     */
-    cartSummary: (state, zone) => cartSummary(resolvedCart(state.cart), state.coupon, zone),
+    /** @param {AppState} state */
+    listSummary: (state) => listSummary(resolvedCart(state.cart)),
   };
 }
 

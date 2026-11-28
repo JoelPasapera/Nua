@@ -101,56 +101,10 @@
  */
 
 /**
- * @typedef {"lima" | "callao" | "provincias"} ShippingZone
- */
-
-/**
- * Estado de un cupón aplicado.
- * @typedef {Object} CouponStatus
- * @property {string} code
- * @property {boolean} valid
- * @property {string} message
- */
-
-/**
- * Resumen económico del carrito.
- * @typedef {Object} CartSummary
- * @property {number} itemCount
- * @property {number} subtotal
- * @property {number} discount
- * @property {number} shipping
- * @property {number} total
- * @property {number} freeShippingRemaining  Céntimos que faltan para envío gratis (0 si ya aplica).
- * @property {CouponStatus | null} coupon
- */
-
-/**
- * @typedef {"yape" | "transferencia" | "contraentrega"} PaymentMethod
- */
-
-/**
- * Datos del formulario de pedido.
- * @typedef {Object} CheckoutData
- * @property {string} fullName
- * @property {string} email
- * @property {string} phone
- * @property {ShippingZone} zone
- * @property {string} district
- * @property {string} address
- * @property {string} reference
- * @property {PaymentMethod} payment
- * @property {string} notes
- * @property {boolean} acceptTerms
- */
-
-/**
- * Pedido confirmado (se guarda en el historial local).
- * @typedef {Object} Order
- * @property {string} id
- * @property {string} createdAt   Fecha ISO completa.
- * @property {CartLine[]} lines
- * @property {CartSummary} summary
- * @property {CheckoutData} customer
+ * Resumen de «Mi lista».
+ * @typedef {Object} ListSummary
+ * @property {number} itemCount  Unidades en total.
+ * @property {number} total      Céntimos.
  */
 
 /**
@@ -167,8 +121,7 @@
  * Estado global de la aplicación (inmutable: cada cambio crea un objeto nuevo).
  * @typedef {Object} AppState
  * @property {CatalogQuery} query
- * @property {CartLine[]} cart
- * @property {string | null} coupon
+ * @property {CartLine[]} cart       «Mi lista»: lo que el cliente quiere pedir.
  * @property {string[]} favorites  ids de producto.
  * @property {string[]} recent     ids de producto, el más reciente primero.
  * @property {CatalogView} view

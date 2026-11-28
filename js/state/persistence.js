@@ -23,7 +23,6 @@ export function initPersistence(store) {
   const options = { immediate: false };
 
   store.select((state) => state.cart, (cart) => writeStored(STORAGE_KEYS.cart, cart), options);
-  store.select((state) => state.coupon, (coupon) => writeStored(STORAGE_KEYS.coupon, coupon), options);
   store.select((state) => state.favorites, (favorites) => writeStored(STORAGE_KEYS.favorites, favorites), options);
   store.select((state) => state.recent, (recent) => writeStored(STORAGE_KEYS.recent, recent), options);
   store.select((state) => state.view, (view) => writeStored(STORAGE_KEYS.view, view), options);

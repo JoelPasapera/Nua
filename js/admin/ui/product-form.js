@@ -1,0 +1,330 @@
+// @ts-check
+
+/**
+ * @file Formulario de edición de un producto.
+ * Responsabilidad única: mostrar el producto seleccionado en un formulario y
+ * aplicar cada cambio al estado del panel en el momento (sin botón por
+ * producto: el guardado es global, en save-panel.js).
+ *
+ * El formulario se reconstruye solo al cambiar de producto, para no perder el
+ * foco mientras se escribe.
+ */
+
+import { el, requireElement, replaceChildren } from "../../lib/dom.js";
+import { discountPercent, formatMoney } from "../../lib/format.js";
+import { createImageManager } from "./image-manager.js";
+import { createVariantsEditor } from "./variants-editor.js";
+import { createSpecsEditor } from "./specs-editor.js";
+import { askNewCategory } from "./category-dialog.js";
+import { confirmAction } from "./confirm-dialog.js";
+
+/** @typedef {import("../../types.js").Product} Product */
+/** @typedef {import("../../types.js").Category} Category */
+/** @typedef {import("../admin-state.js").AdminStore} AdminStore */
+/** @typedef {import("../../ui/toast.js").Toaster} Toaster */
+
+/* ---------------------------- Utilidades de campos ---------------------------- */
+
+/**
+ * Lee un precio escrito en soles ("12,90" o "12.90") y lo pasa a céntimos.
+ * @param {string} text
+ * @returns {number | null} null si está vacío o no es un número válido.
+ */
+export function parseSoles(text) {
+  const clean = text.trim().replace(/\s/g, "").replace("S/", "").replace(",", ".");
+  if (clean === "") {
+    return null;
+  }
+  const value = Number(clean);
+  if (!Number.isFinite(value) || value < 0) {
+    return null;
+  }
+  return Math.round(value * 100);
+}
+
+/**
+ * @param {number} cents
+ * @returns {string} "12.90"
+ */
+function centsToInput(cents) {
+  return (cents / 100).toFixed(2);
+}
+
+/**
+ * Campo con etiqueta, ayuda opcional y control.
+ * @param {string} id
+ * @param {string} label
+ * @param {HTMLElement} control
+ * @param {string} [hint]
+ * @param {boolean} [wide]
+ * @returns {HTMLElement}
+ */
+function field(id, label, control, hint, wide = false) {
+  control.id = id;
+  if (hint !== undefined) {
+    control.setAttribute("aria-describedby", `${id}-hint`);
+  }
+  return el("div", { className: wide ? "field field--wide" : "field" }, [
+    el("label", { className: "field__label", text: label, attrs: { for: id } }),
+    control,
+    hint === undefined ? null : el("p", { className: "field__hint", text: hint, attrs: { id: `${id}-hint` } }),
+  ]);
+}
+
+/**
+ * @param {string} title
+ * @param {string} description
+ * @param {(HTMLElement | null)[]} children
+ * @returns {HTMLElement}
+ */
+function section(title, description, children) {
+  return el("section", { className: "editor-section" }, [
+    el("header", { className: "editor-section__head" }, [
+      el("h3", { className: "editor-section__title", text: title }),
+      el("p", { className: "editor-section__desc", text: description }),
+    ]),
+    el("div", { className: "editor-section__body" }, children),
+  ]);
+}
+
+/**
+ * Opciones del selector de categoría, agrupadas por categoría principal.
+ * @param {readonly Category[]} categories
+ * @param {string} selected
+ * @returns {HTMLElement[]}
+ */
+function categoryOptions(categories, selected) {
+  const departments = categories.filter((category) => category.parent === undefined);
+  return departments.map((department) => {
+    const children = categories.filter((category) => category.parent === department.id);
+    if (children.length === 0) {
+      return el("option", { text: department.name, attrs: { value: department.id, selected: department.id === selected } });
+    }
+    return el("optgroup", { attrs: { label: department.name } },
+      children.map((child) => el("option", { text: child.name, attrs: { value: child.id, selected: child.id === selected } })));
+  });
+}
+
+/* ---------------------------- Formulario ---------------------------- */
+
+/**
+ * @param {AdminStore} admin
+ * @param {Toaster} toast
+ * @returns {void}
+ */
+export function initProductForm(admin, toast) {
+  const container = requireElement("[data-editor]", HTMLElement);
+
+  /**
+   * @param {Product} product
+   * @returns {HTMLElement}
+   */
+  function build(product) {
+    const id = product.id;
+    /** @param {(p: Product) => Product} change */
+    const update = (change) => admin.updateProduct(id, change);
+    const current = () => admin.store.getState().products.find((item) => item.id === id) ?? product;
+
+    /* ---- Encabezado ---- */
+    const title = el("h2", { className: "editor__title", text: product.name === "" ? "Producto nuevo" : product.name });
+    const storeLink = el("a", {
+      className: "link-button",
+      text: "Ver en la tienda",
+      attrs: { href: `index.html#/producto/${encodeURIComponent(product.slug)}`, target: "_blank", rel: "noopener", hidden: product.slug === "" },
+    });
+
+    /* ---- Datos básicos ---- */
+    const nameInput = el("input", { className: "input", attrs: { type: "text", value: product.name, maxlength: 90, required: true, placeholder: "Por ejemplo, Jabón de avena 100 g" } });
+    nameInput.addEventListener("input", () => {
+      update((p) => ({ ...p, name: nameInput.value }));
+      title.textContent = nameInput.value.trim() === "" ? "Producto nuevo" : nameInput.value;
+      // El enlace se crea con el primer nombre: se muestra en cuanto existe.
+      const slug = current().slug;
+      storeLink.hidden = slug === "";
+      storeLink.href = `index.html#/producto/${encodeURIComponent(slug)}`;
+    });
+
+    const categorySelect = el("select", { className: "select" }, categoryOptions(admin.store.getState().categories, product.category));
+    categorySelect.addEventListener("change", () => update((p) => ({ ...p, category: categorySelect.value })));
+
+    const newCategory = el("button", {
+      className: "link-button",
+      text: "Nueva categoría",
+      attrs: { type: "button" },
+      on: {
+        click: async () => {
+          const created = await askNewCategory(admin.store.getState().categories, admin.addCategory);
+          if (created === null) {
+            return;
+          }
+          replaceChildren(categorySelect, categoryOptions(admin.store.getState().categories, created.id));
+          categorySelect.value = created.id;
+          update((p) => ({ ...p, category: created.id }));
+          toast.show(`Categoría «${created.name}» creada.`, { tone: "success" });
+        },
+      },
+    });
+
+    const brands = [...new Set(admin.store.getState().products.map((item) => item.brand))].sort();
+    const brandInput = el("input", { className: "input", attrs: { type: "text", value: product.brand, list: "brand-options", maxlength: 40 } });
+    brandInput.addEventListener("input", () => update((p) => ({ ...p, brand: brandInput.value })));
+
+    const descriptionInput = el("textarea", { className: "input textarea", attrs: { rows: 4, maxlength: 600, placeholder: "Qué es, para qué sirve y qué lo hace especial." } });
+    descriptionInput.value = product.description;
+    descriptionInput.addEventListener("input", () => update((p) => ({ ...p, description: descriptionInput.value })));
+
+    /* ---- Precio y stock ---- */
+    const priceInput = el("input", { className: "input mono", attrs: { type: "text", inputmode: "decimal", value: product.price > 0 ? centsToInput(product.price) : "", placeholder: "0.00" } });
+    const beforeInput = el("input", { className: "input mono", attrs: { type: "text", inputmode: "decimal", value: product.compareAt === undefined ? "" : centsToInput(product.compareAt), placeholder: "Vacío si no está en oferta" } });
+    const priceNote = el("p", { className: "price-note", attrs: { "aria-live": "polite" } });
+
+    const refreshPriceNote = () => {
+      const p = current();
+      if (p.price <= 0) {
+        priceNote.textContent = "";
+      } else if (p.compareAt !== undefined && p.compareAt > p.price) {
+        priceNote.textContent = `En la tienda: ${formatMoney(p.price)}, antes ${formatMoney(p.compareAt)} (rebaja de ${discountPercent(p.price, p.compareAt)} %).`;
+      } else {
+        priceNote.textContent = `En la tienda: ${formatMoney(p.price)}.`;
+      }
+    };
+
+    priceInput.addEventListener("input", () => {
+      const cents = parseSoles(priceInput.value);
+      priceInput.toggleAttribute("aria-invalid", priceInput.value.trim() !== "" && cents === null);
+      update((p) => ({ ...p, price: cents ?? 0 }));
+      refreshPriceNote();
+    });
+    beforeInput.addEventListener("input", () => {
+      const cents = parseSoles(beforeInput.value);
+      beforeInput.toggleAttribute("aria-invalid", beforeInput.value.trim() !== "" && cents === null);
+      update((p) => {
+        const next = { ...p };
+        if (cents === null || cents === 0) {
+          delete next.compareAt;
+        } else {
+          next.compareAt = cents;
+        }
+        return next;
+      });
+      refreshPriceNote();
+    });
+    refreshPriceNote();
+
+    const stockInput = el("input", { className: "input mono", attrs: { type: "number", min: 0, step: 1, inputmode: "numeric", value: product.stock } });
+    stockInput.addEventListener("input", () => {
+      const value = Math.max(0, Math.floor(Number(stockInput.value) || 0));
+      update((p) => ({ ...p, stock: value }));
+    });
+
+    /* ---- Fotos y variantes (se avisan entre sí) ---- */
+    const variants = createVariantsEditor({
+      variantName: product.variantName,
+      variants: product.variants,
+      images: product.images,
+      onChange: (variantName, list) => update((p) => ({ ...p, variantName, variants: list })),
+    });
+
+    const images = createImageManager({
+      images: product.images,
+      folderName: () => current().slug || current().id,
+      onChange: (list) => {
+        update((p) => ({ ...p, images: list }));
+        variants.setImages(list);
+      },
+      onError: (message) => toast.show(message, { tone: "warning", durationMs: 7000 }),
+    });
+
+    /* ---- Buscador ---- */
+    const tagsInput = el("input", { className: "input", attrs: { type: "text", value: product.tags.join(", "), placeholder: "jabón, artesanal, lavanda" } });
+    tagsInput.addEventListener("input", () => {
+      const tags = tagsInput.value.split(",").map((tag) => tag.trim()).filter((tag) => tag !== "");
+      update((p) => ({ ...p, tags }));
+    });
+
+    /* ---- Acciones ---- */
+    const duplicate = el("button", {
+      className: "button button--ghost button--small",
+      text: "Duplicar",
+      attrs: { type: "button" },
+      on: {
+        click: () => {
+          admin.duplicateProduct(id);
+          toast.show("Producto duplicado. Cambia lo que haga falta.", { tone: "success" });
+        },
+      },
+    });
+    const remove = el("button", {
+      className: "button button--danger button--small",
+      text: "Eliminar",
+      attrs: { type: "button" },
+      on: {
+        click: async () => {
+          const name = current().name.trim() === "" ? "este producto" : `«${current().name}»`;
+          const ok = await confirmAction({
+            title: "Eliminar producto",
+            message: `Se quitará ${name} del catálogo cuando guardes. Sus fotos se pueden borrar de la carpeta al guardar.`,
+            confirmLabel: "Eliminar producto",
+            danger: true,
+          });
+          if (ok) {
+            admin.removeProduct(id);
+          }
+        },
+      },
+    });
+
+    return el("form", { className: "editor", attrs: { novalidate: true, "aria-labelledby": "editor-title" } }, [
+      el("header", { className: "editor__head" }, [
+        el("div", {}, [el("p", { className: "editor__eyebrow mono", text: product.id }), title, storeLink]),
+        el("div", { className: "editor__actions" }, [duplicate, remove]),
+      ]),
+
+      section("Fotos", "La primera es la principal. Usa fotos cuadradas y bien iluminadas; el panel las optimiza solo.", [images.element]),
+
+      section("Datos del producto", "Lo que verá el cliente en la tarjeta y en la ficha.", [
+        field("f-name", "Nombre", nameInput, undefined, true),
+        el("div", { className: "field" }, [
+          el("label", { className: "field__label", text: "Categoría", attrs: { for: "f-category" } }),
+          Object.assign(categorySelect, { id: "f-category" }),
+          newCategory,
+        ]),
+        field("f-brand", "Marca o línea", brandInput, "Sirve como filtro en la tienda (p. ej. Núa Men)."),
+        el("datalist", { attrs: { id: "brand-options" } }, brands.map((brand) => el("option", { attrs: { value: brand } }))),
+        field("f-description", "Descripción", descriptionInput, undefined, true),
+      ]),
+
+      section("Precio y stock", "Escribe los precios en soles. Para poner un producto en oferta, llena el precio anterior.", [
+        field("f-price", "Precio (S/)", priceInput),
+        field("f-before", "Precio anterior (S/)", beforeInput),
+        field("f-stock", "Unidades disponibles", stockInput, "Con 0 aparece como agotado."),
+        el("div", { className: "field field--wide" }, [priceNote]),
+      ]),
+
+      section("Variantes", "Si vendes el mismo producto en varios aromas o colores, añádelos aquí y elige la foto de cada uno.", [variants.element]),
+
+      section("Características", "Aparecen como ficha técnica: contenido, ingredientes, modo de uso…", [createSpecsEditor(product.specs, (specs) => update((p) => ({ ...p, specs })))]),
+
+      section("Búsqueda", "Palabras con las que te pueden buscar, separadas por comas.", [field("f-tags", "Palabras clave", tagsInput, undefined, true)]),
+    ]);
+  }
+
+  /** @param {string | null} selectedId */
+  function show(selectedId) {
+    const product = admin.selected();
+    if (selectedId === null || product === null) {
+      replaceChildren(container, [
+        el("div", { className: "editor-empty" }, [
+          el("p", { className: "editor-empty__title", text: "No hay ningún producto seleccionado." }),
+          el("p", { text: "Elige uno de la lista o crea uno nuevo." }),
+          el("button", { className: "button", text: "Nuevo producto", attrs: { type: "button" }, on: { click: () => admin.addProduct() } }),
+        ]),
+      ]);
+      return;
+    }
+    replaceChildren(container, [build(product)]);
+    container.scrollTop = 0;
+  }
+
+  admin.store.select((state) => state.selectedId, show);
+}

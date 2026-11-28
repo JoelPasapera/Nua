@@ -12,15 +12,13 @@
 import { el, requireElement } from "../lib/dom.js";
 import { discountPercent } from "../lib/format.js";
 import { maxQtyFor } from "../domain/cart.js";
-import { FREE_SHIPPING_THRESHOLD, LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
-import { formatMoney } from "../lib/format.js";
+import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
 import { createRating } from "./components/rating.js";
 import { createPrice } from "./components/price.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
 import { createHeartIcon, createMiniCard } from "./components/product-card.js";
 import { createGallery } from "./components/gallery.js";
-import { deliveryRange, formatDeliveryRange } from "../domain/delivery.js";
 import { buildProductHash } from "../core/router.js";
 
 /** @typedef {import("../types.js").Product} Product */
@@ -43,7 +41,7 @@ function createStockNote(product) {
   if (product.stock <= LOW_STOCK_THRESHOLD) {
     return el("p", { className: "stock-note stock-note--low", text: `Últimas ${product.stock} unidades.` });
   }
-  return el("p", { className: "stock-note stock-note--ok", text: "En stock, sale en 24 horas." });
+  return el("p", { className: "stock-note stock-note--ok", text: "Disponible." });
 }
 
 /**
@@ -238,7 +236,7 @@ export function initProductDialog(ctx, cartCommands) {
 
     const addButton = el("button", {
       className: "button button--large",
-      text: soldOut ? "Agotado" : "Añadir al carrito",
+      text: soldOut ? "Agotado" : "Añadir a mi lista",
       attrs: { type: "button", disabled: soldOut },
       on: { click: () => cartCommands.add(product, variant.id, stepper.getValue()) },
     });
@@ -263,26 +261,13 @@ export function initProductDialog(ctx, cartCommands) {
     const favoriteLabel = el("span", { text: isFavorite() ? "Guardado" : "Guardar" });
     favoriteButton.appendChild(favoriteLabel);
 
-    const now = new Date();
-    const shippingNote = el("div", { className: "product-detail__shipping" }, [
-      soldOut
-        ? null
-        : el("p", { className: "delivery" }, [
-          el("strong", { text: "Recíbelo en Lima " }),
-          formatDeliveryRange(deliveryRange("lima", now)),
-          ". Provincias: ",
-          formatDeliveryRange(deliveryRange("provincias", now)),
-          ".",
-        ]),
-      el("p", { text: `Envío gratis en pedidos desde ${formatMoney(FREE_SHIPPING_THRESHOLD)}. Cambios y devoluciones en 7 días.` }),
-    ]);
 
     const discount = product.compareAt === undefined ? 0 : discountPercent(product.price, product.compareAt);
 
     const info = el("div", { className: "product-detail__info" }, [
       createBreadcrumb(ctx, product),
       el("h2", { className: "product-detail__title", text: product.name, attrs: { id: "product-dialog-title" } }),
-      createRating(product.rating, product.reviews),
+      product.reviews > 0 ? createRating(product.rating, product.reviews) : null,
       el("div", { className: "product-detail__price-row" }, [
         createPrice(product, "l"),
         discount > 0 ? el("span", { className: "badge badge--sale mono", text: `Ahorras ${discount} %` }) : null,
@@ -292,7 +277,6 @@ export function initProductDialog(ctx, cartCommands) {
       el("div", { className: "product-detail__buy" }, [soldOut ? null : stepper.element, addButton, favoriteButton, createShareButton(ctx, product)]),
       el("p", { className: "product-detail__desc", text: product.description }),
       createSpecs(product),
-      shippingNote,
     ]);
 
     const related = ctx.repository.related(product, RELATED_LIMIT);

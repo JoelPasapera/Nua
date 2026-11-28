@@ -1,4 +1,4 @@
-/* Base de los diálogos: ficha centrada, cajón lateral y checkout. */
+/* Base de los diálogos: ficha centrada y cajón lateral. */
 @layer components {
   .dialog {
     /* El reset quita los márgenes; se restaura el centrado nativo del <dialog>. */
@@ -18,8 +18,7 @@
     background: var(--color-backdrop);
   }
 
-  .dialog--product,
-  .dialog--checkout {
+  .dialog--product {
     inline-size: min(100vw - 1.5rem, 64rem);
   }
 

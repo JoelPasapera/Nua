@@ -171,15 +171,18 @@ export function createActions(store, repository) {
       });
     },
 
-    clearCart() {
-      store.update((state) => ({ ...state, cart: [], coupon: null }));
+    /**
+     * Restaura una lista completa (para «Deshacer» tras vaciarla).
+     * @param {import("../types.js").CartLine[]} lines
+     */
+    restoreCart(lines) {
+      store.update((state) => ({ ...state, cart: [...lines] }));
     },
 
-    /** @param {string | null} code */
-    setCoupon(code) {
-      const normalized = code === null ? null : code.trim().toUpperCase();
-      store.update((state) => ({ ...state, coupon: normalized === "" ? null : normalized }));
+    clearCart() {
+      store.update((state) => ({ ...state, cart: [] }));
     },
+
 
     /* ---------------------------- Preferencias ---------------------------- */
 

@@ -1,6 +1,8 @@
-# Núa: tienda virtual en JavaScript vanilla
+# Núa: catálogo virtual en JavaScript vanilla
 
-Tienda general con catálogo, carrito y pedido, hecha solo con HTML, CSS y módulos ES, sin
+Catálogo de productos de aseo con «Mi lista»: el cliente ve precios, elige productos, aromas y
+cantidades, y envía su lista por WhatsApp (copiada, compartida o en captura) para hacer el pedido.
+No hay envíos, cupones, pago ni cuentas de usuario. Hecho solo con HTML, CSS y módulos ES, sin
 frameworks ni dependencias. `index.html` es el archivo de arranque.
 
 ## Cómo abrirla
@@ -29,25 +31,54 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
   producto tiene su enlace (`#/producto/<slug>`). El botón «Atrás» cierra la ficha.
 - **Ficha de producto** con galería (miniaturas, flechas del teclado y deslizar en el móvil), migas de
   categoría, tallas en la ropa y el calzado, cantidad, ficha técnica, relacionados y avisos de stock.
-- **Carrito** en cajón lateral: cantidades, quitar con «Deshacer», cupones, barra de progreso hacia el
-  envío gratis y totales.
-- **Checkout** con validación (celular peruano, correo, dirección), zonas de envío (Lima, Callao,
-  provincias), Yape/Plin, transferencia o contra entrega, y comprobante con número de pedido.
-  Es una demostración: no cobra nada ni pide datos de tarjeta.
-- **Escaparate «Compra por departamento»** en la portada, con un collage de los productos más populares
-  de cada departamento (se oculta al filtrar o buscar).
-- **Segunda foto al pasar el cursor** sobre una tarjeta; se descarga solo la primera vez que se pasa.
-- **Carrito que vende más:** sugiere hasta tres productos para llegar al envío gratis (el empujón más
-  barato primero, del mismo departamento que el carrito; nunca agotados ni productos con talla).
-- **Fechas de entrega reales** en la ficha, el pedido y el historial («entre el martes 24 y el miércoles
-  25 de noviembre»), contando días hábiles de lunes a sábado y la hora de corte (14:00).
-- **Compartir producto** con el menú nativo del teléfono o copiando el enlace.
-- **Mis pedidos:** historial con detalle desplegable, fecha estimada y botón «Volver a comprar».
-- **Funciona sin conexión e instalable (PWA):** service worker con caché del catálogo, el código y las
-  imágenes; aviso al perder o recuperar la red. Para confirmar un pedido sí hace falta internet.
+- **Mi lista** en cajón lateral: cantidades, aroma o color de cada producto, quitar con «Deshacer»,
+  total y fecha de la lista. Botones **Compartir lista** (en el celular abre WhatsApp y otras apps) y
+  **Copiar lista** (texto listo para pegar), o el cliente envía una captura de la pantalla.
 - **Favoritos, vistos hace poco, tema claro y oscuro**: se guardan en `localStorage`.
+- **Escaparate «Compra por categoría»** en la portada y **segunda foto al pasar el cursor**.
+- **Funciona sin conexión e instalable (PWA).**
 
-Cupones de prueba: `NUA10` (10 %), `ENVIOGRATIS` (desde S/ 50), `BIENVENIDA15` (S/ 15 desde S/ 100).
+## Panel de productos (admin.html): pon tus fotos y tus precios
+
+La tienda trae un panel para manejar el catálogo sin tocar código.
+
+### Primera vez
+
+1. Abre una terminal en la carpeta de la tienda y ejecuta `npm start` (o `python -m http.server 8080`).
+2. Entra a **http://localhost:8080/admin.html** con **Chrome o Edge** en la computadora.
+3. Si vas a usar solo tus productos: pulsa **Vaciar catálogo** (abajo a la izquierda). Si quieres
+   conservar alguno de ejemplo, pulsa al menos **Quitar valoraciones de ejemplo**: las estrellas de
+   ejemplo no son de clientes reales.
+
+### Añadir o editar un producto
+
+- **Nuevo producto** crea uno en blanco; o elige uno de la lista para editarlo.
+- **Fotos:** arrástralas a la zona «Subir fotos» o haz clic para elegirlas (sirven las del celular).
+  El panel las reduce a 800 px, crea la miniatura y las convierte a WebP, así la tienda carga rápido.
+  La primera es la principal; cambia el orden con las flechas o con «Hacer principal».
+- **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
+  **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
+- **Unidades disponibles:** con 0 aparece como agotado y no se puede comprar.
+- **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
+  cada uno, marca un color de muestra si quieres y elige su foto.
+- **Categoría:** elige una o crea otra con «Nueva categoría».
+
+Los cambios se aplican al momento en el panel; la tienda no cambia hasta que guardas.
+
+### Guardar
+
+- **Guardar en la tienda** (o `Ctrl` + `S`): la primera vez elige la **carpeta de la tienda** (la que
+  tiene `index.html`). El panel escribe ahí `data/catalogo.json` y las fotos nuevas en
+  `assets/productos/`, y ofrece borrar las fotos que ya no usa ningún producto. Recarga la tienda
+  (http://localhost:8080) para ver los cambios.
+- **Descargar ZIP** (Firefox, Safari o si prefieres): descomprímelo **dentro** de la carpeta de la
+  tienda y acepta reemplazar los archivos.
+
+### Publicar
+
+Sube la carpeta de la tienda a tu hosting (GitHub Pages, Cloudflare Pages, Netlify) como siempre.
+El panel no puede cambiar nada en internet: solo escribe en tu computadora. Aun así puedes no subir
+`admin.html` ni `js/admin/` si no quieres que se vea; la tienda funciona sin ellos.
 
 ## Marca
 
@@ -77,6 +108,7 @@ assets/productos/<slug>/    una foto por variante (aroma, color) y una de grupo 
 | Packs y regalos | (kit de baño, de afeitado y viajero) |
 
 Las líneas de la marca (Núa Botánica, Men, Skin, Dental, Home y Kids) funcionan como filtro de marca.
+Las valoraciones están en cero: la tienda solo muestra estrellas cuando un producto tiene reseñas.
 Los aromas y colores son variantes con **foto propia**: al elegir otro aroma en la ficha, cambia la
 imagen, y el carrito y los pedidos muestran el frasco del aroma elegido.
 
@@ -97,6 +129,7 @@ Un producto mal formado se descarta con un aviso en la consola, sin romper la ti
 
 ```
 index.html                 arranque: estructura semántica y contenedores
+admin.html                 panel de productos (fotos, precios, stock, variantes)
 sw.js · manifest.webmanifest  funcionamiento sin conexión e instalación como app
 tools/estudio-3d/          herramienta interna que genera las imágenes del catálogo
 package.json               solo scripts (start, test, typecheck); sin dependencias
@@ -125,17 +158,24 @@ js/
     catalog-loader.js · commerce-rules.js
   domain/                  lógica de negocio pura (sin DOM)
     catalog-repository.js · search-index.js · catalog-query.js
-    query-codec.js · cart.js · pricing.js · checkout.js
-    delivery.js · recommendations.js
+    query-codec.js · cart.js · order-list.js
   state/                   estado de la aplicación
     initial-state.js · actions.js · selectors.js
     persistence.js · url-sync.js · context.js
   ui/                      módulos de interfaz (uno por responsabilidad)
     components/            piezas reutilizables (tarjeta, imagen, galería, estrellas, precio, cantidad, diálogo)
     department-nav.js · department-showcase.js · catalog-status.js
-    orders-dialog.js · connection-status.js
+    connection-status.js
+  admin/                   panel de administración
+    admin-state.js         estado editable (crear, editar, borrar, categorías)
+    catalog-serializer.js  validación y escritura de data/catalogo.json
+    image-processor.js · image-worker.js  fotos a WebP 800/360 px en un Worker
+    image-store.js         fotos nuevas pendientes de guardar
+    project-folder.js      escritura en la carpeta (File System Access API)
+    zip-writer.js          creador de ZIP propio (CRC-32, sin dependencias)
+    ui/                    lista, formulario, fotos, variantes, características, guardado
     search-box.js · filters-panel.js · catalog-toolbar.js · product-grid.js
-    pagination.js · product-dialog.js · cart-drawer.js · checkout-dialog.js
+    pagination.js · product-dialog.js · cart-drawer.js
     recent-list.js · header-badges.js · theme-toggle.js · toast.js · cart-commands.js
 ```
 
@@ -143,8 +183,8 @@ js/
 los módulos suscritos con `store.select()` se repintan solo si cambió lo que les interesa. El dominio no
 toca el DOM y la interfaz no calcula precios ni filtros.
 
-**Para conectar un backend real**, cambia `CATALOG_URL` en `js/main.js` por la URL de tu API (que
-devuelva la misma forma que `data/catalogo.json`) y envía el `Order` de `js/domain/checkout.js` a un endpoint.
+**Para cargar el catálogo desde un servidor**, cambia `CATALOG_URL` en `js/main.js` por la URL de tu API (que
+devuelva la misma forma que `data/catalogo.json`).
 
 ## Pruebas y tipos
 
@@ -153,9 +193,8 @@ npm test             # 42 pruebas unitarias del dominio con node:test (sin insta
 npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
 ```
 
-Las pruebas (`tests/`) cubren el árbol de prefijos, la búsqueda, el árbol de categorías, los filtros y
-el orden, la URL, el carrito, los precios y cupones, la validación del pedido, las fechas de entrega y
-las sugerencias. Requieren Node 22 o superior.
+Las pruebas (`tests/`) cubren el panel (slugs, ZIP, validación y escritura del catálogo), el árbol de prefijos, la búsqueda, el árbol de categorías, los filtros y
+el orden, la URL, «Mi lista» (operaciones, total y texto para compartir). Requieren Node 22 o superior.
 
 ## Sin conexión (service worker)
 

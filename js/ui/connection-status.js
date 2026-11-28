@@ -13,7 +13,7 @@
 export function initConnectionStatus(ctx) {
   window.addEventListener("offline", () => {
     document.documentElement.dataset.offline = "true";
-    ctx.toast.show("Sin conexión. Puedes seguir viendo el catálogo y llenar tu carrito; para confirmar el pedido necesitarás internet.", {
+    ctx.toast.show("Sin conexión. Puedes seguir viendo el catálogo guardado y armar tu lista.", {
       tone: "warning",
       durationMs: 7000,
     });

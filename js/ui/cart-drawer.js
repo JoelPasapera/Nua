@@ -1,31 +1,29 @@
 // @ts-check
 
 /**
- * @file Cajón del carrito.
- * Responsabilidad única: mostrar las líneas del carrito, permitir cambiar
- * cantidades, quitar líneas (con deshacer), aplicar cupones y pasar al pago.
- * El envío se estima para Lima; se recalcula en el formulario de pedido.
+ * @file Cajón «Mi lista».
+ * Responsabilidad única: mostrar los productos que el cliente eligió, con sus
+ * cantidades, aromas y total, y ayudarle a enviarlos: copiar la lista como
+ * texto, compartirla (WhatsApp y otras apps en el celular) o tomar una captura.
+ *
+ * La tienda es un catálogo: no hay envíos, cupones ni pago en la web.
  */
 
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
 import { formatMoney, pluralize } from "../lib/format.js";
 import { createProductImage } from "./components/product-image.js";
 import { lineKey, maxQtyFor } from "../domain/cart.js";
-import { FREE_SHIPPING_THRESHOLD } from "../data/commerce-rules.js";
+import { formatListDate, formatListText } from "../domain/order-list.js";
 import { buildProductHash } from "../core/router.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
-import { suggestForFreeShipping } from "../domain/recommendations.js";
 
 /** @typedef {import("../types.js").ResolvedCartLine} ResolvedCartLine */
-/** @typedef {import("../types.js").CartSummary} CartSummary */
+/** @typedef {import("../types.js").ListSummary} ListSummary */
 /** @typedef {import("../state/context.js").AppContext} AppContext */
 
-/** Zona usada para la estimación del cajón. */
-const ESTIMATE_ZONE = "lima";
-
-/** Sugerencias para llegar al envío gratis. */
-const UPSELL_LIMIT = 3;
+/** Nombre que encabeza el texto compartido. */
+const STORE_NAME = "Núa";
 
 /**
  * @typedef {Object} CartDrawer
@@ -34,28 +32,14 @@ const UPSELL_LIMIT = 3;
  */
 
 /**
- * Fila de resumen (término y valor).
- * @param {string} term
- * @param {string} value
- * @param {string} [modifier]
- * @returns {HTMLElement[]}
- */
-function summaryRow(term, value, modifier = "") {
-  return [
-    el("dt", { className: modifier, text: term }),
-    el("dd", { className: `mono ${modifier}`.trim(), text: value }),
-  ];
-}
-
-/**
  * @param {AppContext} ctx
- * @param {{ onCheckout: () => void }} hooks
  * @returns {CartDrawer}
  */
-export function initCartDrawer(ctx, hooks) {
+export function initCartDrawer(ctx) {
   const dialog = requireElement("[data-cart-dialog]", HTMLDialogElement);
   const body = requireElement("[data-cart-body]", HTMLElement);
   const foot = requireElement("[data-cart-foot]", HTMLElement);
+  const date = requireElement("[data-cart-date]", HTMLElement);
   wireDialogDismiss(dialog);
 
   /* ---------------------------- Líneas ---------------------------- */
@@ -88,7 +72,7 @@ export function initCartDrawer(ctx, hooks) {
           el("button", {
             className: "link-button",
             text: "Quitar",
-            attrs: { type: "button", "aria-label": `Quitar ${product.name} del carrito` },
+            attrs: { type: "button", "aria-label": `Quitar ${product.name} de la lista` },
             dataset: { removeKey: line.key },
           }),
         ]),
@@ -97,142 +81,36 @@ export function initCartDrawer(ctx, hooks) {
     ]);
   }
 
-  /**
-   * Bloque «Completa tu pedido»: productos que ayudan a llegar al envío gratis.
-   * @param {readonly ResolvedCartLine[]} lines
-   * @param {CartSummary} summary
-   * @returns {HTMLElement | null}
-   */
-  function createUpsell(lines, summary) {
-    const cartDepartments = new Set();
-    for (const line of lines) {
-      cartDepartments.add(ctx.repository.departmentOf(line.product.category) ?? "");
-    }
-
-    const suggestions = suggestForFreeShipping({
-      products: ctx.repository.products,
-      cartProductIds: new Set(lines.map((line) => line.product.id)),
-      remaining: summary.freeShippingRemaining,
-      cartDepartments,
-      departmentOf: ctx.repository.departmentOf,
-      limit: UPSELL_LIMIT,
-    });
-
-    if (suggestions.length === 0) {
-      return null;
-    }
-
-    return el("section", { className: "upsell", attrs: { "aria-labelledby": "upsell-title" } }, [
-      el("h3", { className: "upsell__title", text: "Completa tu pedido y no pagues envío", attrs: { id: "upsell-title" } }),
-      el("ul", { className: "upsell__list" }, suggestions.map((product) =>
-        el("li", { className: "upsell__item" }, [
-          el("span", { className: "upsell__media" }, [createProductImage(product.thumbnail, { size: 96 })]),
-          el("span", { className: "upsell__info" }, [
-            el("span", { className: "upsell__name", text: product.name }),
-            el("span", { className: "upsell__price mono", text: formatMoney(product.price) }),
-          ]),
-          el("button", {
-            className: "button button--small button--ghost",
-            text: "Añadir",
-            attrs: { type: "button", "aria-label": `Añadir ${product.name}` },
-            dataset: { upsellId: product.id },
-          }),
-        ]),
-      )),
-    ]);
-  }
-
   function createEmptyState() {
     return el("div", { className: "cart-empty" }, [
-      el("p", { className: "cart-empty__title", text: "Tu carrito está vacío." }),
-      el("p", { text: "Empieza por un jabón artesanal o busca lo que necesitas." }),
-      el("button", { className: "button", text: "Explorar el catálogo", attrs: { type: "button" }, dataset: { dialogClose: "" } }),
+      el("p", { className: "cart-empty__title", text: "Tu lista está vacía." }),
+      el("p", { text: "Añade productos desde el catálogo; aquí verás cantidades y total." }),
+      el("button", { className: "button", text: "Ver el catálogo", attrs: { type: "button" }, dataset: { dialogClose: "" } }),
     ]);
   }
 
-  /* ---------------------------- Pie: envío, cupón, totales ---------------------------- */
+  /* ---------------------------- Pie: total y acciones de la lista ---------------------------- */
 
   /**
-   * @param {CartSummary} summary
-   * @returns {HTMLElement}
-   */
-  function createShippingProgress(summary) {
-    const reached = summary.freeShippingRemaining <= 0;
-    const progress = Math.min(1, (summary.subtotal - summary.discount) / FREE_SHIPPING_THRESHOLD);
-
-    const message = reached
-      ? "Tu envío es gratis."
-      : `Te faltan ${formatMoney(summary.freeShippingRemaining)} para el envío gratis.`;
-
-    return el("div", { className: "shipping-progress", dataset: { reached: String(reached) } }, [
-      el("p", { className: "shipping-progress__text", text: message }),
-      el("progress", { className: "shipping-progress__bar", attrs: { max: 100, value: Math.round(progress * 100), "aria-label": "Progreso hacia el envío gratis" } }),
-    ]);
-  }
-
-  /**
-   * @param {CartSummary} summary
-   * @returns {HTMLFormElement}
-   */
-  function createCouponForm(summary) {
-    const input = el("input", {
-      className: "input mono",
-      attrs: {
-        type: "text",
-        name: "coupon",
-        autocomplete: "off",
-        spellcheck: "false",
-        placeholder: "Código de cupón",
-        "aria-label": "Código de cupón",
-        "aria-describedby": "coupon-message",
-        value: summary.coupon?.code ?? "",
-      },
-    });
-
-    const message = summary.coupon === null
-      ? null
-      : el("p", {
-        className: summary.coupon.valid ? "coupon__message coupon__message--ok" : "coupon__message coupon__message--error",
-        text: summary.coupon.message,
-        attrs: { id: "coupon-message" },
-      });
-
-    const remove = summary.coupon === null
-      ? null
-      : el("button", { className: "link-button", text: "Quitar cupón", attrs: { type: "button" }, dataset: { removeCoupon: "" } });
-
-    return el("form", { className: "coupon", attrs: { "aria-label": "Cupón de descuento" }, dataset: { couponForm: "" } }, [
-      el("div", { className: "coupon__row" }, [
-        input,
-        el("button", { className: "button button--ghost", text: "Aplicar", attrs: { type: "submit" } }),
-      ]),
-      message,
-      remove,
-    ]);
-  }
-
-  /**
-   * @param {CartSummary} summary
+   * @param {ListSummary} summary
    * @returns {HTMLElement[]}
    */
   function createFoot(summary) {
-    const rows = [
-      ...summaryRow(`Subtotal (${pluralize(summary.itemCount, "unidad", "unidades")})`, formatMoney(summary.subtotal)),
-      ...(summary.discount > 0 ? summaryRow("Descuento", `− ${formatMoney(summary.discount)}`, "summary__discount") : []),
-      ...summaryRow("Envío estimado a Lima", summary.shipping === 0 ? "Gratis" : formatMoney(summary.shipping)),
-      ...summaryRow("Total", formatMoney(summary.total), "summary__total"),
-    ];
+    const canShare = typeof navigator.share === "function";
 
     return [
-      createShippingProgress(summary),
-      createCouponForm(summary),
-      el("dl", { className: "summary" }, rows),
-      el("button", {
-        className: "button button--large button--block",
-        text: "Continuar con el pedido",
-        attrs: { type: "button" },
-        dataset: { checkout: "" },
-      }),
+      el("dl", { className: "summary" }, [
+        el("dt", { text: "Productos" }),
+        el("dd", { className: "mono", text: pluralize(summary.itemCount, "unidad", "unidades") }),
+        el("dt", { className: "summary__total", text: "Total" }),
+        el("dd", { className: "mono summary__total", text: formatMoney(summary.total) }),
+      ]),
+      el("p", { className: "list-hint", text: "Para hacer tu pedido, copia o comparte la lista por WhatsApp, o envíanos una captura de esta pantalla." }),
+      el("div", { className: "list-actions" }, [
+        el("button", { className: "button button--large", text: canShare ? "Compartir lista" : "Copiar lista", attrs: { type: "button" }, dataset: { listShare: canShare ? "share" : "copy" } }),
+        canShare ? el("button", { className: "button button--ghost button--large", text: "Copiar", attrs: { type: "button" }, dataset: { listShare: "copy" } }) : null,
+      ]),
+      el("button", { className: "link-button list-clear", text: "Vaciar lista", attrs: { type: "button" }, dataset: { listClear: "" } }),
     ];
   }
 
@@ -247,14 +125,14 @@ export function initCartDrawer(ctx, hooks) {
     if (!(active instanceof HTMLElement) || !dialog.contains(active)) {
       return () => {};
     }
-    const lineKeyValue = active.closest("[data-key]")?.getAttribute("data-key");
+    const key = active.closest("[data-key]")?.getAttribute("data-key");
     const label = active.getAttribute("aria-label");
     return () => {
-      if (lineKeyValue === null || lineKeyValue === undefined) {
+      if (key === null || key === undefined || label === null) {
         return;
       }
-      const line = body.querySelector(`[data-key="${CSS.escape(lineKeyValue)}"]`);
-      const match = label === null ? null : line?.querySelector(`[aria-label="${CSS.escape(label)}"]`);
+      const line = body.querySelector(`[data-key="${CSS.escape(key)}"]`);
+      const match = line?.querySelector(`[aria-label="${CSS.escape(label)}"]`);
       if (match instanceof HTMLElement && !match.hasAttribute("disabled")) {
         match.focus();
       }
@@ -262,12 +140,11 @@ export function initCartDrawer(ctx, hooks) {
   }
 
   ctx.store.select(
-    (state) => ({
-      lines: ctx.selectors.resolvedCart(state),
-      summary: ctx.selectors.cartSummary(state, ESTIMATE_ZONE),
-    }),
+    (state) => ({ lines: ctx.selectors.resolvedCart(state), summary: ctx.selectors.listSummary(state) }),
     ({ lines, summary }) => {
       const restoreFocus = rememberFocus();
+      // La fecha deja claro, en una captura, de cuándo es la lista.
+      date.textContent = lines.length === 0 ? "" : `Lista del ${formatListDate(new Date())}`;
 
       if (lines.length === 0) {
         replaceChildren(body, [createEmptyState()]);
@@ -276,10 +153,7 @@ export function initCartDrawer(ctx, hooks) {
         return;
       }
 
-      replaceChildren(body, [
-        el("ul", { className: "cart-lines" }, lines.map(createLine)),
-        createUpsell(lines, summary),
-      ]);
+      replaceChildren(body, [el("ul", { className: "cart-lines" }, lines.map(createLine))]);
       replaceChildren(foot, createFoot(summary));
       foot.hidden = false;
       restoreFocus();
@@ -287,7 +161,54 @@ export function initCartDrawer(ctx, hooks) {
     { shallow: true },
   );
 
-  /* ---------------------------- Eventos ---------------------------- */
+  /* ---------------------------- Acciones ---------------------------- */
+
+  /** @returns {string} */
+  function listText() {
+    return formatListText(ctx.selectors.resolvedCart(ctx.store.getState()), STORE_NAME);
+  }
+
+  async function copyList() {
+    try {
+      await navigator.clipboard.writeText(listText());
+      ctx.toast.show("Lista copiada. Pégala en WhatsApp para hacer tu pedido.", { tone: "success" });
+    } catch {
+      ctx.toast.show("No se pudo copiar. Toma una captura de la lista y envíanosla.", { tone: "warning" });
+    }
+  }
+
+  async function shareList() {
+    try {
+      await navigator.share({ title: `Mi lista ${STORE_NAME}`, text: listText() });
+    } catch (error) {
+      // Cerrar el menú de compartir no es un error.
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      await copyList();
+    }
+  }
+
+  function clearWithUndo() {
+    const previous = ctx.store.getState().cart;
+    ctx.actions.clearCart();
+    ctx.toast.show("Vaciaste tu lista.", { action: { label: "Deshacer", onClick: () => ctx.actions.restoreCart(previous) } });
+  }
+
+  /** @param {string} key */
+  function removeWithUndo(key) {
+    const cart = ctx.store.getState().cart;
+    const index = cart.findIndex((line) => lineKey(line.productId, line.variantId) === key);
+    const line = cart[index];
+    if (line === undefined) {
+      return;
+    }
+    const name = ctx.repository.byId.get(line.productId)?.name ?? "El producto";
+    ctx.actions.removeLine(key);
+    ctx.toast.show(`Quitaste ${name} de tu lista.`, {
+      action: { label: "Deshacer", onClick: () => ctx.actions.restoreLine(line, index) },
+    });
+  }
 
   dialog.addEventListener("click", (event) => {
     const target = event.target;
@@ -301,24 +222,14 @@ export function initCartDrawer(ctx, hooks) {
       return;
     }
 
-    const upsellButton = target.closest("[data-upsell-id]");
-    if (upsellButton instanceof HTMLElement) {
-      const product = ctx.repository.byId.get(upsellButton.dataset.upsellId ?? "");
-      if (product !== undefined) {
-        ctx.actions.addToCart(product, product.variants[0].id, 1);
-        ctx.toast.show(`Añadiste ${product.name} al carrito.`, { tone: "success" });
-      }
+    const shareButton = target.closest("[data-list-share]");
+    if (shareButton instanceof HTMLElement) {
+      void (shareButton.dataset.listShare === "share" ? shareList() : copyList());
       return;
     }
 
-    if (target.closest("[data-remove-coupon]") !== null) {
-      ctx.actions.setCoupon(null);
-      return;
-    }
-
-    if (target.closest("[data-checkout]") !== null) {
-      closeDialog(dialog);
-      hooks.onCheckout();
+    if (target.closest("[data-list-clear]") !== null) {
+      clearWithUndo();
       return;
     }
 
@@ -326,34 +237,6 @@ export function initCartDrawer(ctx, hooks) {
       closeDialog(dialog);
     }
   });
-
-  dialog.addEventListener("submit", (event) => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-coupon-form")) {
-      return;
-    }
-    event.preventDefault();
-    const field = form.elements.namedItem("coupon");
-    if (field instanceof HTMLInputElement) {
-      ctx.actions.setCoupon(field.value);
-    }
-  });
-
-  /** @param {string} key */
-  function removeWithUndo(key) {
-    const cart = ctx.store.getState().cart;
-    const index = cart.findIndex((line) => lineKey(line.productId, line.variantId) === key);
-    const line = cart[index];
-    if (line === undefined) {
-      return;
-    }
-
-    const name = ctx.repository.byId.get(line.productId)?.name ?? "El producto";
-    ctx.actions.removeLine(key);
-    ctx.toast.show(`Quitaste ${name} del carrito.`, {
-      action: { label: "Deshacer", onClick: () => ctx.actions.restoreLine(line, index) },
-    });
-  }
 
   for (const trigger of document.querySelectorAll("[data-cart-open]")) {
     trigger.addEventListener("click", () => openDialog(dialog));

@@ -29,7 +29,28 @@ const DEFAULT_DURATION_MS = 4200;
  * @returns {Toaster}
  */
 export function initToaster() {
-  const region = requireElement("[data-toast-region]", HTMLElement);
+  const pageRegion = requireElement("[data-toast-region]", HTMLElement);
+
+  /**
+   * Región donde mostrar el aviso. Con un diálogo modal abierto, todo lo que
+   * está fuera queda inactivo (no se puede pulsar «Deshacer»): el aviso se
+   * muestra dentro del diálogo superior.
+   * @returns {HTMLElement}
+   */
+  function currentRegion() {
+    const openDialogs = [...document.querySelectorAll("dialog[open]")];
+    const top = openDialogs[openDialogs.length - 1];
+    if (!(top instanceof HTMLDialogElement)) {
+      return pageRegion;
+    }
+    const existing = top.querySelector(":scope > .toast-region");
+    if (existing instanceof HTMLElement) {
+      return existing;
+    }
+    const region = el("div", { className: "toast-region", attrs: { role: "status", "aria-live": "polite" } });
+    top.appendChild(region);
+    return region;
+  }
 
   /** @param {HTMLElement} toast */
   function dismiss(toast) {
@@ -69,6 +90,7 @@ export function initToaster() {
       );
     }
 
+    const region = currentRegion();
     region.appendChild(toast);
 
     while (region.children.length > MAX_VISIBLE) {

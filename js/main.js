@@ -29,12 +29,10 @@ import { initProductGrid } from "./ui/product-grid.js";
 import { initPagination } from "./ui/pagination.js";
 import { initProductDialog } from "./ui/product-dialog.js";
 import { initCartDrawer } from "./ui/cart-drawer.js";
-import { initCheckoutDialog } from "./ui/checkout-dialog.js";
 import { initRecentList } from "./ui/recent-list.js";
 import { createCartCommands } from "./ui/cart-commands.js";
 import { initDepartmentNav } from "./ui/department-nav.js";
 import { initDepartmentShowcase } from "./ui/department-showcase.js";
-import { initOrdersDialog } from "./ui/orders-dialog.js";
 import { initConnectionStatus } from "./ui/connection-status.js";
 import { registerServiceWorker } from "./core/service-worker.js";
 import { showCatalogError, showCatalogLoading } from "./ui/catalog-status.js";
@@ -85,11 +83,9 @@ void main();
     toast: initToaster(),
   };
 
-  // 5. Interfaz. El checkout se crea antes que el carrito, que lo abre.
-  const checkout = initCheckoutDialog(ctx);
-  const cartDrawer = initCartDrawer(ctx, { onCheckout: checkout.open });
+  // 5. Interfaz.
+  const cartDrawer = initCartDrawer(ctx);
   const cartCommands = createCartCommands(ctx, cartDrawer.open);
-  initOrdersDialog(ctx, { onReorder: cartDrawer.open });
 
   initThemeToggle(ctx);
   initDepartmentNav(ctx);
