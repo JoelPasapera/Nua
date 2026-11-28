@@ -1,4 +1,4 @@
-# Nua: tienda virtual en JavaScript vanilla
+# Núa: tienda virtual en JavaScript vanilla
 
 Tienda general con catálogo, carrito y pedido, hecha solo con HTML, CSS y módulos ES, sin
 frameworks ni dependencias. `index.html` es el archivo de arranque.
@@ -48,6 +48,12 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
 - **Favoritos, vistos hace poco, tema claro y oscuro**: se guardan en `localStorage`.
 
 Cupones de prueba: `NUA10` (10 %), `ENVIOGRATIS` (desde S/ 50), `BIENVENIDA15` (S/ 15 desde S/ 100).
+
+## Marca
+
+- Logotipo vectorial: `assets/img/logo-hoja.svg` (el original está en `assets/img/logo-original.png`).
+- Íconos de la app y de la pestaña generados a partir del mismo dibujo, sobre azul noche.
+- Colores, tipografía y contraste: ver `DESIGN.md`.
 
 ## Catálogo: productos e imágenes
 

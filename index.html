@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nua | Tienda virtual</title>
+  <title>Núa | Tienda virtual</title>
   <meta name="description" content="Tecnología, hogar, moda, belleza, deportes y supermercado en una sola tienda. Envíos a Lima y provincias.">
-  <meta name="theme-color" content="#f3f6f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1c2029" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Nua | Tienda virtual">
+  <meta name="theme-color" content="#f6f9f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Núa | Tienda virtual">
   <meta property="og:description" content="Más de 60 productos en 7 departamentos, con envíos a todo el Perú.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -52,14 +52,37 @@
   <!-- ========================= Cabecera ========================= -->
   <header class="site-header" data-header>
     <div class="site-header__inner container">
-      <a class="brand" href="#/" aria-label="Nua, inicio">
-        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M14 14v-3a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <path d="M7.5 14h25l-2.3 21.2a2 2 0 0 1-2 1.8H11.8a2 2 0 0 1-2-1.8Z" fill="var(--color-accent)"/>
-          <path d="M15.5 31v-11l9 11v-11" fill="none" stroke="var(--color-surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="28.5" cy="31" r="1.7" fill="var(--color-margin)"/>
+      <a class="brand" href="#/" aria-label="Núa, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id="nua-arco" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b7e64a"/>
+      <stop offset="1" stop-color="#3f9a1c"/>
+    </linearGradient>
+    <linearGradient id="nua-hoja" x1="0.2" y1="1" x2="0.9" y2="0">
+      <stop offset="0" stop-color="#3b8f17"/>
+      <stop offset="0.55" stop-color="#7cc52b"/>
+      <stop offset="1" stop-color="#c3ec5a"/>
+    </linearGradient>
+    <linearGradient id="nua-hojita" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fbf2a"/>
+      <stop offset="1" stop-color="#2f7a12"/>
+    </linearGradient>
+  </defs>
+  <!-- Arco que abraza la hoja, abierto a la derecha -->
+  <path d="M53 18.5A24 24 0 1 0 21 52" fill="none" stroke="url(#nua-arco)" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Hoja pequeña -->
+  <path d="M25 49C15.5 48 9.5 40.5 11 31.5C19.5 32.5 25.5 39.5 25 49Z" fill="url(#nua-hojita)"/>
+  <path d="M25 49C21 43 17 37.5 12.5 33" fill="none" stroke="#1f5a0c" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+  <!-- Hoja grande con nervadura -->
+  <path d="M25 49C21.5 31 35 16.5 55 13C55.5 33 42.5 47.5 25 49Z" fill="url(#nua-hoja)"/>
+  <g fill="none" stroke="#2c6e10" stroke-linecap="round" opacity=".7">
+    <path d="M25 49Q38 33 55 13" stroke-width="1.6"/>
+    <path d="M30.5 42.5L30 33.5M35 37L36 27M40 31.5L42.5 22.5M45 26L49 18.5" stroke-width="1.1"/>
+    <path d="M30.5 42.5L39.5 41.5M35 37L44.5 35M40 31.5L49 28M45 26L52 22" stroke-width="1.1"/>
+  </g>
         </svg>
-        <span class="brand__name"><span class="brand__word">Nua</span><span class="brand__dot" aria-hidden="true">.</span></span>
+        <span class="brand__name"><span class="brand__word">N<span class="brand__u">Ú</span>A</span></span>
       </a>
 
       <form class="search" role="search" data-search autocomplete="off">
@@ -185,7 +208,7 @@
 
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <p><strong class="footer-brand"><span class="brand__word">Nua</span><span class="brand__dot" aria-hidden="true">.</span></strong>, tienda virtual. Lima, Perú.</p>
+      <p><strong class="footer-brand"><span class="footer-word">Núa</span></strong>, tienda virtual. Lima, Perú.</p>
       <p class="mono">Cupones de prueba: NUA10, ENVIOGRATIS, BIENVENIDA15</p>
       <p class="site-footer__credits">Imágenes de prueba de <a href="https://github.com/Ovi/DummyJSON">DummyJSON</a> (licencia MIT).</p>
     </div>

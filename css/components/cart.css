@@ -178,7 +178,7 @@
   }
 
   .coupon__message--error {
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   /* ---- Resumen (compartido con el checkout) ---- */

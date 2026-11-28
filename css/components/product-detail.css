@@ -105,7 +105,7 @@
   }
 
   .stock-note--out {
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   /* ---- Selector de color ---- */
@@ -211,8 +211,8 @@
   }
 
   .product-detail__fav[aria-pressed="true"] {
-    color: var(--color-margin);
-    border-color: var(--color-margin);
+    color: var(--color-sale);
+    border-color: var(--color-sale);
   }
 
   .product-detail__fav[aria-pressed="true"] svg {

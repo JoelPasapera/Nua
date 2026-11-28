@@ -29,7 +29,7 @@ import { buildProductHash } from "../core/router.js";
 /** @typedef {import("./cart-commands.js").CartCommands} CartCommands */
 
 const RELATED_LIMIT = 4;
-const DEFAULT_TITLE = "Nua | Tienda virtual";
+const DEFAULT_TITLE = "Núa | Tienda virtual";
 
 /**
  * Texto de disponibilidad.
@@ -124,7 +124,7 @@ function createShareButton(ctx, product) {
     attrs: { type: "button" },
     on: {
       click: async () => {
-        const data = { title: product.name, text: `${product.name} en Nua`, url };
+        const data = { title: product.name, text: `${product.name} en Núa`, url };
         try {
           if (typeof navigator.share === "function" && navigator.canShare?.(data) !== false) {
             await navigator.share(data);
@@ -307,7 +307,7 @@ export function initProductDialog(ctx, cartCommands) {
       dialog.scrollTop = 0;
       shownSlug = product.slug;
       ctx.actions.markViewed(product.id);
-      document.title = `${product.name} | Nua`;
+      document.title = `${product.name} | Núa`;
     }
     openDialog(dialog);
   }

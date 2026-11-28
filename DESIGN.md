@@ -7,21 +7,25 @@
 - **Para quién:** compradores en Lima y provincias que comparan precios desde el celular.
 - **Trabajo principal:** que la persona encuentre rápido lo que busca en el catálogo y complete el pedido sin fricción.
 
-## Paleta (oklch)
+## Paleta (oklch), tomada del logotipo
 
-| Rol | Claro ("papel") | Oscuro ("pizarra") |
+El logotipo (`assets/img/logo-hoja.svg`, redibujado del original `assets/img/logo-original.png`)
+es una hoja verde dentro de un arco, sobre azul noche. La paleta sale de ahí.
+
+| Rol | Claro | Oscuro |
 |---|---|---|
-| `--color-bg` | `oklch(0.972 0.008 235)` hoja de pedido cuadriculada | `oklch(0.215 0.014 255)` |
-| `--color-surface` | `oklch(0.995 0.002 235)` | `oklch(0.26 0.016 255)` |
-| `--color-text` | `oklch(0.26 0.014 260)` grafito | `oklch(0.94 0.008 240)` |
-| `--color-text-muted` | `oklch(0.47 0.014 260)` | `oklch(0.76 0.012 245)` |
-| `--color-accent` | `oklch(0.45 0.17 263)` azul tinta | `oklch(0.76 0.12 255)` |
-| `--color-margin` | `oklch(0.58 0.19 25)` rojo de margen | `oklch(0.7 0.16 25)` |
-| `--color-grid` | `oklch(0.9 0.025 235)` líneas del cuaderno | `oklch(0.3 0.02 255)` |
+| `--color-bg` | `oklch(0.975 0.008 140)` papel con matiz verde | `oklch(0.19 0.04 265)` azul noche del logotipo |
+| `--color-surface` | `oklch(0.996 0.003 140)` | `oklch(0.235 0.045 265)` |
+| `--color-text` | `oklch(0.25 0.03 265)` | `oklch(0.95 0.01 140)` |
+| `--color-accent` | `oklch(0.47 0.13 145)` verde hoja oscuro | `oklch(0.8 0.17 135)` verde hoja claro |
+| `--color-margin` | `oklch(0.72 0.18 132)` lima (solo decorativo) | `oklch(0.76 0.19 132)` |
+| `--color-sale` | `oklch(0.56 0.19 25)` rojo (rebajas, errores, favoritos) | `oklch(0.72 0.16 25)` |
 
-Contraste WCAG (calculado, claro / oscuro): texto/fondo 14,4 / 14,7 · secundario/fondo 6,3 / 8,2 ·
-acento/superficie 7,6 / 7,2 · texto de botón/acento 7,5 / 8,4 · rojo de margen/superficie 4,65 / 5,4.
-Todos cumplen AA (4,5:1).
+Contraste WCAG (calculado, claro / oscuro): texto 14,9 / 16,0 · secundario 6,2 / 8,9 ·
+acento sobre superficie 6,4 / 9,4 · texto de botón 6,3 / 10,2 · rebaja 5,1 / 6,3. Todos cumplen AA.
+
+El nombre se escribe **Núa**, con tilde como en el logotipo; en la cabecera va en mayúsculas
+(«NÚA») con degradado verde.
 
 ## Tipografía
 
@@ -33,7 +37,7 @@ Todos cumplen AA (4,5:1).
 
 ## Composición
 
-Una hoja de pedido: fondo cuadriculado y una **línea roja de margen** vertical que recorre el
+Una hoja de pedido: fondo cuadriculado y una **línea verde lima de margen** vertical que recorre el
 catálogo; los filtros viven a la izquierda del margen. Bajo la cabecera, una barra de departamentos
 con pestañas en forma de píldora da acceso directo a cada sección.
 

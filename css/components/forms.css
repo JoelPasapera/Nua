@@ -24,8 +24,8 @@
 
   .input[aria-invalid],
   .select[aria-invalid] {
-    border-color: var(--color-margin);
-    background: color-mix(in oklch, var(--color-margin) 6%, var(--color-surface));
+    border-color: var(--color-sale);
+    background: color-mix(in oklch, var(--color-sale) 6%, var(--color-surface));
   }
 
   .textarea {
@@ -63,7 +63,7 @@
 
   .field__error {
     min-block-size: 0;
-    color: var(--color-margin);
+    color: var(--color-sale);
     font-size: var(--step--1);
     font-weight: 600;
   }

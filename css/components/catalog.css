@@ -207,7 +207,7 @@
   }
 
   .price__current--sale {
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   .price__before {

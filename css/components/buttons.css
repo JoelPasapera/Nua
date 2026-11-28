@@ -94,7 +94,7 @@
   }
 
   .icon-button[aria-pressed="true"] {
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   .icon-button[aria-pressed="true"] svg {
@@ -108,7 +108,7 @@
     min-inline-size: 1.25rem;
     padding: 0.08rem 0.3rem;
     border-radius: var(--radius-pill);
-    background: var(--color-margin);
+    background: var(--color-sale);
     color: oklch(0.99 0 0);
     font-family: var(--font-mono);
     font-size: 0.68rem;
@@ -200,13 +200,13 @@
   }
 
   .chip:hover {
-    border-color: var(--color-margin);
+    border-color: var(--color-sale);
   }
 
   .chip__x {
     font-size: 1.1em;
     line-height: 1;
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   /* ---- Etiquetas de estado ---- */
@@ -220,7 +220,7 @@
   }
 
   .badge--sale {
-    background: var(--color-margin);
+    background: var(--color-sale);
     color: oklch(0.99 0 0);
   }
 

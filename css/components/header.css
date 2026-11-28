@@ -30,48 +30,50 @@
   }
 
   .brand__mark {
-    inline-size: 2.4rem;
-    block-size: 2.4rem;
-    margin-block-start: -0.2rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand__mark {
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    /* La hoja se mece un poco al pasar el cursor. */
+    .brand:hover .brand__mark {
+      transform: rotate(-8deg);
+    }
   }
 
   .brand__name {
     font-family: var(--font-display);
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     font-weight: 800;
-    letter-spacing: -0.04em;
     line-height: 1;
     white-space: nowrap;
   }
 
-  /* «Nua» con el trazo rojo de la marca debajo y un punto en azul tinta. */
+  /* «NÚA» como en el logotipo: mayúsculas gruesas con degradado verde hoja. */
   .brand__word {
-    position: relative;
+    --word-top: oklch(0.66 0.17 132);
+    --word-bottom: oklch(0.44 0.13 148);
+    background: linear-gradient(175deg, var(--word-top), var(--word-bottom));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .brand__word::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0.02em 0.06em;
-    inset-block-end: 0.04em;
-    block-size: 0.13em;
-    border-radius: 999px;
-    background: var(--color-margin);
-    transform: rotate(-2deg);
+  :root[data-theme="dark"] .brand__word {
+    --word-top: oklch(0.88 0.17 128);
+    --word-bottom: oklch(0.66 0.18 138);
   }
 
-  .brand__dot {
-    color: var(--color-accent);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .brand__word::after {
-      transform-origin: left center;
-      transition: transform var(--duration-base) var(--ease-out);
-    }
-
-    .brand:hover .brand__word::after {
-      transform: rotate(-2deg) scaleX(1.1);
+  /* Sin soporte de background-clip (raro), color sólido legible. */
+  @supports not (background-clip: text) {
+    .brand__word {
+      color: var(--color-accent);
     }
   }
 
@@ -94,7 +96,12 @@
     }
 
     .brand__name {
-      font-size: var(--step-2);
+      font-size: var(--step-1);
+    }
+
+    .brand__mark {
+      inline-size: 2.3rem;
+      block-size: 2.3rem;
     }
   }
 }

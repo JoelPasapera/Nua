@@ -49,11 +49,11 @@
 
   /* "Ofertas" lleva el rojo de las rebajas. */
   .departments__btn[data-offers] {
-    color: var(--color-margin);
+    color: var(--color-sale);
   }
 
   .departments__btn[data-offers][aria-pressed="true"] {
-    border-color: var(--color-margin);
-    background: color-mix(in oklch, var(--color-margin) 10%, var(--color-surface));
+    border-color: var(--color-sale);
+    background: color-mix(in oklch, var(--color-sale) 10%, var(--color-surface));
   }
 }
