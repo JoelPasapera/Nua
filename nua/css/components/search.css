@@ -1,0 +1,82 @@
+/* Buscador con lista de sugerencias. */
+@layer components {
+  .search {
+    position: relative;
+    max-inline-size: 36rem;
+    inline-size: 100%;
+    justify-self: center;
+  }
+
+  .search__input {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.5em 1em 0.5em 2.6em;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background:
+      var(--color-surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23758096' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E")
+      no-repeat 0.95em center / 1.1em;
+  }
+
+  .search__input:focus-visible {
+    outline-offset: 0;
+    border-color: var(--color-focus);
+  }
+
+  .search__suggestions {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% + 0.4rem);
+    z-index: 30;
+    max-block-size: min(26rem, 70vh);
+    overflow-y: auto;
+    padding: 0.35rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: 0 12px 28px -12px oklch(0.2 0.02 260 / 0.35);
+  }
+
+  .search__option {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr auto;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .search__option[aria-selected="true"],
+  .search__option:hover {
+    background: color-mix(in oklch, var(--color-accent) 12%, var(--color-surface));
+  }
+
+  .search__option-art .product-img {
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+  }
+
+  .search__option-text {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .search__option-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+
+  .search__option-meta {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+
+  .search__option-price {
+    font-size: var(--step--1);
+  }
+}

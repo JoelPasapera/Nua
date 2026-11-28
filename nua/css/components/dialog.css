@@ -1,0 +1,97 @@
+/* Base de los diálogos: ficha centrada, cajón lateral y checkout. */
+@layer components {
+  .dialog {
+    /* El reset quita los márgenes; se restaura el centrado nativo del <dialog>. */
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text);
+    max-inline-size: min(100vw - 1.5rem, 64rem);
+    max-block-size: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog::backdrop {
+    background: var(--color-backdrop);
+  }
+
+  .dialog--product,
+  .dialog--checkout {
+    inline-size: min(100vw - 1.5rem, 64rem);
+  }
+
+  /* ---- Cajón lateral (carrito) ---- */
+  .dialog--drawer {
+    margin: 0 0 0 auto;
+    inline-size: min(100vw, 28rem);
+    max-inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    border-radius: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    overflow: hidden;
+  }
+
+  /* ---- Animaciones de entrada y salida ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog[open] {
+      animation: dialog-in var(--duration-base) var(--ease-out);
+    }
+
+    .dialog[open]::backdrop {
+      animation: fade-in var(--duration-base) ease-out;
+    }
+
+    .dialog[data-closing="true"] {
+      animation: dialog-out 200ms ease-in forwards;
+    }
+
+    .dialog[data-closing="true"]::backdrop {
+      animation: fade-in 200ms ease-in reverse forwards;
+    }
+
+    .dialog--drawer[open] {
+      animation-name: drawer-in;
+    }
+
+    .dialog--drawer[data-closing="true"] {
+      animation-name: drawer-out;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes drawer-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,2 @@
+/* Orden de la cascada: una capa posterior siempre gana a una anterior. */
+@layer reset, fonts, tokens, base, layout, components, utilities;

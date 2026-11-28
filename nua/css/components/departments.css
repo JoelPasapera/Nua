@@ -1,0 +1,59 @@
+/* Barra de departamentos: pestañas de archivador bajo la cabecera. */
+@layer components {
+  .departments {
+    border-block-start: var(--border-hairline);
+  }
+
+  .departments__list {
+    display: flex;
+    gap: 0.25rem;
+    inline-size: min(100% - 2 * var(--space-m), var(--container-max));
+    margin-inline: auto;
+    padding-block: 0.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .departments__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .departments__list li {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  .departments__btn {
+    min-block-size: 2.25rem;
+    padding: 0.3em 0.85em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .departments__btn:hover {
+    color: var(--color-text);
+    background: var(--color-surface-sunken);
+  }
+
+  .departments__btn[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 10%, var(--color-surface));
+    color: var(--color-accent);
+  }
+
+  /* "Ofertas" lleva el rojo de las rebajas. */
+  .departments__btn[data-offers] {
+    color: var(--color-margin);
+  }
+
+  .departments__btn[data-offers][aria-pressed="true"] {
+    border-color: var(--color-margin);
+    background: color-mix(in oklch, var(--color-margin) 10%, var(--color-surface));
+  }
+}

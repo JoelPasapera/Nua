@@ -1,0 +1,198 @@
+/* Tarjeta de producto: etiqueta de estante sobre papel, sin sombras. */
+@layer components {
+  .product-card {
+    container-type: inline-size;
+  }
+
+  .product-card__inner {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    block-size: 100%;
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    overflow: hidden;
+    transition: border-color var(--duration-fast);
+  }
+
+  .product-card__inner:hover,
+  .product-card__inner:focus-within {
+    border-color: var(--color-border-strong);
+  }
+
+  .product-card__media {
+    position: relative;
+    display: block;
+    padding: var(--space-xs);
+    /* La ilustración descansa sobre un trozo de papel cuadriculado más denso. */
+    background-color: var(--color-surface-sunken);
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 12px 12px;
+    border-block-end: var(--border-hairline);
+  }
+
+  .product-card__media .product-img {
+    max-inline-size: 13rem;
+    margin-inline: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .product-card__media .product-img {
+      transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+    }
+
+    .product-card__inner:hover .product-img {
+      transform: scale(1.05);
+    }
+  }
+
+  /* Segunda foto superpuesta; aparece al pasar el cursor. */
+  .product-card__media .product-img--hover {
+    position: absolute;
+    inset: var(--space-xs);
+    inline-size: calc(100% - 2 * var(--space-xs));
+    block-size: calc(100% - 2 * var(--space-xs));
+    max-inline-size: none;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .product-card__inner:hover .product-img--hover {
+      opacity: 1;
+    }
+
+    .product-card__inner:hover .product-card__media:has(.product-img--hover) .product-img:not(.product-img--hover) {
+      opacity: 0;
+    }
+  }
+
+  .product-card__badges {
+    z-index: 1;
+    position: absolute;
+    inset-block-start: var(--space-2xs);
+    inset-inline-start: var(--space-2xs);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .product-card__fav {
+    position: absolute;
+    inset-block-start: 0.35rem;
+    inset-inline-end: 0.35rem;
+    background: color-mix(in oklch, var(--color-surface) 85%, transparent);
+    color: var(--color-text-muted);
+  }
+
+  .product-card__fav svg {
+    inline-size: 1.25rem;
+  }
+
+  .product-card__body {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: var(--space-xs) var(--space-s) var(--space-s);
+  }
+
+  .product-card__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .product-card__title {
+    font-size: var(--step-0);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .product-card__link {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* Toda la tarjeta es clicable sin anidar enlaces: el ::after del título la cubre. */
+  .product-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .product-card__link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .product-card__fav,
+  .product-card__add {
+    z-index: 1;
+  }
+
+  .product-card__desc {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .product-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    margin-block-start: auto;
+    padding-block-start: var(--space-3xs);
+  }
+
+  .product-card__add {
+    position: relative;
+  }
+
+  .product-card__variants {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Puntos de color ---- */
+  .swatch-dots {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .swatch-dots__dot {
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.2);
+  }
+
+  /* ---- Vista de lista: la tarjeta se vuelve horizontal ---- */
+  .product-grid[data-view="list"] .product-card__inner {
+    grid-template-rows: none;
+    grid-template-columns: minmax(7rem, 11rem) 1fr;
+  }
+
+  .product-grid[data-view="list"] .product-card__media {
+    border-block-end: 0;
+    border-inline-end: var(--border-hairline);
+    display: grid;
+    place-items: center;
+  }
+
+  @container (width >= 36rem) {
+    .product-card__desc {
+      display: block;
+      max-inline-size: 60ch;
+    }
+  }
+}

@@ -1,0 +1,89 @@
+/* Tokens de diseño nombrados por rol. Los valores vienen de DESIGN.md. */
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* ---- Color: tema "papel" ---- */
+    --color-bg: oklch(0.972 0.008 235);
+    --color-surface: oklch(0.995 0.002 235);
+    --color-surface-sunken: oklch(0.945 0.01 235);
+    --color-text: oklch(0.26 0.014 260);
+    --color-text-muted: oklch(0.47 0.014 260);
+    --color-accent: oklch(0.45 0.17 263);
+    --color-accent-hover: oklch(0.38 0.17 263);
+    --color-on-accent: oklch(0.99 0.004 235);
+    --color-margin: oklch(0.58 0.19 25);
+    --color-grid: oklch(0.9 0.025 235);
+    --color-border: oklch(0.84 0.018 245);
+    --color-border-strong: oklch(0.62 0.02 255);
+    --color-success: oklch(0.5 0.12 155);
+    --color-warning: oklch(0.55 0.13 70);
+    --color-focus: oklch(0.55 0.2 263);
+    --color-backdrop: oklch(0.2 0.02 260 / 0.45);
+
+    /* ---- Tipografía ---- */
+    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* Escala fluida: base 16→18 px, proporción 1,2→1,25, ventana 320→1440 px. */
+    --step--2: clamp(0.694rem, 0.684rem + 0.05vw, 0.72rem);
+    --step--1: clamp(0.833rem, 0.814rem + 0.095vw, 0.9rem);
+    --step-0: clamp(1rem, 0.964rem + 0.179vw, 1.125rem);
+    --step-1: clamp(1.2rem, 1.141rem + 0.295vw, 1.406rem);
+    --step-2: clamp(1.44rem, 1.349rem + 0.454vw, 1.758rem);
+    --step-3: clamp(1.728rem, 1.594rem + 0.67vw, 2.197rem);
+    --step-4: clamp(2.074rem, 1.881rem + 0.961vw, 2.747rem);
+    --step-5: clamp(2.488rem, 2.218rem + 1.351vw, 3.433rem);
+
+    /* ---- Espaciado fluido ---- */
+    --space-3xs: clamp(0.25rem, 0.232rem + 0.089vw, 0.313rem);
+    --space-2xs: clamp(0.5rem, 0.464rem + 0.179vw, 0.625rem);
+    --space-xs: clamp(0.625rem, 0.589rem + 0.179vw, 0.75rem);
+    --space-s: clamp(0.75rem, 0.679rem + 0.357vw, 1rem);
+    --space-m: clamp(1.25rem, 1.143rem + 0.536vw, 1.625rem);
+    --space-l: clamp(2rem, 1.786rem + 1.071vw, 2.75rem);
+    --space-xl: clamp(3rem, 2.571rem + 2.143vw, 4.5rem);
+
+    /* ---- Forma ---- */
+    --radius-s: 4px;
+    --radius-m: 8px;
+    --radius-pill: 999px;
+    --border-hairline: 1px solid var(--color-border);
+
+    /* Tamaño de la cuadrícula del cuaderno. */
+    --grid-cell: 24px;
+
+    /* ---- Movimiento ---- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 140ms;
+    --duration-base: 260ms;
+
+    --container-max: 84rem;
+    --header-bar: 4.25rem;
+    /* Cabecera completa: barra principal + departamentos. */
+    --header-height: 7.25rem;
+  }
+
+  /* ---- Tema "pizarra": solo se redefinen los colores. ---- */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-bg: oklch(0.215 0.014 255);
+    --color-surface: oklch(0.26 0.016 255);
+    --color-surface-sunken: oklch(0.235 0.015 255);
+    --color-text: oklch(0.94 0.008 240);
+    --color-text-muted: oklch(0.76 0.012 245);
+    --color-accent: oklch(0.76 0.12 255);
+    --color-accent-hover: oklch(0.83 0.1 255);
+    --color-on-accent: oklch(0.2 0.03 260);
+    --color-margin: oklch(0.7 0.16 25);
+    --color-grid: oklch(0.3 0.02 255);
+    --color-border: oklch(0.36 0.02 255);
+    --color-border-strong: oklch(0.55 0.02 255);
+    --color-success: oklch(0.75 0.13 155);
+    --color-warning: oklch(0.8 0.12 75);
+    --color-focus: oklch(0.8 0.13 255);
+    --color-backdrop: oklch(0.1 0.01 260 / 0.6);
+  }
+}

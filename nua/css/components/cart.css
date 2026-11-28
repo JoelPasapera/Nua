@@ -1,0 +1,209 @@
+/* Cajón del carrito. */
+@layer components {
+  .cart {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    block-size: 100%;
+  }
+
+  .cart__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-s) var(--space-m);
+    border-block-end: 2px solid var(--color-margin);
+  }
+
+  .cart__title {
+    font-size: var(--step-2);
+  }
+
+  .cart__body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-s) var(--space-m);
+  }
+
+  .cart__foot {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m) var(--space-m);
+    border-block-start: var(--border-hairline);
+    background: var(--color-surface-sunken);
+  }
+
+  /* ---- Líneas ---- */
+  .cart-lines {
+    display: grid;
+  }
+
+  .cart-line {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: var(--space-xs);
+    padding-block: var(--space-s);
+    border-block-end: 1px dashed var(--color-border);
+  }
+
+  .cart-line__media {
+    display: block;
+    padding: 0.2rem;
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    background: var(--color-surface-sunken);
+  }
+
+  .cart-line__info {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    min-inline-size: 0;
+  }
+
+  .cart-line__name {
+    color: var(--color-text);
+    font-weight: 650;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .cart-line__name:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .cart-line__variant,
+  .cart-line__unit {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .cart-line__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-start: 0.3rem;
+  }
+
+  .cart-line__controls .stepper__input {
+    min-block-size: 2.1rem;
+    inline-size: 2.4rem;
+  }
+
+  .cart-line__controls .stepper__btn {
+    inline-size: 2.1rem;
+  }
+
+  .cart-line__total {
+    font-weight: 700;
+  }
+
+  /* ---- Vacío ---- */
+  .cart-empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+    padding-block: var(--space-l);
+  }
+
+  .cart-empty__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 700;
+  }
+
+  /* ---- Progreso hacia envío gratis ---- */
+  .shipping-progress {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+  }
+
+  .shipping-progress__bar {
+    inline-size: 100%;
+    block-size: 0.45rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+    overflow: hidden;
+    appearance: none;
+    accent-color: var(--color-accent);
+  }
+
+  .shipping-progress__bar::-webkit-progress-bar {
+    background: var(--color-border);
+  }
+
+  .shipping-progress__bar::-webkit-progress-value {
+    background: var(--color-accent);
+  }
+
+  .shipping-progress__bar::-moz-progress-bar {
+    background: var(--color-accent);
+  }
+
+  .shipping-progress[data-reached="true"] .shipping-progress__text {
+    color: var(--color-success);
+    font-weight: 700;
+  }
+
+  /* ---- Cupón ---- */
+  .coupon {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+  }
+
+  .coupon__row {
+    display: flex;
+    gap: var(--space-2xs);
+    inline-size: 100%;
+  }
+
+  .coupon__row .input {
+    text-transform: uppercase;
+  }
+
+  .coupon__row .input::placeholder {
+    text-transform: none;
+  }
+
+  .coupon__message {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .coupon__message--ok {
+    color: var(--color-success);
+  }
+
+  .coupon__message--error {
+    color: var(--color-margin);
+  }
+
+  /* ---- Resumen (compartido con el checkout) ---- */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    /* Sin hueco entre columnas: así la línea del total es continua. */
+    gap: 0.35rem 0;
+    font-size: var(--step--1);
+  }
+
+  .summary dd {
+    margin: 0;
+    padding-inline-start: var(--space-s);
+    text-align: end;
+  }
+
+  .summary__discount {
+    color: var(--color-success);
+  }
+
+  .summary__total {
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid var(--color-border-strong);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+}

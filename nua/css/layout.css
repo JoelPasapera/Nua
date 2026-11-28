@@ -1,0 +1,108 @@
+/* Contenedores, rejilla de la tienda y secciones. */
+@layer layout {
+  .container {
+    inline-size: min(100% - 2 * var(--space-m), var(--container-max));
+    margin-inline: auto;
+  }
+
+  /* ---- Presentación ---- */
+  .intro {
+    padding-block: var(--space-l) var(--space-m);
+  }
+
+  .intro__title {
+    font-size: var(--step-5);
+    font-weight: 750;
+    max-inline-size: 18ch;
+  }
+
+  .intro__scribble {
+    position: relative;
+    display: inline-block;
+    color: var(--color-accent);
+  }
+
+  .intro__scribble svg {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.28em;
+    inline-size: 100%;
+    block-size: 0.35em;
+    fill: none;
+    stroke: var(--color-margin);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .intro__lead {
+    margin-block-start: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Tienda: filtros | margen rojo | catálogo ---- */
+  .shop {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-m);
+    padding-block-end: var(--space-xl);
+  }
+
+  @media (width >= 60rem) {
+    .shop {
+      grid-template-columns: 15.5rem 1fr;
+      gap: 0;
+    }
+
+    .catalog {
+      /* El margen rojo del cuaderno separa las notas (filtros) del contenido. */
+      border-inline-start: 2px solid var(--color-margin);
+      padding-inline-start: var(--space-m);
+    }
+
+    .filters {
+      padding-inline-end: var(--space-m);
+    }
+  }
+
+  /* ---- Vistos recientemente ---- */
+  .recent {
+    padding-block-end: var(--space-xl);
+  }
+
+  .recent__title {
+    font-size: var(--step-2);
+    margin-block-end: var(--space-s);
+  }
+
+  /* ---- Pie ---- */
+  .site-footer {
+    border-block-start: var(--border-hairline);
+    background: var(--color-surface);
+    padding-block: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .footer-brand .brand__dot {
+    color: var(--color-accent);
+  }
+
+  .site-footer__credits {
+    inline-size: 100%;
+    font-size: var(--step--2);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+}

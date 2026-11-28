@@ -1,0 +1,103 @@
+/* Panel de filtros: notas al margen en escritorio, hoja completa en móvil. */
+@layer components {
+  .filters__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-block-end: var(--space-xs);
+  }
+
+  .filters__title {
+    font-size: var(--step-1);
+  }
+
+  .filters__form {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .filter-group {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0 0 var(--space-s);
+    border: 0;
+    border-block-end: 1px dashed var(--color-border);
+  }
+
+  .filter-group__legend {
+    margin-block-end: var(--space-3xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+  }
+
+  .price-range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2xs);
+  }
+
+  .filters__apply {
+    display: none;
+  }
+
+  /* ---- Escritorio: panel pegajoso ---- */
+  @media (width >= 60rem) {
+    .filters {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-s));
+      align-self: start;
+      max-block-size: calc(100dvh - var(--header-height) - var(--space-m));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .catalog__filters-btn {
+      display: none;
+    }
+  }
+
+  /* ---- Móvil: hoja a pantalla completa ---- */
+  @media (width < 60rem) {
+    .filters {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      overflow-y: auto;
+      padding: var(--space-m);
+      background: var(--color-surface);
+    }
+
+    .filters[data-open="true"] {
+      display: block;
+    }
+
+    .filters__apply {
+      display: flex;
+      position: sticky;
+      inset-block-end: 0;
+      inline-size: 100%;
+      margin-block-start: var(--space-s);
+    }
+
+    :root:has(.filters[data-open="true"]) {
+      overflow: hidden;
+    }
+  }
+
+  @media (width < 60rem) and (prefers-reduced-motion: no-preference) {
+    .filters[data-open="true"] {
+      animation: sheet-up var(--duration-base) var(--ease-out);
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}

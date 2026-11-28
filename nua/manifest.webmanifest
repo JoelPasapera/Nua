@@ -1,0 +1,20 @@
+{
+  "name": "Nua | Tienda virtual",
+  "short_name": "Nua",
+  "description": "Tecnología, hogar, moda, belleza, deportes y supermercado con envío a todo el Perú.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#2f4aa8",
+  "icons": [
+    { "src": "assets/img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ofertas", "url": "./#/?oferta=1" },
+    { "name": "Supermercado", "url": "./#/?cat=supermercado" }
+  ]
+}

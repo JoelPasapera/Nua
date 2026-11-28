@@ -1,0 +1,168 @@
+/* Formulario de pedido y confirmación. */
+@layer components {
+  .checkout {
+    padding: var(--space-m);
+  }
+
+  .checkout__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-end: var(--space-s);
+    margin-block-end: var(--space-m);
+    border-block-end: 2px solid var(--color-margin);
+  }
+
+  .checkout__title {
+    font-size: var(--step-3);
+  }
+
+  .checkout__body {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (width >= 52rem) {
+    .checkout__body {
+      grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+      align-items: start;
+    }
+
+    .checkout-summary {
+      position: sticky;
+      inset-block-start: 0;
+    }
+  }
+
+  .checkout-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .checkout-form__group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-s);
+    padding: 0;
+    border: 0;
+  }
+
+  .checkout-form__legend {
+    margin-block-end: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+
+  /* ---- Formas de pago ---- */
+  .payment-options {
+    padding: 0;
+    border: 0;
+    gap: var(--space-2xs);
+  }
+
+  .payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .payment-option .radio {
+    margin-block-start: 0.2rem;
+  }
+
+  .payment-option:has(:checked) {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 7%, var(--color-surface));
+  }
+
+  .payment-option[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .payment-option__text {
+    display: grid;
+  }
+
+  .payment-option__label {
+    font-weight: 650;
+  }
+
+  .payment-option__hint {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Resumen ---- */
+  .checkout-summary {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-sunken);
+  }
+
+  .checkout-summary__title {
+    font-size: var(--step-1);
+  }
+
+  .checkout-summary__lines {
+    display: grid;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+  }
+
+  .checkout-summary__lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .checkout-summary__eta {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Confirmación ---- */
+  .confirmation {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    max-inline-size: 38rem;
+    margin-inline: auto;
+    padding-block: var(--space-m);
+  }
+
+  .confirmation .summary {
+    inline-size: 100%;
+  }
+
+  /* Sello de "recibido", como el de una oficina de correos. */
+  .confirmation__stamp {
+    padding: 0.3em 0.8em;
+    border: 2px solid var(--color-success);
+    border-radius: var(--radius-s);
+    color: var(--color-success);
+    font-weight: 700;
+    transform: rotate(-4deg);
+  }
+
+  .confirmation__title {
+    font-size: var(--step-3);
+  }
+
+  .confirmation__id strong {
+    font-size: var(--step-1);
+    letter-spacing: 0.04em;
+  }
+}

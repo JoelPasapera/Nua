@@ -1,0 +1,110 @@
+/* Escaparate «Compra por departamento». */
+@layer components {
+  .showcase {
+    padding-block: 0 var(--space-l);
+  }
+
+  .showcase__title {
+    margin-block-end: var(--space-s);
+    font-size: var(--step-2);
+  }
+
+  .showcase__list {
+    display: grid;
+    /* auto-fit: las tarjetas se estiran y ocupan toda la fila, sin huecos al final. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .showcase__tile {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--space-xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    text-align: start;
+    transition: border-color var(--duration-fast);
+  }
+
+  .showcase__tile:hover {
+    border-color: var(--color-accent);
+  }
+
+  /* Tres productos solapados sobre el papel cuadriculado. */
+  .showcase__collage {
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--space-2xs);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-s);
+    background-color: var(--color-surface-sunken);
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+
+  .showcase__collage .product-img {
+    inline-size: 42%;
+    margin-inline: -4%;
+  }
+
+  .showcase__collage .product-img:nth-child(2) {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-6%) scale(1.12);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase__collage .product-img {
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    .showcase__tile:hover .product-img:first-child {
+      transform: translateX(-8%) rotate(-6deg);
+    }
+
+    .showcase__tile:hover .product-img:last-child {
+      transform: translateX(8%) rotate(6deg);
+    }
+  }
+
+  .showcase__name {
+    min-inline-size: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .showcase__detail {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+    line-height: 1.35;
+  }
+
+  .showcase__count {
+    margin-block-start: 0.25rem;
+    font-size: var(--step--2);
+    color: var(--color-accent);
+  }
+}
+
+/* En pantallas estrechas el detalle se oculta: el nombre y el conteo bastan. */
+@layer components {
+  @media (width < 30rem) {
+    .showcase__detail {
+      display: none;
+    }
+
+    .showcase__name {
+      font-size: var(--step-0);
+      hyphens: manual;
+    }
+  }
+}

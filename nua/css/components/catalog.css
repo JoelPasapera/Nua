@@ -1,0 +1,253 @@
+/* Barra, rejilla, estado vacío, paginación y tarjetas mínimas. */
+@layer components {
+  .catalog {
+    min-inline-size: 0;
+  }
+
+  .catalog__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    margin-block-end: var(--space-s);
+  }
+
+  .catalog__count {
+    margin-inline-end: auto;
+    color: var(--color-text-muted);
+  }
+
+  .catalog__controls {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .catalog__sort .select {
+    inline-size: auto;
+    min-inline-size: 12rem;
+  }
+
+  /* ---- Rejilla ---- */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .product-grid[data-view="list"] {
+    grid-template-columns: 1fr;
+  }
+
+  /* ---- Estado vacío ---- */
+  .empty-state {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+    padding: var(--space-l) var(--space-m);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .empty-state__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 700;
+  }
+
+  /* ---- Paginación ---- */
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: var(--space-l);
+  }
+
+  .pagination__btn {
+    min-inline-size: 2.6rem;
+    min-block-size: 2.6rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+  }
+
+  .pagination__btn:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .pagination__btn:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .pagination__btn[aria-current="page"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .pagination__gap {
+    padding-inline: 0.3rem;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Tarjeta mínima (relacionados, vistos hace poco) ---- */
+  .recent__list,
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .mini-card__link {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .mini-card__media {
+    display: block;
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    transition: border-color var(--duration-fast);
+  }
+
+  .mini-card__link:hover .mini-card__media {
+    border-color: var(--color-accent);
+  }
+
+  .mini-card__name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .mini-card__link:hover .mini-card__name {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* ---- Imagen de producto (compartida) ---- */
+  .product-img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  /* Imagen que no cargó: recuadro neutro en lugar del icono roto. */
+  .product-img[data-broken="true"] {
+    background: var(--color-surface-sunken);
+    color: transparent;
+  }
+
+  /* ---- Esqueleto de carga ---- */
+  .skeleton-card {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .skeleton-card__media,
+  .skeleton-card__line {
+    display: block;
+    border-radius: var(--radius-s);
+    background: var(--color-surface-sunken);
+  }
+
+  .skeleton-card__media {
+    aspect-ratio: 1;
+  }
+
+  .skeleton-card__line {
+    block-size: 0.9rem;
+  }
+
+  .skeleton-card__line--short {
+    inline-size: 55%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton-card__media,
+    .skeleton-card__line {
+      animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .catalog-error {
+    grid-column: 1 / -1;
+  }
+
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.45rem;
+    font-family: var(--font-mono);
+  }
+
+  .price__current {
+    font-weight: 700;
+  }
+
+  .price__current--sale {
+    color: var(--color-margin);
+  }
+
+  .price__before {
+    color: var(--color-text-muted);
+    font-size: 0.85em;
+  }
+
+  .price--l .price__current {
+    font-size: var(--step-3);
+  }
+
+  /* ---- Valoración ---- */
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .rating__stars {
+    position: relative;
+    display: inline-block;
+    inline-size: 5.2em;
+    block-size: 1em;
+    font-size: 0.95rem;
+    /* Cinco estrellas vacías dibujadas con una máscara repetida. */
+    background: var(--color-border);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8Z'/%3E%3C/svg%3E") repeat-x left center / 1.04em 1em;
+  }
+
+  .rating__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    background: oklch(0.72 0.15 75);
+  }
+
+  .rating__value {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}

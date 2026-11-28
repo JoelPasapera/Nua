@@ -1,0 +1,239 @@
+// @ts-check
+
+/**
+ * @file Carga del catálogo desde data/catalogo.json.
+ * Responsabilidad única: descargar el catálogo, validar su forma y normalizarlo
+ * para el resto de la aplicación.
+ *
+ * Los productos viven en un JSON (y no en código) para que se puedan editar sin
+ * tocar JavaScript, y para que cambiar a una API real sea cambiar una URL.
+ * Si un producto llega mal formado se descarta y se avisa por consola, en lugar
+ * de romper toda la tienda.
+ */
+
+/** @typedef {import("../types.js").Product} Product */
+/** @typedef {import("../types.js").Category} Category */
+/** @typedef {import("../types.js").ProductVariant} ProductVariant */
+
+/**
+ * @typedef {Object} Catalog
+ * @property {Category[]} categories
+ * @property {Product[]} products
+ */
+
+/** Variante implícita de los productos sin opciones. */
+const SINGLE_VARIANT = Object.freeze({ id: "unica", label: "Única" });
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+/* ---------------------------- Lectores tolerantes ---------------------------- */
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * @param {Record<string, unknown>} record
+ * @param {string} key
+ * @returns {string}
+ */
+function requireString(record, key) {
+  const value = record[key];
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`"${key}" debe ser un texto no vacío`);
+  }
+  return value;
+}
+
+/**
+ * @param {Record<string, unknown>} record
+ * @param {string} key
+ * @param {number} min
+ * @returns {number}
+ */
+function requireNumber(record, key, min) {
+  const value = record[key];
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min) {
+    throw new Error(`"${key}" debe ser un número mayor o igual que ${min}`);
+  }
+  return value;
+}
+
+/**
+ * @param {Record<string, unknown>} record
+ * @param {string} key
+ * @returns {string[]}
+ */
+function readStringArray(record, key) {
+  const value = record[key];
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+    throw new Error(`"${key}" debe ser una lista de textos`);
+  }
+  return value;
+}
+
+/* ---------------------------- Normalización ---------------------------- */
+
+/**
+ * @param {unknown} raw
+ * @returns {Category}
+ */
+function parseCategory(raw) {
+  if (!isRecord(raw)) {
+    throw new Error("categoría inválida");
+  }
+  /** @type {Category} */
+  const category = { id: requireString(raw, "id"), name: requireString(raw, "name") };
+  if (typeof raw.parent === "string") {
+    category.parent = raw.parent;
+  }
+  return category;
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {ProductVariant[]}
+ */
+function parseVariants(raw) {
+  if (raw === undefined) {
+    return [{ ...SINGLE_VARIANT }];
+  }
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new Error('"variants" debe ser una lista no vacía');
+  }
+
+  return raw.map((item) => {
+    if (!isRecord(item)) {
+      throw new Error("variante inválida");
+    }
+    /** @type {ProductVariant} */
+    const variant = { id: requireString(item, "id"), label: requireString(item, "label") };
+    if (typeof item.color === "string" && HEX_COLOR.test(item.color)) {
+      variant.color = item.color;
+    }
+    return variant;
+  });
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {Array<[string, string]>}
+ */
+function parseSpecs(raw) {
+  if (raw === undefined) {
+    return [];
+  }
+  if (!Array.isArray(raw)) {
+    throw new Error('"specs" debe ser una lista de pares');
+  }
+  return raw.map((pair) => {
+    if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "string" || typeof pair[1] !== "string") {
+      throw new Error('cada elemento de "specs" debe ser ["característica", "valor"]');
+    }
+    return [pair[0], pair[1]];
+  });
+}
+
+/**
+ * @param {unknown} raw
+ * @param {ReadonlySet<string>} categoryIds
+ * @returns {Product}
+ */
+function parseProduct(raw, categoryIds) {
+  if (!isRecord(raw)) {
+    throw new Error("producto inválido");
+  }
+
+  const category = requireString(raw, "category");
+  if (!categoryIds.has(category)) {
+    throw new Error(`la categoría "${category}" no existe`);
+  }
+
+  const images = readStringArray(raw, "images");
+  if (images.length === 0) {
+    throw new Error('"images" necesita al menos una imagen');
+  }
+
+  /** @type {Product} */
+  const product = {
+    id: requireString(raw, "id"),
+    slug: requireString(raw, "slug"),
+    name: requireString(raw, "name"),
+    brand: requireString(raw, "brand"),
+    category,
+    price: Math.round(requireNumber(raw, "price", 0)),
+    rating: Math.min(5, requireNumber(raw, "rating", 0)),
+    reviews: Math.round(requireNumber(raw, "reviews", 0)),
+    stock: Math.round(requireNumber(raw, "stock", 0)),
+    createdAt: requireString(raw, "createdAt"),
+    tags: readStringArray(raw, "tags"),
+    description: requireString(raw, "description"),
+    specs: parseSpecs(raw.specs),
+    thumbnail: typeof raw.thumbnail === "string" ? raw.thumbnail : images[0],
+    images,
+    variantName: typeof raw.variantName === "string" ? raw.variantName : "Opción",
+    variants: parseVariants(raw.variants),
+  };
+
+  if (typeof raw.hoverThumbnail === "string" && raw.hoverThumbnail.trim() !== "") {
+    product.hoverThumbnail = raw.hoverThumbnail;
+  }
+
+  const compareAt = raw.compareAt;
+  if (typeof compareAt === "number" && compareAt > product.price) {
+    product.compareAt = Math.round(compareAt);
+  }
+
+  return product;
+}
+
+/* ---------------------------- Carga ---------------------------- */
+
+/**
+ * Descarga y valida el catálogo.
+ * @param {string} url
+ * @returns {Promise<Catalog>}
+ * @throws {Error} si no se puede descargar o la estructura general es inválida.
+ */
+export async function loadCatalog(url) {
+  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!response.ok) {
+    throw new Error(`No se pudo cargar el catálogo (${response.status}).`);
+  }
+
+  /** @type {unknown} */
+  const data = await response.json();
+  if (!isRecord(data) || !Array.isArray(data.categories) || !Array.isArray(data.products)) {
+    throw new Error("El catálogo no tiene las listas «categories» y «products».");
+  }
+
+  const categories = data.categories.map(parseCategory);
+  const categoryIds = new Set(categories.map((category) => category.id));
+
+  /** @type {Product[]} */
+  const products = [];
+  const seenSlugs = new Set();
+
+  data.products.forEach((raw, index) => {
+    try {
+      const product = parseProduct(raw, categoryIds);
+      if (seenSlugs.has(product.slug)) {
+        throw new Error(`el slug "${product.slug}" está repetido`);
+      }
+      seenSlugs.add(product.slug);
+      products.push(product);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`[catálogo] Producto n.º ${index + 1} descartado: ${reason}.`);
+    }
+  });
+
+  return { categories, products };
+}

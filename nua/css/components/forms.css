@@ -1,0 +1,164 @@
+/* Campos de formulario, opciones y selector de cantidad. */
+@layer components {
+  .input,
+  .select {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.5em 0.75em;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.8;
+  }
+
+  .input:focus-visible,
+  .select:focus-visible {
+    outline-offset: 0;
+    border-color: var(--color-focus);
+  }
+
+  .input[aria-invalid],
+  .select[aria-invalid] {
+    border-color: var(--color-margin);
+    background: color-mix(in oklch, var(--color-margin) 6%, var(--color-surface));
+  }
+
+  .textarea {
+    resize: vertical;
+    min-block-size: 4.5rem;
+  }
+
+  .select {
+    appearance: none;
+    padding-inline-end: 2.2em;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+      linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+    background-position: right 1.05em center, right 0.7em center;
+    background-size: 0.35em 0.35em;
+    background-repeat: no-repeat;
+  }
+
+  /* ---- Campo con etiqueta ---- */
+  .field {
+    display: grid;
+    gap: var(--space-3xs);
+    align-content: start;
+  }
+
+  .field__label {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .field__optional {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .field__error {
+    min-block-size: 0;
+    color: var(--color-margin);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .field--compact .field__label {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Radios y casillas con el acento ---- */
+  .radio,
+  .checkbox {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin: 0;
+    accent-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-block-size: 2.1rem;
+    cursor: pointer;
+    font-size: var(--step--1);
+  }
+
+  .filter-option__label {
+    flex: 1;
+  }
+
+  .filter-option__count {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+
+  /* Árbol de categorías: departamentos en negrita, subcategorías sangradas. */
+  .filter-option--department {
+    font-weight: 650;
+    margin-block-start: 0.2rem;
+  }
+
+  .filter-option--child {
+    padding-inline-start: 1.6rem;
+  }
+
+  .filter-option[data-empty] {
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Selector de cantidad ---- */
+  .stepper {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .stepper__btn {
+    inline-size: 2.4rem;
+    border: 0;
+    background: transparent;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .stepper__btn:hover:not(:disabled) {
+    background: var(--color-surface-sunken);
+  }
+
+  .stepper__btn:disabled {
+    color: var(--color-border-strong);
+    cursor: not-allowed;
+  }
+
+  .stepper__input {
+    inline-size: 2.8rem;
+    min-block-size: 2.5rem;
+    border: 0;
+    border-inline: 1px solid var(--color-border);
+    background: transparent;
+    text-align: center;
+    -moz-appearance: textfield;
+  }
+
+  .stepper__input::-webkit-outer-spin-button,
+  .stepper__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
