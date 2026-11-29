@@ -27,6 +27,7 @@
  * @property {string} category        id de la categoría más específica (hoja del árbol).
  * @property {number} price           Precio actual en céntimos.
  * @property {number} [compareAt]     Precio anterior en céntimos, si está rebajado.
+ * @property {string} [saleEndsAt]    Último día de la oferta ("AAAA-MM-DD", hora de Lima). Sin él, dura hasta quitarla.
  * @property {number} rating          Valoración media de 0 a 5.
  * @property {number} reviews         Número de reseñas.
  * @property {number} stock           Unidades disponibles.

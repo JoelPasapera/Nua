@@ -1,321 +1,255 @@
-# Núa: catálogo virtual en JavaScript vanilla
+<p align="center">
+  <a href="https://nua-35u.pages.dev/">
+    <img src="assets/img/compartir-tienda.jpg" alt="Núa: tienda virtual de aseo personal. Tu aseo de cada día, hecho con cuidado." width="820">
+  </a>
+</p>
 
-Catálogo de productos de aseo con «Mi lista»: el cliente ve precios, elige productos, aromas y
-cantidades, y envía el pedido con un botón al WhatsApp de la tienda. Puede pagarlo antes con Yape
-(monto exacto, QR y celular a la vista) y adjuntar la captura. No hay envíos, cupones ni cuentas de usuario. Hecho solo con HTML, CSS y módulos ES, sin
-frameworks ni dependencias. `index.html` es el archivo de arranque.
+<h1 align="center">Núa · tienda virtual de aseo personal</h1>
 
-## Cómo abrirla
+<p align="center">
+  Catálogo en línea con pedidos por WhatsApp, pago con Yape y Mercado Pago, y un panel de
+  administración que publica directo en GitHub.<br>
+  <strong>HTML, CSS y JavaScript nativos: sin frameworks y sin dependencias.</strong>
+</p>
 
-Los módulos ES y el catálogo JSON no cargan desde `file://`, así que hace falta un servidor estático:
+<p align="center">
+  <a href="https://nua-35u.pages.dev/"><img src="https://img.shields.io/badge/Ver_la_tienda_en_vivo-nua--35u.pages.dev-2f6f1f?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Ver la tienda en vivo"></a>
+</p>
 
-```bash
-python -m http.server 8080      # o: npx serve .
-# abrir http://localhost:8080
-```
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-ES2022-f7df1e?logo=javascript&logoColor=black" alt="JavaScript ES2022">
+  <img src="https://img.shields.io/badge/HTML5-sem%C3%A1ntico-e34f26?logo=html5&logoColor=white" alt="HTML5 semántico">
+  <img src="https://img.shields.io/badge/CSS-capas_y_oklch-1572b6?logo=css&logoColor=white" alt="CSS con capas y oklch">
+  <img src="https://img.shields.io/badge/frameworks-0-2f6f1f" alt="0 frameworks">
+  <img src="https://img.shields.io/badge/dependencias-0-2f6f1f" alt="0 dependencias">
+  <img src="https://img.shields.io/badge/pruebas-85_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="85 pruebas">
+  <img src="https://img.shields.io/badge/tipos-JSDoc_%2B_tsc_estricto-3178c6?logo=typescript&logoColor=white" alt="Tipos con JSDoc y tsc estricto">
+  <img src="https://img.shields.io/badge/PWA-sin_conexi%C3%B3n-5a0fc8?logo=pwa&logoColor=white" alt="PWA sin conexión">
+  <img src="https://img.shields.io/badge/Cloudflare-Pages_%2B_Functions-f38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages y Functions">
+</p>
 
-Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutado usa el hash (`#/`).
+---
 
-## Funciones
+## Qué es
 
-- **Catálogo** con 69 productos con imagen, organizados en 7 departamentos y 14 subcategorías,
-  en cuadrícula o lista, con paginación y barra de departamentos bajo la cabecera.
-- **Búsqueda instantánea** con sugerencias (combobox accesible): un árbol de prefijos (trie) escrito desde cero,
-  campos con distinto peso, varias palabras a la vez (todas deben aparecer), sin distinguir tildes y tolerante a
-  erratas al final de la palabra. La tecla `/` enfoca el buscador.
-- **Filtros** combinables: árbol de categorías (departamento o subcategoría), marca, precio (deslizador de
-  dos extremos con histograma de cuántos productos hay en cada tramo, o escribiendo «Desde» y «Hasta»), valoración,
-  con stock, en rebaja y favoritos, con conteos por opción, fichas para quitarlos y una hoja a pantalla
-  completa en el móvil.
-- **Orden** por relevancia, precio, valoración, novedad o nombre.
-- **URL compartible:** filtros, orden y página viven en la URL (`#/?cat=tintas&orden=price-asc`), y cada
-  producto tiene su enlace (`#/producto/<slug>`). El botón «Atrás» cierra la ficha.
-- **Ficha de producto** con galería (miniaturas, flechas del teclado y deslizar en el móvil), migas de
-  categoría, tallas en la ropa y el calzado, cantidad, ficha técnica, relacionados y avisos de stock.
-- **Mi lista** en cajón lateral: cantidades, aroma o color de cada producto, quitar con «Deshacer»,
-  total y fecha de la lista. **Enviar pedido por WhatsApp** abre el chat de la tienda con el pedido ya
-  escrito; **Pagar con Yape** muestra el monto exacto (con «Copiar»), el QR, el celular y el titular, y
-  al terminar envía el pedido con la nota «yapeé S/ … a nombre de …» para que el cliente adjunte la
-  captura. También se puede copiar o compartir la lista.
-- **Favoritos, vistos hace poco, tema claro y oscuro**: se guardan en `localStorage`.
-- **Escaparate «Compra por categoría»** en la portada y **segunda foto al pasar el cursor**.
-- **Funciona sin conexión e instalable (PWA).**
+Núa es la tienda en línea de una marca peruana de aseo personal. Resuelve un problema muy común en
+los negocios pequeños de Perú: **vender por WhatsApp sin depender de un PDF desactualizado** y sin
+pagar una plataforma de comercio electrónico.
 
-## Panel de productos (admin.html): pon tus fotos y tus precios
+- **El cliente** busca, filtra y arma su lista con aromas y cantidades. Luego envía el pedido por
+  WhatsApp con un botón, o lo paga antes con Yape o en línea con tarjeta.
+- **El dueño** maneja todo desde un panel: productos, fotos, precios, ofertas con fecha de fin,
+  importación desde Excel y catálogo en PDF. Publica con un clic, **sin escribir código y sin
+  servidor propio**. El panel guarda los cambios como commits en el repositorio, y Cloudflare
+  vuelve a desplegar la tienda.
 
-La tienda trae un panel para manejar el catálogo sin tocar código. El panel **publica directo en el
-repositorio [JoelPasapera/Nua](https://github.com/JoelPasapera/Nua), siempre en su rama principal**,
-y Cloudflare Pages vuelve a desplegar la tienda solo: no hay que descargar nada ni subir archivos a mano.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/01-portada.webp" alt="Portada de la tienda con el escaparate por categorías"></td>
+    <td width="50%"><img src="docs/capturas/07-catalogo.webp" alt="Catálogo con filtros por categoría, marca y precio"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Portada</b> · escaparate por categoría</sub></td>
+    <td align="center"><sub><b>Catálogo</b> · filtros combinables y orden</sub></td>
+  </tr>
+</table>
 
-### Flujo de cada día
+## Capturas
 
-1. Abre **https://nua-35u.pages.dev/admin** (guárdalo en favoritos). Sirve cualquier navegador de
-   computadora; Chrome o Edge si además quieres «Guardar en una carpeta».
-2. Edita: productos nuevos, fotos, precios, stock, ofertas, borrar lo que ya no vendes.
-3. Pulsa **Publicar en la tienda** (o `Ctrl` + `S`). En 1 o 2 minutos Cloudflare actualiza la tienda.
+### La tienda
 
-El panel siempre abre la última versión publicada (la lee directo de GitHub, sin esperar a que
-Cloudflare termine de desplegar), así que puedes editar, publicar y seguir editando sin perder nada.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/03-ficha.webp" alt="Ficha de producto con galería, aromas y ficha técnica"></td>
+    <td width="50%"><img src="docs/capturas/04-lista.webp" alt="Cajón Mi lista con cantidades, total y botones de WhatsApp y Yape"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Ficha de producto</b> · cada aroma con su foto</sub></td>
+    <td align="center"><sub><b>Mi lista</b> · pedido por WhatsApp o pago con Yape</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/05-yape.webp" alt="Diálogo de pago con Yape con monto exacto y celular para copiar"></td>
+    <td width="50%"><img src="docs/capturas/02-oscuro.webp" alt="La tienda en tema oscuro"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Pago con Yape</b> · monto exacto y datos para copiar</sub></td>
+    <td align="center"><sub><b>Tema oscuro</b> · tokens de color por rol</sub></td>
+  </tr>
+</table>
 
-### Conectar con GitHub (una sola vez por computadora)
+<p align="center">
+  <img src="docs/capturas/06-movil.webp" alt="La tienda en el celular: portada, ficha de producto y Mi lista" width="860"><br>
+  <sub><b>En el celular</b> · diseño adaptable de 320 px en adelante</sub>
+</p>
 
-La primera vez que pulses **Publicar en la tienda** el panel te pedirá una clave de acceso:
+### El panel de administración
 
-1. Entra a <https://github.com/settings/personal-access-tokens/new> con tu cuenta.
-2. **Token name:** «Panel Núa». **Expiration:** la fecha más lejana que te deje.
-3. **Repository access:** *Only select repositories* → **Nua**.
-4. **Permissions → Repository permissions → Contents:** *Read and write*.
-5. **Generate token**, cópialo y pégalo en el panel. El repositorio ya viene puesto; solo se cambia
-   en «Usar otro repositorio» si algún día mueves la tienda.
+<table>
+  <tr>
+    <td colspan="2"><img src="docs/capturas/08-panel.webp" alt="Panel de productos con la lista, el editor y el botón Publicar en la tienda"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><sub><b>Panel</b> · editar productos, fotos y variantes, y publicar en GitHub con un clic</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/09-bloque.webp" alt="Diálogo de precios en bloque con vista previa de cambios"></td>
+    <td width="50%"><img src="docs/capturas/10-excel.webp" alt="Importación de Excel con columnas reconocidas automáticamente"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Precios en bloque</b> · ofertas con fecha de fin y vista previa</sub></td>
+    <td align="center"><sub><b>Importar Excel</b> · reconoce las columnas de un proveedor</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/11-catalogo-pdf.webp" alt="Página del catálogo en PDF generado por el panel"></td>
+    <td width="50%"><img src="docs/capturas/12-compartir.webp" alt="Tarjeta para compartir un producto en WhatsApp con foto, precio y oferta"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Catálogo en PDF</b> · cada producto es un enlace a la tienda</sub></td>
+    <td align="center"><sub><b>Vista previa en WhatsApp</b> · generada al publicar</sub></td>
+  </tr>
+</table>
 
-La clave solo sirve para ese repositorio y se guarda únicamente en el navegador de esa computadora.
-Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar** junto al nombre del repositorio.
-Para que Cloudflare despliegue solo, el proyecto de Cloudflare Pages debe estar conectado a este
-repositorio y a su rama principal (es lo normal si lo creaste con «Connect to Git»).
-Si pierdes la computadora, bórrala desde la misma página de GitHub.
+## Características
 
-### Qué hace «Publicar»
+**Para el cliente**
 
-- Revisa que no falte nada (nombre, precio, foto, categoría) y te lleva al producto incompleto.
-- Sube **solo lo que cambió**: un cambio de precio sube un único archivo; una foto nueva, esa foto.
-- Guarda todo en **un solo commit** («Panel: actualiza el catálogo…»): o entra todo o no entra nada,
-  así la tienda nunca queda a medias.
-- **Quita las fotos que ya no usa ningún producto.** Siguen en el historial de GitHub por si las
-  necesitas (en el repositorio: *Commits* → el commit → *Browse files*).
-- Si alguien cambió el catálogo en GitHub desde que abriste el panel (otra computadora, una edición
-  a mano), te pregunta antes de reemplazarlo.
-- Para **deshacer** una publicación: en GitHub abre el commit y usa *Revert*, o edita y vuelve a publicar.
+- Búsqueda instantánea con sugerencias, tolerancia a errores de tipeo al final de la palabra y campos ponderados.
+- Filtros combinables: árbol de categorías, marca, **rango de precio con histograma**, valoración, stock y ofertas. Todo queda en la URL, así que un enlace abre la tienda ya filtrada.
+- Ficha con galería, variantes con foto propia, ficha técnica y productos relacionados.
+- «Mi lista»: cantidades, total y fecha. Desde ahí se envía **por WhatsApp**, se paga **con Yape** al celular de la tienda o **en línea con Mercado Pago** (tarjeta o Yape).
+- **Ofertas con fecha de fin** que se quitan solas en la tienda, en el cobro y en los enlaces, todo a la vez.
+- Enlaces de producto que en WhatsApp y Facebook se ven **con foto, nombre y precio**.
+- Funciona **sin conexión** y se instala como app (PWA). Tiene tema claro y oscuro, y se puede usar entero con el teclado.
 
-### Añadir o editar un producto
+**Para el dueño (panel `/admin`)**
 
-- **Nuevo producto** crea uno en blanco; o elige uno de la lista para editarlo.
-- **Fotos:** arrástralas a la zona «Subir fotos» o haz clic para elegirlas (sirven las del celular).
-  El panel las reduce a 800 px, crea la miniatura y las convierte a WebP, así la tienda carga rápido.
-  La primera es la principal; cambia el orden con las flechas o con «Hacer principal».
-- **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
-  **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
-- **Unidades disponibles:** con 0 aparece como agotado.
-- **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
-  cada uno, marca un color de muestra si quieres y elige su foto.
-- **Categoría:** elige una o crea otra con «Nueva categoría».
+- Productos, fotos (convertidas a WebP de 800 y 360 px en un Web Worker), variantes, stock y categorías.
+- **Publica en GitHub con un clic**: un solo commit atómico por publicación, que sube solo lo que cambió y reintenta si otra persona publicó al mismo tiempo.
+- **Precios en bloque**: subir o bajar, poner en oferta hasta una fecha o quitar ofertas, con redondeo a .90 y opción de deshacer.
+- **Excel**: descarga el catálogo en `.xlsx` e importa listas de proveedores (.xlsx o .csv), con columnas detectadas y vista previa.
+- **Catálogo en PDF** con enlaces, o en imágenes para los estados de WhatsApp.
+- Datos de WhatsApp y Yape, QR e interruptor del cobro en línea, sin tocar código.
 
-### Compartir productos con foto y precio
+## Hecho desde cero
 
-El botón **Compartir** de cada producto da un enlace `https://nua-35u.pages.dev/p/<producto>`. Al
-pegarlo en WhatsApp, Facebook o Instagram aparece una **tarjeta con la foto, el nombre, el precio y la
-oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
+En lugar de añadir librerías, cada pieza está escrita a mano y probada:
 
-- Las tarjetas (JPEG de 1200×630, unos 45 KB) las dibuja el panel **al publicar**, con el nombre y el
-  precio de ese momento; se guardan junto a las fotos como `compartir-<id>.jpg`.
-- La página `/p/…` la sirve una función de Cloudflare (`functions/p/[slug].js`) leyendo el catálogo
-  publicado: un cambio de precio se refleja en unos minutos. También trae datos de producto para Google.
-- La tienda publica `sitemap.xml` y `robots.txt` para los buscadores.
-- WhatsApp guarda la vista previa de un enlace por un tiempo: si cambias el precio y vuelves a compartir
-  el mismo enlace al mismo chat, puede mostrarse la tarjeta anterior durante un rato.
-
-### Catálogo en PDF o imágenes
-
-En el panel, **Catálogo PDF o imágenes** arma un catálogo con tus productos, fotos y precios actuales:
-
-- **PDF (A4):** para mandar por WhatsApp o imprimir. Cada producto del PDF es un enlace a su página en
-  la tienda, y el pie de cada página abre un chat de WhatsApp contigo.
-- **Imágenes 1080×1350:** seis productos por imagen, para estados y publicaciones (se descargan en un ZIP).
-- Eliges qué departamentos entran y si incluir los agotados. Se genera en tu navegador, sin subir nada.
-
-### WhatsApp y Yape
-
-En el panel, **WhatsApp y pagos** (barra lateral) cambia el número que recibe los pedidos, el celular
-y el nombre de Yape, y el QR. Se guardan en `data/tienda.json` y se publican con el catálogo.
-
-- **QR:** en Yape, menú → «Mi QR» → descárgalo o toma una captura, recórtala y súbela con «Subir QR».
-- **El nombre** debe ser el que muestra tu Yape: el cliente lo compara antes de confirmar el pago.
-- **Confirmar un pago:** cuando llegue el pedido con la nota «yapeé S/ …», revisa en tu app de Yape
-  que el pago entró (monto y nombre) antes de despachar. La captura sola no prueba el pago.
-
-### Cobro automático con Mercado Pago (tarjeta y Yape)
-
-La tienda trae listo el **pago en línea**: el cliente pulsa «Pagar en línea (tarjeta o Yape)», paga en
-la página de Mercado Pago, vuelve a la tienda y esta **confirma el pago con Mercado Pago** antes de
-decir «¡Pago aprobado!». Luego el cliente envía el pedido por WhatsApp con el número de operación.
-
-Cómo funciona por dentro (Cloudflare Pages Functions, carpeta `functions/`):
-
-- `POST /api/pago/crear` recibe solo productos, aromas y cantidades; **los precios y el stock los toma
-  del catálogo publicado**, así que nadie puede pagar menos editando la página. Crea el cobro en
-  Mercado Pago y devuelve su dirección de pago.
-- `GET /api/pago/estado?id=…` consulta el estado real del pago. Escribir `?pago=aprobado` en la
-  dirección no sirve de nada: la tienda siempre pregunta aquí.
-- La clave secreta vive solo en Cloudflare. El código compartido está en `server/`.
-
-**Para activarlo (una vez):**
-
-1. **Cuenta de vendedor en Mercado Pago:** créala en mercadopago.com.pe con tu DNI (o RUC) y tu cuenta
-   bancaria para retirar el dinero.
-2. **Credenciales:** entra a <https://www.mercadopago.com.pe/developers/panel/app> → *Crear
-   aplicación* → elige pagos en línea con **Checkout Pro**. En *Credenciales de producción* copia el
-   **Access Token** (empieza con `APP_USR-`). Hay también credenciales de prueba para ensayar sin dinero real.
-3. **Ponlo en Cloudflare:** en el panel de Cloudflare → *Workers & Pages* → tu proyecto **nua** →
-   *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**, nombre `MP_ACCESS_TOKEN`, valor el
-   Access Token, entorno **Production**. Guarda y vuelve a desplegar (por ejemplo, publicando desde el panel).
-4. **Actívalo en la tienda:** en el panel, **WhatsApp y pagos** → marca «Mostrar Pagar en línea» →
-   Aplicar → Publicar.
-5. **Prueba con S/ 1:** crea un producto de prueba barato, págalo con tu Yape o tarjeta y revisa que
-   llegue a tu cuenta de Mercado Pago. Luego bórralo.
-
-Requisitos: el proyecto de Cloudflare Pages debe estar **conectado a GitHub** (las funciones no se
-publican si subes la carpeta arrastrándola). Mercado Pago cobra una comisión por venta; revisa la
-vigente en su web. Mercado Pago te avisa de cada venta en su app y por correo.
-
-Para probar las funciones en tu computadora: crea un archivo `.dev.vars` con
-`MP_ACCESS_TOKEN=TU_TOKEN_DE_PRUEBA` (está en `.gitignore`, nunca se sube) y ejecuta `npm run dev:pagos`.
-
-### Otras formas de guardar (sin GitHub)
-
-En el menú **Otras formas de guardar**:
-
-- **Guardar en una carpeta** (Chrome o Edge): escribe en la carpeta de la tienda de tu computadora,
-  útil si trabajas con el repositorio clonado o en local (`npm start` → http://localhost:8080/admin.html).
-- **Descargar ZIP:** descomprímelo dentro de la carpeta de la tienda y acepta reemplazar los archivos.
-
-### Seguridad
-
-Cualquiera que conozca la dirección puede abrir `admin.html`, pero sin tu clave no puede publicar
-nada. La clave nunca se sube al repositorio. Si prefieres que el panel no esté en internet, bórralo
-del repositorio y úsalo en local con «Guardar en una carpeta».
-
-## Marca
-
-- Logotipo vectorial, trazado del original (`assets/img/logo-original.jpg`): `logo-nua.svg` completo, `logo-hoja.svg` (solo las hojas) y `logo-palabra.svg` (solo «NÚA»). `logo-nua.png` es una versión de 2000 px con fondo transparente para redes o impresión.
-- Íconos de la app y de la pestaña generados a partir del mismo dibujo, sobre azul noche.
-- Colores, tipografía y contraste: ver `DESIGN.md`.
-
-## Catálogo: productos de aseo e imágenes
-
-Núa es una tienda de **aseo personal con marca propia**. Todo el catálogo está dentro del proyecto:
-
-```
-data/catalogo.json          categorías (árbol) y 38 productos
-assets/productos/<slug>/    una foto por variante (aroma, color) y una de grupo o de detalle,
-                            cada una en 800 px y en miniatura de 360 px (WebP)
-```
-
-| Categoría | Subcategorías |
-|---|---|
-| Jabones y baño | Jabones en barra · Jabón líquido · Gel de ducha |
-| Cuidado del cabello | Shampoo · Acondicionador · Tratamientos |
-| Desodorantes | Roll-on · En barra · En spray |
-| Cremas y piel | Cuidado corporal · Manos · Facial · Protección solar |
-| Afeitado | Afeitadoras · Espumas y lociones · Brochas y accesorios |
-| Toallas y accesorios | Toallas · Esponjas · Toallitas húmedas |
-| Higiene bucal | (cepillo, pastas y enjuague) |
-| Packs y regalos | (kit de baño, de afeitado y viajero) |
-
-Las líneas de la marca (Núa Botánica, Men, Skin, Dental, Home y Kids) funcionan como filtro de marca.
-Las valoraciones están en cero: la tienda solo muestra estrellas cuando un producto tiene reseñas.
-Los aromas y colores son variantes con **foto propia**: al elegir otro aroma en la ficha, cambia la
-imagen, y el carrito y los pedidos muestran el frasco del aroma elegido.
-
-**Imágenes:** son renders 3D propios hechos con el estudio de `tools/estudio-3d` (three.js en Chrome,
-solo como herramienta; la tienda no lo usa). Para añadir productos o cambiar precios y aromas, edita
-`tools/estudio-3d/catalog_def.py` y ejecuta `python3 build.py ../..`: regenera las imágenes y el JSON.
-También puedes editar `data/catalogo.json` a mano y usar fotos propias.
-
-**Añadir un producto a mano:** crea su carpeta en `assets/productos/` y añade un objeto en `products`
-de `data/catalogo.json`. Campos: `id`, `slug`, `name`, `brand`, `category` (id de una subcategoría o de
-una categoría sin subcategorías), `price` y `compareAt` en **céntimos**, `rating`, `reviews`, `stock`,
-`createdAt`, `tags`, `description`, `specs` (pares `["Característica", "Valor"]`), `thumbnail`,
-`hoverThumbnail`, `images` y, si tiene aromas o colores, `variantName` y `variants`
-(`{ "id": "lavanda", "label": "Lavanda", "color": "#7f6bbd", "image": "...", "thumbnail": "..." }`).
-Un producto mal formado se descarta con un aviso en la consola, sin romper la tienda.
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| Índice de búsqueda | Árbol de prefijos con pesos agregados, intersección de términos y tolerancia a errores | `js/lib/trie.js`, `js/domain/search-index.js` |
+| Estado observable | Almacén inmutable con selectores y comparación superficial | `js/core/store.js` |
+| Enrutador | Rutas por hash sincronizadas con los filtros y el historial | `js/core/router.js`, `js/state/url-sync.js` |
+| Cliente de Git | Blobs → árbol → commit → rama vía la API REST de GitHub; calcula el SHA-1 de cada archivo como `git hash-object` para no volver a subir lo que no cambió | `js/admin/github/` |
+| Escritor de ZIP | CRC-32 y formato ZIP, para descargas y para generar los `.xlsx` | `js/admin/zip-writer.js` |
+| Lector de ZIP | Directorio central y `DecompressionStream` nativo | `js/lib/zip-reader.js` |
+| Lector y escritor de Excel | `.xlsx` (OOXML): textos compartidos, celdas, estilos y encabezado fijo | `js/admin/import/` |
+| Escritor de PDF | PDF 1.4 con imágenes JPEG y enlaces tocables, validado con `qpdf` y `pypdf` | `js/admin/catalog-export/pdf-writer.js` |
+| Distribución del catálogo | Paginación por departamentos sin títulos huérfanos | `js/admin/catalog-export/catalog-layout.js` |
+| Tarjetas para compartir | Imágenes Open Graph de 1200×630 dibujadas en canvas con las fuentes de la marca | `js/admin/media/` |
+| Plan de importación | Detecta columnas por sinónimos, interpreta `S/ 1.234,50` y fechas de Excel, empareja por código o nombre | `js/admin/import/import-plan.js` |
+| Imágenes del catálogo | Renders 3D propios (three.js en Chrome sin interfaz) con etiquetas dibujadas en canvas | `tools/estudio-3d/` |
+| Logotipo | Vectorizado por capas de color desde un JPEG de 300 px | `assets/img/logo-*.svg` |
 
 ## Arquitectura
 
+```mermaid
+flowchart LR
+  subgraph Navegador
+    C["Cliente<br/>tienda (index.html)"]
+    P["Dueño<br/>panel (/admin)"]
+  end
+  subgraph Cloudflare
+    S["Archivos estáticos<br/>HTML · CSS · JS · catálogo JSON"]
+    F["Functions<br/>/p/producto · /api/pago · sitemap"]
+  end
+  G[("Repositorio GitHub<br/>JoelPasapera/Nua")]
+  MP["Mercado Pago"]
+  W["WhatsApp"]
+
+  C -->|lee| S
+  C -->|vista previa, cobro| F
+  F -->|precios del catálogo| S
+  F -->|crea y verifica pagos| MP
+  C -->|pedido escrito| W
+  P -->|commit atómico vía API REST| G
+  G -->|despliegue automático| S
 ```
-index.html                 arranque: estructura semántica y contenedores
-admin.html                 panel de productos (fotos, precios, stock, variantes)
-sw.js · manifest.webmanifest  funcionamiento sin conexión e instalación como app
-tools/estudio-3d/          herramienta interna que genera las imágenes del catálogo
-package.json               solo scripts (start, test, typecheck); sin dependencias
-tests/                     pruebas unitarias del dominio (node:test)
-data/catalogo.json         catálogo (categorías y productos)
-assets/productos/          imágenes de producto en WebP
-DESIGN.md                  dirección visual (paleta, tipografía, composición)
-jsconfig.json              verificación de tipos estricta de todo js/
-css/
-  layers.css               orden de las capas de cascada
-  reset.css · fonts.css · tokens.css · base.css · layout.css · utilities.css
-  components/              un archivo por componente
+
+- **Dominio puro y probado** (`js/domain/`): búsqueda, filtros, «Mi lista», ofertas con fecha. Sin DOM.
+- **Estado de una sola dirección**: la interfaz llama a una acción, la acción produce un estado nuevo y cada módulo se repinta solo si cambió lo que le interesa.
+- **Interfaz modular** (`js/ui/`, `js/admin/ui/`): un archivo por responsabilidad, cada uno con su función `init…`.
+- **Servidor mínimo** (`functions/`, `server/`): recalcula los precios desde el catálogo publicado, nunca desde el navegador; crea y verifica los pagos; genera las páginas para compartir.
+- **El repositorio hace de base de datos**: el catálogo es un JSON versionado, y cada publicación es un commit que se puede revertir.
+
+<details>
+<summary><b>Estructura de carpetas</b></summary>
+
+```
+index.html · admin.html · sw.js · manifest.webmanifest · _headers
+css/                 capas de cascada, tokens oklch, un archivo por componente
 js/
-  main.js                  construye los servicios y arranca los módulos
-  theme-boot.js            aplica el tema antes de pintar (script clásico)
-  types.js                 definiciones de tipo compartidas (JSDoc)
-  core/                    infraestructura genérica
-    store.js               almacén observable inmutable con selectores
-    service-worker.js      registro del funcionamiento sin conexión
-    router.js              enrutado por hash
-    storage.js             localStorage tolerante a fallos
-  lib/                     utilidades sin conocimiento del dominio
-    trie.js                árbol de prefijos con pesos agregados
-    text.js · format.js · debounce.js · dom.js
-  data/                    carga del catálogo y reglas de negocio configurables
-    catalog-loader.js · commerce-rules.js
-  domain/                  lógica de negocio pura (sin DOM)
-    catalog-repository.js · search-index.js · catalog-query.js
-    query-codec.js · cart.js · order-list.js
-  state/                   estado de la aplicación
-    initial-state.js · actions.js · selectors.js
-    persistence.js · url-sync.js · context.js
-  ui/                      módulos de interfaz (uno por responsabilidad)
-    components/            piezas reutilizables (tarjeta, imagen, galería, estrellas, precio, cantidad, diálogo)
-    department-nav.js · department-showcase.js · catalog-status.js
-    connection-status.js
-  admin/                   panel de administración
-    admin-state.js         estado editable (crear, editar, borrar, categorías)
-    catalog-serializer.js  validación y escritura de data/catalogo.json
-    image-processor.js · image-worker.js  fotos a WebP 800/360 px en un Worker
-    image-store.js         fotos nuevas pendientes de guardar
-    project-folder.js      escritura en la carpeta (File System Access API)
-    catalog-source.js      de dónde se lee el catálogo (GitHub o el propio sitio)
-    github/                publicación en GitHub sin dependencias
-      git-blob.js          sha de Git y base64 (subir solo lo que cambió)
-      github-config.js     conexión guardada en el navegador
-      github-client.js     cliente REST mínimo con errores en español
-      github-publisher.js  blobs → árbol → commit → rama (atómico, con reintento)
-      publish-plan.js      qué subir y qué borrar (funciones puras)
-    zip-writer.js          creador de ZIP propio (CRC-32, sin dependencias)
-    media/                 imágenes dibujadas en canvas: tarjetas para compartir, carga de fotos, texto
-    catalog-export/        catálogo PDF o imágenes: distribución, dibujo y escritor de PDF propio
-    ui/                    lista, formulario, fotos, variantes, características, guardado
-    search-box.js · filters-panel.js · catalog-toolbar.js · product-grid.js
-    pagination.js · product-dialog.js · cart-drawer.js
-    recent-list.js · header-badges.js · theme-toggle.js · toast.js · cart-commands.js
+  core/              almacén observable, enrutador, service worker, almacenamiento
+  lib/               árbol de prefijos, DOM seguro, texto, formato, ZIP
+  data/              carga y validación del catálogo y de los datos de la tienda
+  domain/            lógica de negocio pura (búsqueda, filtros, lista, ofertas, WhatsApp)
+  state/             estado, acciones, selectores, persistencia, URL
+  ui/                módulos de interfaz de la tienda
+  admin/             panel: estado, editor, GitHub, Excel, PDF, precios en bloque, tarjetas
+functions/           Cloudflare Pages Functions (/p, /api/pago, sitemap, robots)
+server/              lógica compartida de las funciones (precios, Mercado Pago, páginas)
+data/                catalogo.json y tienda.json
+assets/              logotipo, íconos y fotos de producto en WebP
+tests/               85 pruebas con node:test
+tools/estudio-3d/    estudio de renders del catálogo
+docs/                guía del panel y capturas
 ```
 
-**Flujo de datos en un sentido:** la interfaz llama a una acción → la acción produce un estado nuevo →
-los módulos suscritos con `store.select()` se repintan solo si cambió lo que les interesa. El dominio no
-toca el DOM y la interfaz no calcula precios ni filtros.
+</details>
 
-**Para cargar el catálogo desde un servidor**, cambia `CATALOG_URL` en `js/main.js` por la URL de tu API (que
-devuelva la misma forma que `data/catalogo.json`).
+## Calidad
 
-## Pruebas y tipos
+- **85 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación), el servidor de pagos con Mercado Pago simulado y las páginas para compartir. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
+- **Tipos estrictos sin compilar**: JSDoc con `// @ts-check` en todos los archivos, revisado con `tsc --strict`.
+- **Pruebas de punta a punta** con Playwright durante el desarrollo: compras, publicación contra una API de GitHub simulada, cobro en línea con el motor real de Cloudflare (`wrangler`) y la política de seguridad activa.
+- **Accesibilidad**: HTML semántico, `<dialog>` nativo, foco visible, contraste WCAG AA, `prefers-reduced-motion` y uso completo con el teclado.
+- **Rendimiento**: sitio estático en CDN, fotos WebP con miniaturas, `width` y `height` en las imágenes para evitar saltos, y caché sin conexión.
+
+## Seguridad
+
+- **Content-Security-Policy** estricta (`_headers`): solo scripts del propio sitio, nada en línea, y conexiones solo al propio servidor y a GitHub. Los estilos dinámicos usan CSSOM para no necesitar `unsafe-inline`. Las páginas `/p/…` llevan su propia política, con huellas SHA-256 de su script y su estilo.
+- **Precios calculados en el servidor**: el navegador solo envía qué productos y cuántos; el precio y el stock salen del catálogo publicado.
+- **Pagos verificados**: escribir `?pago=aprobado` en la dirección no sirve de nada; la tienda consulta el estado real a Mercado Pago a través de su servidor.
+- **Secretos fuera del repositorio**: la clave de Mercado Pago vive en Cloudflare, y el token de GitHub solo en el navegador de quien publica, limitado al repositorio.
+- **Sin HTML con datos**: el DOM se construye con `textContent`, nunca con `innerHTML`.
+
+## Decisiones técnicas
+
+- **¿Por qué sin frameworks?** Para tener control total del resultado, cero dependencias que mantener y páginas livianas que seguirán funcionando dentro de diez años. Lo que la plataforma ya resuelve, como `<dialog>`, `:has()`, consultas de contenedor, CSSOM o `DecompressionStream`, se usa directamente.
+- **¿Por qué GitHub como base de datos?** El catálogo de una tienda pequeña cambia unas pocas veces al día. Un JSON versionado da historial, opción de deshacer y despliegue gratis, sin servidor ni base de datos que pagar.
+- **¿Por qué sin WebAssembly ni WebGPU?** Filtrar y ordenar cientos de productos tarda menos de un milisegundo en JavaScript; portarlo solo añadiría complejidad. Si el catálogo creciera a cientos de miles de productos, el índice de búsqueda sería lo primero que convendría portar.
+
+## Ejecutar en local
+
+Requiere Node 22 o superior (solo para las pruebas y los tipos). La tienda no necesita instalar nada.
 
 ```bash
-npm test             # 73 pruebas unitarias del dominio con node:test (sin instalar nada)
-npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
+npm start            # sirve la tienda en http://localhost:8080 (y el panel en /admin.html)
+npm test             # 85 pruebas con node:test
+npm run typecheck    # verificación estricta de tipos sobre el JSDoc
+npm run dev:pagos    # tienda + Functions de Cloudflare en local (wrangler), para probar el cobro
 ```
 
-Las pruebas (`tests/`) cubren el panel (slugs, ZIP, validación y escritura del catálogo, sha de Git comparado con `git hash-object`, plan de publicación), el árbol de prefijos, la búsqueda, el árbol de categorías, los filtros y
-el orden, la URL, «Mi lista» (operaciones, total y texto para compartir). Requieren Node 22 o superior.
+Al cambiar código (JS o CSS), sube `VERSION` en `sw.js`: así los navegadores que ya visitaron la
+tienda descartan la copia guardada para usar sin conexión.
 
-## Sin conexión (service worker)
+## Documentación
 
-`sw.js` guarda la tienda en caché. Al publicar cambios, **sube `VERSION` en `sw.js`**: así los
-navegadores que ya visitaron la tienda descartan la caché anterior. El service worker solo se activa
-en `https://` o en `localhost`.
+- [**Guía del panel**](docs/GUIA-DEL-PANEL.md): cómo manejar la tienda día a día (publicar, precios, Excel, PDF, WhatsApp, Yape y Mercado Pago).
+- [**Dirección visual**](DESIGN.md): paleta oklch tomada del logotipo, tipografía, composición y contraste.
 
-## Por qué sin WebAssembly ni WebGPU
+## Autor
 
-El cálculo más pesado es filtrar y ordenar unas decenas o cientos de productos, que tarda menos de un milisegundo
-en JavaScript. WASM o WebGPU solo añadirían complejidad sin una mejora apreciable. Si el catálogo creciera a
-cientos de miles de productos, el índice de búsqueda sería lo primero que convendría portar.
+**Joel Pasapera** · [github.com/JoelPasapera](https://github.com/JoelPasapera)
+
+Diseño, desarrollo, renders 3D y logotipo vectorial. ¿Te interesa el proyecto o quieres conversar?
+Escríbeme por GitHub.

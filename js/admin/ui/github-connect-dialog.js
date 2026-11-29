@@ -3,13 +3,12 @@
 /**
  * @file Diálogo para conectar el panel con el repositorio de GitHub.
  * Responsabilidad única: pedir la clave de acceso, comprobar que puede
- * publicar en el repositorio de la tienda y guardarla en este navegador.
- * El repositorio ya viene puesto (JoelPasapera/Nua); solo se cambia si hace
- * falta, dentro de «Usar otro repositorio». Se hace una vez por computadora.
+ * publicar en el repositorio de la tienda (siempre JoelPasapera/Nua) y
+ * guardarla en este navegador. Se hace una vez por computadora.
  */
 
 import { el } from "../../lib/dom.js";
-import { readGitHubConfig, saveGitHubConfig, suggestedRepo } from "../github/github-config.js";
+import { STORE_REPO, readGitHubConfig, saveGitHubToken } from "../github/github-config.js";
 import { openRepository } from "../github/github-publisher.js";
 
 /** @typedef {import("../github/github-config.js").GitHubConfig} GitHubConfig */
@@ -73,39 +72,24 @@ function tokenSteps() {
  */
 export function openGitHubConnectDialog() {
   const saved = readGitHubConfig();
-  const suggestion = suggestedRepo(location);
+  const repoName = `${STORE_REPO.owner}/${STORE_REPO.repo}`;
 
-  const ownerInput = textInput("owner", saved?.owner ?? suggestion.owner, { required: true });
-  const repoInput = textInput("repo", saved?.repo ?? suggestion.repo, { required: true });
   const tokenInput = textInput("token", "", {
     type: "password",
     required: saved === null,
     placeholder: saved === null ? "github_pat_…" : "Déjalo vacío para mantener la clave actual",
   });
-  const target = el("strong", { text: `${ownerInput.value}/${repoInput.value}` });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
   const submit = el("button", { className: "button", text: "Conectar", attrs: { type: "submit", value: "ok" } });
-
-  /** El texto del destino sigue a los campos si se cambia el repositorio. */
-  const refreshTarget = () => {
-    target.textContent = `${ownerInput.value.trim()}/${repoInput.value.trim()}`;
-  };
-  ownerInput.addEventListener("input", refreshTarget);
-  repoInput.addEventListener("input", refreshTarget);
 
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Conectar con tu repositorio", attrs: { id: "github-title" } }),
     el("p", {}, [
-      "El panel publicará tus cambios en ", target,
+      "El panel publicará tus cambios en ", el("strong", { text: repoName }),
       " (rama principal) y Cloudflare actualizará la tienda sola. Solo se configura una vez en esta computadora.",
     ]),
     tokenSteps(),
     field("Clave de acceso (token)", tokenInput),
-    el("details", { className: "github-steps" }, [
-      el("summary", { text: "Usar otro repositorio" }),
-      field("Usuario de GitHub", ownerInput),
-      field("Repositorio", repoInput),
-    ]),
     error,
     el("div", { className: "admin-confirm__actions" }, [
       el("button", { className: "button button--ghost", text: "Cancelar", attrs: { type: "button", value: "cancel" } }),
@@ -131,13 +115,9 @@ export function openGitHubConnectDialog() {
     async function connect() {
       const token = tokenInput.value.trim() === "" ? saved?.token ?? "" : tokenInput.value.trim();
       /** @type {GitHubConfig} */
-      const draft = {
-        owner: ownerInput.value.trim(),
-        repo: repoInput.value.trim().replace(/\.git$/, ""),
-        token,
-      };
-      if (draft.owner === "" || draft.repo === "" || draft.token === "") {
-        error.textContent = "Completa el usuario, el repositorio y la clave.";
+      const draft = { ...STORE_REPO, token };
+      if (draft.token === "") {
+        error.textContent = "Pega la clave de acceso.";
         return;
       }
 
@@ -149,7 +129,7 @@ export function openGitHubConnectDialog() {
         if (!info.canPush) {
           throw new Error("La clave puede leer el repositorio pero no escribir en él. Al crearla, en «Contents» elige «Read and write».");
         }
-        saveGitHubConfig(draft);
+        saveGitHubToken(draft.token);
         result = draft;
         dialog.close();
       } catch (problem) {

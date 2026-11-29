@@ -1,0 +1,23 @@
+# Cabeceras de seguridad para Cloudflare Pages (se aplican a los archivos estáticos).
+# Las páginas /p/<producto> las genera una función y llevan su propia política (functions/p/[slug].js).
+#
+# Content-Security-Policy, línea por línea:
+#   script-src 'self'          solo se ejecutan scripts de este sitio: ni en línea ni de otros dominios.
+#   style-src 'self'           solo hojas de estilo de este sitio (los estilos dinámicos van por CSSOM).
+#   img-src 'self' data: blob: fotos del sitio, íconos SVG embebidos en el CSS y fotos recién subidas en el panel.
+#   connect-src                el navegador solo puede enviar datos a este sitio (y su servidor /api/)
+#                              y a la API de GitHub (el panel publica ahí). Un script colado no podría
+#                              mandar la clave de acceso a ningún otro sitio.
+#   frame-ancestors 'none'     nadie puede meter la tienda o el panel dentro de otra página.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# El panel: que los buscadores no lo indexen y que el navegador no lo guarde en caché.
+/admin*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

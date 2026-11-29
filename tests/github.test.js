@@ -8,7 +8,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { base64ToText, bytesToBase64, gitBlobSha } from "../js/admin/github/git-blob.js";
-import { guessRepoFromLocation, suggestedRepo } from "../js/admin/github/github-config.js";
 import { findOrphans, planPublish } from "../js/admin/github/publish-plan.js";
 
 /**
@@ -41,13 +40,6 @@ test("base64ToText decodifica UTF-8 con saltos de línea", () => {
   const text = "Champú de romero — S/ 24.90";
   const wrapped = Buffer.from(text).toString("base64").replace(/(.{8})/g, "$1\n");
   assert.equal(base64ToText(wrapped), text);
-});
-
-test("guessRepoFromLocation entiende sitios de proyecto y de usuario", () => {
-  assert.deepEqual(guessRepoFromLocation({ hostname: "Joel.github.io", pathname: "/nua/admin.html" }), { owner: "joel", repo: "nua" });
-  assert.deepEqual(guessRepoFromLocation({ hostname: "joel.github.io", pathname: "/admin.html" }), { owner: "joel", repo: "joel.github.io" });
-  assert.equal(guessRepoFromLocation({ hostname: "localhost", pathname: "/admin.html" }), null);
-  assert.equal(guessRepoFromLocation({ hostname: "nua.pe", pathname: "/admin.html" }), null);
 });
 
 test("findOrphans solo mira la carpeta pedida", () => {
@@ -85,7 +77,22 @@ test("planPublish sin cambios no genera árbol", () => {
   assert.equal(planPublish(remote, [{ path: "data/catalogo.json", sha: "x" }], []).tree.length, 0);
 });
 
-test("suggestedRepo propone JoelPasapera/Nua fuera de GitHub Pages", () => {
-  assert.deepEqual(suggestedRepo({ hostname: "nua-35u.pages.dev", pathname: "/admin" }), { owner: "JoelPasapera", repo: "Nua" });
-  assert.deepEqual(suggestedRepo({ hostname: "joel.github.io", pathname: "/nua/admin.html" }), { owner: "joel", repo: "nua" });
+
+test("el panel publica siempre en JoelPasapera/Nua y solo guarda la clave", async () => {
+  const store = new Map();
+  globalThis.localStorage = /** @type {Storage} */ (/** @type {unknown} */ ({
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  }));
+  const config = await import("../js/admin/github/github-config.js");
+  assert.equal(config.readGitHubConfig(), null);
+  config.saveGitHubToken("github_pat_X");
+  assert.deepEqual(JSON.parse(store.get("nua:admin:github")), { token: "github_pat_X" });
+  assert.deepEqual(config.readGitHubConfig(), { owner: "JoelPasapera", repo: "Nua", token: "github_pat_X" });
+  // Una configuración vieja con otro repositorio guardado se ignora: manda el de la tienda.
+  store.set("nua:admin:github", JSON.stringify({ owner: "otro", repo: "x", branch: "dev", token: "t" }));
+  assert.deepEqual(config.readGitHubConfig(), { owner: "JoelPasapera", repo: "Nua", token: "t" });
+  config.clearGitHubConfig();
+  assert.equal(config.readGitHubConfig(), null);
 });

@@ -17,12 +17,14 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v12";
+const VERSION = "v14";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
 /** Lo mínimo para arrancar sin red; el resto se guarda al usarse. */
-const SHELL_FILES = ["./", "index.html", "data/catalogo.json", "data/tienda.json", "assets/img/favicon.svg", "manifest.webmanifest"];
+// Sin "index.html": Cloudflare Pages lo redirige a "/" (URL limpias) y una redirección
+// hace fallar la instalación entera. La portada se guarda como "./".
+const SHELL_FILES = ["./", "data/catalogo.json", "data/tienda.json", "assets/img/favicon.svg", "manifest.webmanifest"];
 
 /** Límite de imágenes guardadas, para no llenar el almacenamiento del teléfono. */
 const MEDIA_LIMIT = 300;
@@ -155,7 +157,7 @@ sw.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request, "index.html"));
+    event.respondWith(networkFirst(request, "./"));
     return;
   }
 

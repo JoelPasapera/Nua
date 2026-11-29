@@ -10,6 +10,7 @@
  * foco mientras se escribe.
  */
 
+import { formatSaleEnd, isValidDate, todayInLima } from "../../domain/sale-window.js";
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { discountPercent, formatMoney } from "../../lib/format.js";
 import { createImageManager } from "./image-manager.js";
@@ -176,6 +177,10 @@ export function initProductForm(admin, toast) {
     /* ---- Precio y stock ---- */
     const priceInput = el("input", { className: "input mono", attrs: { type: "text", inputmode: "decimal", value: product.price > 0 ? centsToInput(product.price) : "", placeholder: "0.00" } });
     const beforeInput = el("input", { className: "input mono", attrs: { type: "text", inputmode: "decimal", value: product.compareAt === undefined ? "" : centsToInput(product.compareAt), placeholder: "Vacío si no está en oferta" } });
+    const endsInput = el("input", {
+      className: "input mono",
+      attrs: { type: "date", min: todayInLima(), value: product.saleEndsAt ?? "", disabled: product.compareAt === undefined },
+    });
     const priceNote = el("p", { className: "price-note", attrs: { "aria-live": "polite" } });
 
     const refreshPriceNote = () => {
@@ -183,7 +188,10 @@ export function initProductForm(admin, toast) {
       if (p.price <= 0) {
         priceNote.textContent = "";
       } else if (p.compareAt !== undefined && p.compareAt > p.price) {
-        priceNote.textContent = `En la tienda: ${formatMoney(p.price)}, antes ${formatMoney(p.compareAt)} (rebaja de ${discountPercent(p.price, p.compareAt)} %).`;
+        const ends = p.saleEndsAt === undefined
+          ? " Sin fecha de fin: dura hasta que la quites."
+          : ` Termina el ${formatSaleEnd(p.saleEndsAt)}; al día siguiente vuelve solo a ${formatMoney(p.compareAt)}.`;
+        priceNote.textContent = `En la tienda: ${formatMoney(p.price)}, antes ${formatMoney(p.compareAt)} (rebaja de ${discountPercent(p.price, p.compareAt)} %).${ends}`;
       } else {
         priceNote.textContent = `En la tienda: ${formatMoney(p.price)}.`;
       }
@@ -201,9 +209,27 @@ export function initProductForm(admin, toast) {
       update((p) => {
         const next = { ...p };
         if (cents === null || cents === 0) {
+          // Sin precio anterior no hay oferta, y tampoco fecha de fin.
           delete next.compareAt;
+          delete next.saleEndsAt;
         } else {
           next.compareAt = cents;
+        }
+        return next;
+      });
+      endsInput.disabled = current().compareAt === undefined;
+      if (endsInput.disabled) {
+        endsInput.value = "";
+      }
+      refreshPriceNote();
+    });
+    endsInput.addEventListener("input", () => {
+      update((p) => {
+        const next = { ...p };
+        if (isValidDate(endsInput.value)) {
+          next.saleEndsAt = endsInput.value;
+        } else {
+          delete next.saleEndsAt;
         }
         return next;
       });
@@ -297,6 +323,7 @@ export function initProductForm(admin, toast) {
       section("Precio y stock", "Escribe los precios en soles. Para poner un producto en oferta, llena el precio anterior.", [
         field("f-price", "Precio (S/)", priceInput),
         field("f-before", "Precio anterior (S/)", beforeInput),
+        field("f-ends", "La oferta termina", endsInput, "Opcional. Pasado ese día vuelve solo el precio anterior."),
         field("f-stock", "Unidades disponibles", stockInput, "Con 0 aparece como agotado."),
         el("div", { className: "field field--wide" }, [priceNote]),
       ]),
@@ -326,5 +353,6 @@ export function initProductForm(admin, toast) {
     container.scrollTop = 0;
   }
 
-  admin.store.select((state) => state.selectedId, show);
+  // También al cambiar varios productos a la vez (revisión), para no mostrar datos viejos.
+  admin.store.select((state) => ({ id: state.selectedId, revision: state.revision }), ({ id }) => show(id), { shallow: true });
 }

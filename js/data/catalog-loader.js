@@ -11,6 +11,8 @@
  * de romper toda la tienda.
  */
 
+import { effectivePrice, isValidDate } from "../domain/sale-window.js";
+
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
 /** @typedef {import("../types.js").ProductVariant} ProductVariant */
@@ -209,9 +211,16 @@ function parseProduct(raw, categoryIds) {
     product.hoverThumbnail = raw.hoverThumbnail;
   }
 
-  const compareAt = raw.compareAt;
-  if (typeof compareAt === "number" && compareAt > product.price) {
-    product.compareAt = Math.round(compareAt);
+  // Oferta: si venció su fecha, vale el precio normal y la oferta desaparece (ver js/domain/sale-window.js).
+  const compareAt = typeof raw.compareAt === "number" ? Math.round(raw.compareAt) : undefined;
+  const saleEndsAt = isValidDate(raw.saleEndsAt) ? raw.saleEndsAt : undefined;
+  const effective = effectivePrice({ price: product.price, compareAt, saleEndsAt });
+  product.price = effective.price;
+  if (effective.compareAt !== undefined) {
+    product.compareAt = effective.compareAt;
+  }
+  if (effective.saleEndsAt !== undefined) {
+    product.saleEndsAt = effective.saleEndsAt;
   }
 
   return product;

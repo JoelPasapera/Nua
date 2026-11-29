@@ -239,6 +239,116 @@
     accent-color: var(--color-accent);
   }
 
+  /* Herramientas de la barra lateral: rejilla de 2 × 2. */
+  .admin-list__tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3xs);
+  }
+
+  /* Cambios en bloque e importación: vista previa de cambios. */
+  .bulk-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2xs);
+  }
+
+  .bulk-row > .input {
+    inline-size: auto;
+    min-inline-size: 6rem;
+  }
+
+  .bulk-row--scope > .field {
+    flex: 1 1 14rem;
+  }
+
+  .bulk-instock {
+    align-items: center;
+    padding-block-end: 0.6rem;
+  }
+
+  .bulk-sale {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-2xs);
+  }
+
+  .bulk-summary {
+    font-weight: 700;
+  }
+
+  .bulk-preview {
+    display: grid;
+    gap: 0.35rem;
+    max-block-size: 16rem;
+    overflow-y: auto;
+    padding: var(--space-2xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    font-size: var(--step--1);
+  }
+
+  .bulk-preview:empty {
+    display: none;
+  }
+
+  .bulk-preview__item {
+    display: grid;
+    gap: 0.1rem;
+    padding-block-end: 0.35rem;
+    border-block-end: var(--border-hairline);
+  }
+
+  .bulk-preview__item:last-child {
+    border-block-end: 0;
+  }
+
+  .bulk-preview__name {
+    font-weight: 600;
+  }
+
+  .bulk-preview__prices {
+    color: var(--color-text-muted);
+  }
+
+  .bulk-preview__prices strong {
+    color: var(--color-accent);
+  }
+
+  .bulk-preview__more {
+    color: var(--color-text-muted);
+  }
+
+  .import-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .import-mapping__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: var(--space-2xs);
+  }
+
+  .import-mapping__item {
+    display: grid;
+    gap: 0.2rem;
+    font-size: var(--step--1);
+  }
+
+  .import-details {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .import-block > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
   /* Diálogo «Catálogo para enviar». */
   .export-group {
     display: grid;

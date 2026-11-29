@@ -82,7 +82,7 @@ function createVariantSummary(product) {
     "ul",
     { className: "swatch-dots", attrs: { "aria-label": `${labels.length} colores: ${labels.join(", ")}` } },
     product.variants.map((variant) =>
-      el("li", { className: "swatch-dots__dot", attrs: { style: `--swatch: ${variant.color ?? "transparent"}`, title: variant.label } }),
+      el("li", { className: "swatch-dots__dot", attrs: { title: variant.label }, styles: { "--swatch": variant.color ?? "transparent" } }),
     ),
   );
 }

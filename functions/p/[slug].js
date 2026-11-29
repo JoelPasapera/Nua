@@ -7,7 +7,7 @@
  * Facebook), que lleva al cliente a la ficha dentro de la tienda.
  */
 
-import { buildProductPage, findProduct } from "../../server/product-page.js";
+import { buildProductPage, findProduct, productPagePolicy } from "../../server/product-page.js";
 
 /**
  * @typedef {Object} SlugContext
@@ -37,6 +37,10 @@ export async function onRequestGet(context) {
       "Content-Type": "text/html; charset=utf-8",
       // Cinco minutos de caché: un cambio de precio se refleja pronto.
       "Cache-Control": "public, max-age=300",
+      // _headers no se aplica a las funciones: la política va aquí, con huellas del script y el estilo.
+      "Content-Security-Policy": await productPagePolicy(origin, product.slug),
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
     },
   });
 }

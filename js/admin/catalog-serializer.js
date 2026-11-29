@@ -8,6 +8,7 @@
  */
 
 import { thumbOf } from "./image-store.js";
+import { isSaleActive } from "../domain/sale-window.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
@@ -48,6 +49,9 @@ export function validateCatalog(products, categories) {
     }
     if (product.compareAt !== undefined && product.compareAt <= product.price) {
       add("El precio anterior debe ser mayor que el precio actual (o déjalo vacío).");
+    }
+    if (product.saleEndsAt !== undefined && product.compareAt !== undefined && !isSaleActive(product.saleEndsAt)) {
+      add("La fecha de fin de la oferta ya pasó: cámbiala o quita la oferta.");
     }
     if (!Number.isInteger(product.stock) || product.stock < 0) {
       add("El stock debe ser un número entero, 0 o más.");
@@ -99,6 +103,9 @@ function serializeProduct(product, shareImage) {
   };
   if (product.compareAt !== undefined) {
     out.compareAt = product.compareAt;
+    if (product.saleEndsAt !== undefined) {
+      out.saleEndsAt = product.saleEndsAt;
+    }
   }
   Object.assign(out, {
     rating: product.rating,

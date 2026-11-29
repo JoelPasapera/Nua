@@ -254,4 +254,12 @@
     margin-block-end: var(--space-s);
     font-size: var(--step-1);
   }
+
+  /* Fecha de fin de la oferta: urgencia sin gritar, en el rojo de las rebajas. */
+  .product-detail__sale-end {
+    margin-block-start: calc(var(--space-2xs) * -1);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-sale);
+  }
 }

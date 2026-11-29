@@ -24,6 +24,7 @@ import { nextProductId, slugify, uniqueSlug } from "./slug.js";
  * @property {string | null} selectedId
  * @property {boolean} dirty         Hay cambios sin guardar.
  * @property {string | null} savedAt Fecha ISO del último guardado de esta sesión.
+ * @property {number} revision       Sube con cada cambio en bloque, para que el formulario se vuelva a pintar.
  */
 
 /** @typedef {ReturnType<typeof createAdminState>} AdminStore */
@@ -97,6 +98,7 @@ export function createAdminState(catalog, settings) {
     selectedId: catalog.products[0]?.id ?? null,
     dirty: false,
     savedAt: null,
+    revision: 0,
   }));
 
   /**
@@ -235,6 +237,27 @@ export function createAdminState(catalog, settings) {
      */
     updateSettings(settings) {
       store.update((state) => ({ ...state, settings: structuredClone(settings), dirty: true }));
+    },
+
+    /**
+     * Reemplaza la lista de productos de una vez (cambios en bloque, importación).
+     * Devuelve la lista anterior, para poder deshacer.
+     * @param {Product[]} products
+     * @returns {Product[]}
+     */
+    replaceProducts(products) {
+      const previous = store.getState().products;
+      store.update((state) => {
+        const selectedExists = products.some((product) => product.id === state.selectedId);
+        return {
+          ...state,
+          products,
+          selectedId: selectedExists ? state.selectedId : products[0]?.id ?? null,
+          dirty: true,
+          revision: state.revision + 1,
+        };
+      });
+      return previous;
     },
 
     markSaved() {

@@ -21,7 +21,7 @@ export function createRating(rating, reviews) {
     : `Valoración ${formatRating(rating)} de 5, ${reviews} reseñas`;
 
   const stars = el("span", { className: "rating__stars", attrs: { "aria-hidden": "true" } }, [
-    el("span", { className: "rating__fill", attrs: { style: `inline-size: ${percent.toFixed(1)}%` } }),
+    el("span", { className: "rating__fill", styles: { "inline-size": `${percent.toFixed(1)}%` } }),
   ]);
 
   return el("p", { className: "rating", attrs: { "aria-label": label, role: "img" } }, [

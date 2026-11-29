@@ -9,6 +9,7 @@
  * compartir el enlace de un producto y el botón "Atrás" la cierra.
  */
 
+import { formatSaleEnd } from "../domain/sale-window.js";
 import { el, requireElement } from "../lib/dom.js";
 import { discountPercent } from "../lib/format.js";
 import { maxQtyFor } from "../domain/cart.js";
@@ -78,7 +79,7 @@ function createVariantPicker(product, selected, onSelect) {
     });
 
     if (variant.color !== undefined) {
-      return el("label", { className: "variant-picker__swatch", attrs: { style: `--swatch: ${variant.color}`, title: variant.label } }, [input]);
+      return el("label", { className: "variant-picker__swatch", attrs: { title: variant.label }, styles: { "--swatch": variant.color } }, [input]);
     }
 
     return el("label", { className: "variant-picker__chip mono" }, [
@@ -272,6 +273,9 @@ export function initProductDialog(ctx, cartCommands) {
         createPrice(product, "l"),
         discount > 0 ? el("span", { className: "badge badge--sale mono", text: `Ahorras ${discount} %` }) : null,
       ]),
+      product.saleEndsAt === undefined || discount === 0
+        ? null
+        : el("p", { className: "product-detail__sale-end", text: `Oferta hasta el ${formatSaleEnd(product.saleEndsAt)}.` }),
       createStockNote(product),
       picker,
       el("div", { className: "product-detail__buy" }, [soldOut ? null : stepper.element, addButton, favoriteButton, createShareButton(ctx, product)]),

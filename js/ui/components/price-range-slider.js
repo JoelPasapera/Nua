@@ -60,7 +60,7 @@ export function createPriceRangeSlider(options) {
   const tallest = Math.max(1, ...counts);
 
   const bars = counts.map((count) =>
-    el("span", { className: "price-slider__bar", attrs: { style: `--h: ${(count / tallest).toFixed(3)}` } }),
+    el("span", { className: "price-slider__bar", styles: { "--h": (count / tallest).toFixed(3) } }),
   );
 
   /**

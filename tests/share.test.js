@@ -65,3 +65,22 @@ test("la función /p/<slug> responde la página o redirige a la portada", async 
   assert.equal(missing.status, 302);
   assert.equal(missing.headers.get("Location"), "https://nua.pages.dev/");
 });
+
+test("la CSP de /p/<slug> autoriza exactamente su script y su estilo, y nada más", async () => {
+  const { createHash } = await import("node:crypto");
+  const { productPagePolicy } = await import("../server/product-page.js");
+  const html = buildProductPage(/** @type {any} */ (CATALOG.products[0]), "https://nua.pages.dev");
+  const policy = await productPagePolicy("https://nua.pages.dev", "jabon-cafe");
+
+  const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+  const style = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
+  const hash = (text) => createHash("sha256").update(text, "utf8").digest("base64");
+  assert.ok(policy.includes(`script-src 'sha256-${hash(script)}'`), "huella del script");
+  assert.ok(policy.includes(`style-src 'sha256-${hash(style)}'`), "huella del estilo");
+  assert.match(policy, /default-src 'none'/);
+  assert.equal(policy.includes("unsafe-inline"), false);
+
+  const env = { ASSETS: { fetch: async () => new Response(JSON.stringify(CATALOG)) } };
+  const response = await productPage({ request: new Request("https://nua.pages.dev/p/jabon-cafe"), env, params: { slug: "jabon-cafe" } });
+  assert.equal(response.headers.get("Content-Security-Policy"), policy);
+});

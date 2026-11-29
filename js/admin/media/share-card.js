@@ -12,6 +12,7 @@
 
 import { ensureStoreFonts, wrapText } from "./canvas-text.js";
 import { loadBitmap, loadSvg } from "./image-loader.js";
+import { formatSaleEnd } from "../../domain/sale-window.js";
 
 /** @typedef {import("../../types.js").Product} Product */
 
@@ -152,6 +153,11 @@ export async function renderShareCard(product) {
     ctx.fillRect(left + 106, y + 23, beforeWidth - 106, 3);
     const off = Math.round((1 - product.price / product.compareAt) * 100);
     drawBadge(ctx, `−${off} %`, left + beforeWidth + 18, y + 2, COLORS.sale);
+    if (product.saleEndsAt !== undefined) {
+      ctx.fillStyle = COLORS.sale;
+      ctx.font = '700 26px system-ui, sans-serif';
+      ctx.fillText(`Oferta hasta el ${formatSaleEnd(product.saleEndsAt)}`, left, y + 92);
+    }
   }
 
   ctx.fillStyle = COLORS.muted;

@@ -11,6 +11,8 @@
  * página.
  */
 
+import { effectivePrice, isValidDate } from "../js/domain/sale-window.js";
+
 /** Igual que en la tienda (js/data/commerce-rules.js). */
 export const MAX_QTY_PER_LINE = 20;
 
@@ -84,10 +86,11 @@ export function readRequestedLines(body) {
  * Las líneas repetidas (mismo producto y variante) se suman.
  * @param {unknown} catalog  Contenido de data/catalogo.json.
  * @param {readonly RequestedLine[]} lines
+ * @param {Date} [now]  Para saber si cada oferta sigue vigente.
  * @returns {PricedOrder}
  * @throws {OrderError}
  */
-export function priceOrder(catalog, lines) {
+export function priceOrder(catalog, lines, now = new Date()) {
   if (!isRecord(catalog) || !Array.isArray(catalog.products)) {
     throw new Error("El catálogo publicado no tiene productos.");
   }
@@ -112,7 +115,12 @@ export function priceOrder(catalog, lines) {
       throw new OrderError("Un producto de tu lista ya no está en el catálogo. Actualiza la página.");
     }
     const name = product.name;
-    const price = /** @type {number} */ (product.price);
+    // Mismo precio que muestra la tienda: si la oferta venció, se cobra el normal.
+    const price = effectivePrice({
+      price: /** @type {number} */ (product.price),
+      compareAt: typeof product.compareAt === "number" ? product.compareAt : undefined,
+      saleEndsAt: isValidDate(product.saleEndsAt) ? product.saleEndsAt : undefined,
+    }, now).price;
     const stock = Number.isInteger(product.stock) ? /** @type {number} */ (product.stock) : 0;
 
     const variants = Array.isArray(product.variants) ? product.variants.filter(isRecord) : [];

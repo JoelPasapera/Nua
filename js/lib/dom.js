@@ -16,6 +16,9 @@
  * @property {Record<string, string | number | boolean | null | undefined>} [attrs]
  *   Atributos. `false`, `null` y `undefined` los omiten; `true` los deja vacíos.
  * @property {Record<string, string>} [dataset]
+ * @property {Record<string, string>} [styles]
+ *   Propiedades CSS ("--swatch", "inline-size"). Se fijan con style.setProperty
+ *   (CSSOM) y no con el atributo style, que la política de seguridad (CSP) bloquea.
  * @property {Partial<Record<keyof HTMLElementEventMap, EventListener>>} [on]
  */
 
@@ -49,6 +52,12 @@ export function el(tag, props = {}, children = []) {
   if (props.dataset !== undefined) {
     for (const [name, value] of Object.entries(props.dataset)) {
       node.dataset[name] = value;
+    }
+  }
+
+  if (props.styles !== undefined) {
+    for (const [name, value] of Object.entries(props.styles)) {
+      node.style.setProperty(name, value);
     }
   }
 
