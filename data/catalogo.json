@@ -1,7 +1,6 @@
 {
   "version": 2,
   "currency": "PEN",
-  "imageCredits": "Renders 3D propios generados con tools/estudio-3d (three.js). Marca Núa.",
   "categories": [
     {
       "id": "jabones",
@@ -173,44 +172,48 @@
       "hoverThumbnail": "assets/productos/jabon-artesanal-en-barra/grupo-min.webp",
       "images": [
         "assets/productos/jabon-artesanal-en-barra/lavanda.webp",
-        "assets/productos/jabon-artesanal-en-barra/grupo.webp"
+        "assets/productos/jabon-artesanal-en-barra/grupo.webp",
+        "assets/productos/jabon-artesanal-en-barra/avena.webp",
+        "assets/productos/jabon-artesanal-en-barra/carbon.webp",
+        "assets/productos/jabon-artesanal-en-barra/rosa.webp",
+        "assets/productos/jabon-artesanal-en-barra/coco.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/jabon-artesanal-en-barra/lavanda.webp",
-          "thumbnail": "assets/productos/jabon-artesanal-en-barra/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/lavanda-min.webp"
         },
         {
           "id": "avena",
           "label": "Avena y miel",
+          "color": "#b8893f",
           "image": "assets/productos/jabon-artesanal-en-barra/avena.webp",
-          "thumbnail": "assets/productos/jabon-artesanal-en-barra/avena-min.webp",
-          "color": "#b8893f"
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/avena-min.webp"
         },
         {
           "id": "carbon",
           "label": "Carbón activado",
+          "color": "#5fc4a6",
           "image": "assets/productos/jabon-artesanal-en-barra/carbon.webp",
-          "thumbnail": "assets/productos/jabon-artesanal-en-barra/carbon-min.webp",
-          "color": "#5fc4a6"
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/carbon-min.webp"
         },
         {
           "id": "rosa",
           "label": "Rosa mosqueta",
+          "color": "#c85a6a",
           "image": "assets/productos/jabon-artesanal-en-barra/rosa.webp",
-          "thumbnail": "assets/productos/jabon-artesanal-en-barra/rosa-min.webp",
-          "color": "#c85a6a"
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/rosa-min.webp"
         },
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/jabon-artesanal-en-barra/coco.webp",
-          "thumbnail": "assets/productos/jabon-artesanal-en-barra/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/jabon-artesanal-en-barra/coco-min.webp"
         }
       ]
     },
@@ -221,6 +224,7 @@
       "brand": "Núa Botánica",
       "category": "jabon-barra",
       "price": 1590,
+      "compareAt": 1890,
       "rating": 0,
       "reviews": 0,
       "stock": 60,
@@ -251,8 +255,7 @@
       "images": [
         "assets/productos/jabon-exfoliante-de-cafe/unica.webp",
         "assets/productos/jabon-exfoliante-de-cafe/detalle.webp"
-      ],
-      "compareAt": 1890
+      ]
     },
     {
       "id": "p003",
@@ -290,30 +293,32 @@
       "hoverThumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/grupo-min.webp",
       "images": [
         "assets/productos/jabon-liquido-para-manos-300-ml/aloe.webp",
-        "assets/productos/jabon-liquido-para-manos-300-ml/grupo.webp"
+        "assets/productos/jabon-liquido-para-manos-300-ml/grupo.webp",
+        "assets/productos/jabon-liquido-para-manos-300-ml/citricos.webp",
+        "assets/productos/jabon-liquido-para-manos-300-ml/lavanda.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/jabon-liquido-para-manos-300-ml/aloe.webp",
-          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/aloe-min.webp"
         },
         {
           "id": "citricos",
           "label": "Cítricos",
+          "color": "#e08a1e",
           "image": "assets/productos/jabon-liquido-para-manos-300-ml/citricos.webp",
-          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/citricos-min.webp",
-          "color": "#e08a1e"
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/citricos-min.webp"
         },
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/jabon-liquido-para-manos-300-ml/lavanda.webp",
-          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/jabon-liquido-para-manos-300-ml/lavanda-min.webp"
         }
       ]
     },
@@ -324,6 +329,7 @@
       "brand": "Núa Botánica",
       "category": "jabon-liquido",
       "price": 2990,
+      "compareAt": 3490,
       "rating": 0,
       "reviews": 0,
       "stock": 45,
@@ -349,24 +355,24 @@
       "hoverThumbnail": "assets/productos/recarga-jabon-liquido-1-l/grupo-min.webp",
       "images": [
         "assets/productos/recarga-jabon-liquido-1-l/aloe.webp",
-        "assets/productos/recarga-jabon-liquido-1-l/grupo.webp"
+        "assets/productos/recarga-jabon-liquido-1-l/grupo.webp",
+        "assets/productos/recarga-jabon-liquido-1-l/citricos.webp"
       ],
-      "compareAt": 3490,
       "variantName": "Aroma",
       "variants": [
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/recarga-jabon-liquido-1-l/aloe.webp",
-          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/aloe-min.webp"
         },
         {
           "id": "citricos",
           "label": "Cítricos",
+          "color": "#e08a1e",
           "image": "assets/productos/recarga-jabon-liquido-1-l/citricos.webp",
-          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/citricos-min.webp",
-          "color": "#e08a1e"
+          "thumbnail": "assets/productos/recarga-jabon-liquido-1-l/citricos-min.webp"
         }
       ]
     },
@@ -406,37 +412,40 @@
       "hoverThumbnail": "assets/productos/gel-de-ducha-500-ml/grupo-min.webp",
       "images": [
         "assets/productos/gel-de-ducha-500-ml/coco.webp",
-        "assets/productos/gel-de-ducha-500-ml/grupo.webp"
+        "assets/productos/gel-de-ducha-500-ml/grupo.webp",
+        "assets/productos/gel-de-ducha-500-ml/menta.webp",
+        "assets/productos/gel-de-ducha-500-ml/citricos.webp",
+        "assets/productos/gel-de-ducha-500-ml/lavanda.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/gel-de-ducha-500-ml/coco.webp",
-          "thumbnail": "assets/productos/gel-de-ducha-500-ml/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/coco-min.webp"
         },
         {
           "id": "menta",
           "label": "Menta",
+          "color": "#2f9e83",
           "image": "assets/productos/gel-de-ducha-500-ml/menta.webp",
-          "thumbnail": "assets/productos/gel-de-ducha-500-ml/menta-min.webp",
-          "color": "#2f9e83"
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/menta-min.webp"
         },
         {
           "id": "citricos",
           "label": "Cítricos",
+          "color": "#e08a1e",
           "image": "assets/productos/gel-de-ducha-500-ml/citricos.webp",
-          "thumbnail": "assets/productos/gel-de-ducha-500-ml/citricos-min.webp",
-          "color": "#e08a1e"
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/citricos-min.webp"
         },
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/gel-de-ducha-500-ml/lavanda.webp",
-          "thumbnail": "assets/productos/gel-de-ducha-500-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/gel-de-ducha-500-ml/lavanda-min.webp"
         }
       ]
     },
@@ -482,6 +491,7 @@
       "brand": "Núa Botánica",
       "category": "shampoo",
       "price": 2690,
+      "compareAt": 3190,
       "rating": 0,
       "reviews": 0,
       "stock": 95,
@@ -511,31 +521,32 @@
       "hoverThumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/grupo-min.webp",
       "images": [
         "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda.webp",
-        "assets/productos/shampoo-sin-sulfatos-400-ml/grupo.webp"
+        "assets/productos/shampoo-sin-sulfatos-400-ml/grupo.webp",
+        "assets/productos/shampoo-sin-sulfatos-400-ml/coco.webp",
+        "assets/productos/shampoo-sin-sulfatos-400-ml/menta.webp"
       ],
-      "compareAt": 3190,
       "variantName": "Aroma",
       "variants": [
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda.webp",
-          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/lavanda-min.webp"
         },
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/shampoo-sin-sulfatos-400-ml/coco.webp",
-          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/coco-min.webp"
         },
         {
           "id": "menta",
           "label": "Menta",
+          "color": "#2f9e83",
           "image": "assets/productos/shampoo-sin-sulfatos-400-ml/menta.webp",
-          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/menta-min.webp",
-          "color": "#2f9e83"
+          "thumbnail": "assets/productos/shampoo-sin-sulfatos-400-ml/menta-min.webp"
         }
       ]
     },
@@ -645,23 +656,24 @@
       "hoverThumbnail": "assets/productos/acondicionador-400-ml/grupo-min.webp",
       "images": [
         "assets/productos/acondicionador-400-ml/coco.webp",
-        "assets/productos/acondicionador-400-ml/grupo.webp"
+        "assets/productos/acondicionador-400-ml/grupo.webp",
+        "assets/productos/acondicionador-400-ml/lavanda.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/acondicionador-400-ml/coco.webp",
-          "thumbnail": "assets/productos/acondicionador-400-ml/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/acondicionador-400-ml/coco-min.webp"
         },
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/acondicionador-400-ml/lavanda.webp",
-          "thumbnail": "assets/productos/acondicionador-400-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/acondicionador-400-ml/lavanda-min.webp"
         }
       ]
     },
@@ -672,6 +684,7 @@
       "brand": "Núa Botánica",
       "category": "tratamientos",
       "price": 3490,
+      "compareAt": 3990,
       "rating": 0,
       "reviews": 0,
       "stock": 35,
@@ -697,24 +710,24 @@
       "hoverThumbnail": "assets/productos/mascarilla-capilar-250-g/grupo-min.webp",
       "images": [
         "assets/productos/mascarilla-capilar-250-g/argan.webp",
-        "assets/productos/mascarilla-capilar-250-g/grupo.webp"
+        "assets/productos/mascarilla-capilar-250-g/grupo.webp",
+        "assets/productos/mascarilla-capilar-250-g/aguacate.webp"
       ],
-      "compareAt": 3990,
       "variantName": "Ingrediente",
       "variants": [
         {
           "id": "argan",
           "label": "Argán",
+          "color": "#9b7a3c",
           "image": "assets/productos/mascarilla-capilar-250-g/argan.webp",
-          "thumbnail": "assets/productos/mascarilla-capilar-250-g/argan-min.webp",
-          "color": "#9b7a3c"
+          "thumbnail": "assets/productos/mascarilla-capilar-250-g/argan-min.webp"
         },
         {
           "id": "aguacate",
           "label": "Aguacate",
+          "color": "#5c7f2a",
           "image": "assets/productos/mascarilla-capilar-250-g/aguacate.webp",
-          "thumbnail": "assets/productos/mascarilla-capilar-250-g/aguacate-min.webp",
-          "color": "#5c7f2a"
+          "thumbnail": "assets/productos/mascarilla-capilar-250-g/aguacate-min.webp"
         }
       ]
     },
@@ -794,30 +807,32 @@
       "hoverThumbnail": "assets/productos/desodorante-roll-on-50-ml/grupo-min.webp",
       "images": [
         "assets/productos/desodorante-roll-on-50-ml/neutro.webp",
-        "assets/productos/desodorante-roll-on-50-ml/grupo.webp"
+        "assets/productos/desodorante-roll-on-50-ml/grupo.webp",
+        "assets/productos/desodorante-roll-on-50-ml/aloe.webp",
+        "assets/productos/desodorante-roll-on-50-ml/lavanda.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "neutro",
           "label": "Sin aroma",
+          "color": "#8a94a6",
           "image": "assets/productos/desodorante-roll-on-50-ml/neutro.webp",
-          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/neutro-min.webp",
-          "color": "#8a94a6"
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/neutro-min.webp"
         },
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/desodorante-roll-on-50-ml/aloe.webp",
-          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/aloe-min.webp"
         },
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/desodorante-roll-on-50-ml/lavanda.webp",
-          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/desodorante-roll-on-50-ml/lavanda-min.webp"
         }
       ]
     },
@@ -863,6 +878,7 @@
       "brand": "Núa Botánica",
       "category": "barra",
       "price": 2490,
+      "compareAt": 2990,
       "rating": 0,
       "reviews": 0,
       "stock": 40,
@@ -893,24 +909,24 @@
       "hoverThumbnail": "assets/productos/desodorante-natural-en-barra-60-g/grupo-min.webp",
       "images": [
         "assets/productos/desodorante-natural-en-barra-60-g/carbon.webp",
-        "assets/productos/desodorante-natural-en-barra-60-g/grupo.webp"
+        "assets/productos/desodorante-natural-en-barra-60-g/grupo.webp",
+        "assets/productos/desodorante-natural-en-barra-60-g/coco.webp"
       ],
-      "compareAt": 2990,
       "variantName": "Aroma",
       "variants": [
         {
           "id": "carbon",
           "label": "Carbón activado",
+          "color": "#5fc4a6",
           "image": "assets/productos/desodorante-natural-en-barra-60-g/carbon.webp",
-          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/carbon-min.webp",
-          "color": "#5fc4a6"
+          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/carbon-min.webp"
         },
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/desodorante-natural-en-barra-60-g/coco.webp",
-          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/desodorante-natural-en-barra-60-g/coco-min.webp"
         }
       ]
     },
@@ -946,30 +962,32 @@
       "hoverThumbnail": "assets/productos/desodorante-en-spray-150-ml/grupo-min.webp",
       "images": [
         "assets/productos/desodorante-en-spray-150-ml/sport.webp",
-        "assets/productos/desodorante-en-spray-150-ml/grupo.webp"
+        "assets/productos/desodorante-en-spray-150-ml/grupo.webp",
+        "assets/productos/desodorante-en-spray-150-ml/menta.webp",
+        "assets/productos/desodorante-en-spray-150-ml/rosa.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "sport",
           "label": "Sport",
+          "color": "#5fb0e0",
           "image": "assets/productos/desodorante-en-spray-150-ml/sport.webp",
-          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/sport-min.webp",
-          "color": "#5fb0e0"
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/sport-min.webp"
         },
         {
           "id": "menta",
           "label": "Menta",
+          "color": "#2f9e83",
           "image": "assets/productos/desodorante-en-spray-150-ml/menta.webp",
-          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/menta-min.webp",
-          "color": "#2f9e83"
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/menta-min.webp"
         },
         {
           "id": "rosa",
           "label": "Rosa mosqueta",
+          "color": "#c85a6a",
           "image": "assets/productos/desodorante-en-spray-150-ml/rosa.webp",
-          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/rosa-min.webp",
-          "color": "#c85a6a"
+          "thumbnail": "assets/productos/desodorante-en-spray-150-ml/rosa-min.webp"
         }
       ]
     },
@@ -980,6 +998,7 @@
       "brand": "Núa Botánica",
       "category": "corporal",
       "price": 3290,
+      "compareAt": 3790,
       "rating": 0,
       "reviews": 0,
       "stock": 70,
@@ -1009,31 +1028,32 @@
       "hoverThumbnail": "assets/productos/crema-corporal-500-ml/grupo-min.webp",
       "images": [
         "assets/productos/crema-corporal-500-ml/coco.webp",
-        "assets/productos/crema-corporal-500-ml/grupo.webp"
+        "assets/productos/crema-corporal-500-ml/grupo.webp",
+        "assets/productos/crema-corporal-500-ml/avena.webp",
+        "assets/productos/crema-corporal-500-ml/rosa.webp"
       ],
-      "compareAt": 3790,
       "variantName": "Aroma",
       "variants": [
         {
           "id": "coco",
           "label": "Coco",
+          "color": "#a67c52",
           "image": "assets/productos/crema-corporal-500-ml/coco.webp",
-          "thumbnail": "assets/productos/crema-corporal-500-ml/coco-min.webp",
-          "color": "#a67c52"
+          "thumbnail": "assets/productos/crema-corporal-500-ml/coco-min.webp"
         },
         {
           "id": "avena",
           "label": "Avena y miel",
+          "color": "#b8893f",
           "image": "assets/productos/crema-corporal-500-ml/avena.webp",
-          "thumbnail": "assets/productos/crema-corporal-500-ml/avena-min.webp",
-          "color": "#b8893f"
+          "thumbnail": "assets/productos/crema-corporal-500-ml/avena-min.webp"
         },
         {
           "id": "rosa",
           "label": "Rosa mosqueta",
+          "color": "#c85a6a",
           "image": "assets/productos/crema-corporal-500-ml/rosa.webp",
-          "thumbnail": "assets/productos/crema-corporal-500-ml/rosa-min.webp",
-          "color": "#c85a6a"
+          "thumbnail": "assets/productos/crema-corporal-500-ml/rosa-min.webp"
         }
       ]
     },
@@ -1070,30 +1090,32 @@
       "hoverThumbnail": "assets/productos/crema-de-manos-75-ml/grupo-min.webp",
       "images": [
         "assets/productos/crema-de-manos-75-ml/aloe.webp",
-        "assets/productos/crema-de-manos-75-ml/grupo.webp"
+        "assets/productos/crema-de-manos-75-ml/grupo.webp",
+        "assets/productos/crema-de-manos-75-ml/karite.webp",
+        "assets/productos/crema-de-manos-75-ml/lavanda.webp"
       ],
       "variantName": "Aroma",
       "variants": [
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/crema-de-manos-75-ml/aloe.webp",
-          "thumbnail": "assets/productos/crema-de-manos-75-ml/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/aloe-min.webp"
         },
         {
           "id": "karite",
           "label": "Karité",
+          "color": "#b08a4f",
           "image": "assets/productos/crema-de-manos-75-ml/karite.webp",
-          "thumbnail": "assets/productos/crema-de-manos-75-ml/karite-min.webp",
-          "color": "#b08a4f"
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/karite-min.webp"
         },
         {
           "id": "lavanda",
           "label": "Lavanda",
+          "color": "#7f6bbd",
           "image": "assets/productos/crema-de-manos-75-ml/lavanda.webp",
-          "thumbnail": "assets/productos/crema-de-manos-75-ml/lavanda-min.webp",
-          "color": "#7f6bbd"
+          "thumbnail": "assets/productos/crema-de-manos-75-ml/lavanda-min.webp"
         }
       ]
     },
@@ -1134,23 +1156,24 @@
       "hoverThumbnail": "assets/productos/crema-facial-hidratante-50-g/grupo-min.webp",
       "images": [
         "assets/productos/crema-facial-hidratante-50-g/rosa.webp",
-        "assets/productos/crema-facial-hidratante-50-g/grupo.webp"
+        "assets/productos/crema-facial-hidratante-50-g/grupo.webp",
+        "assets/productos/crema-facial-hidratante-50-g/aloe.webp"
       ],
       "variantName": "Ingrediente",
       "variants": [
         {
           "id": "rosa",
           "label": "Rosa mosqueta",
+          "color": "#c85a6a",
           "image": "assets/productos/crema-facial-hidratante-50-g/rosa.webp",
-          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/rosa-min.webp",
-          "color": "#c85a6a"
+          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/rosa-min.webp"
         },
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/crema-facial-hidratante-50-g/aloe.webp",
-          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/crema-facial-hidratante-50-g/aloe-min.webp"
         }
       ]
     },
@@ -1161,6 +1184,7 @@
       "brand": "Núa Skin",
       "category": "facial",
       "price": 5490,
+      "compareAt": 6490,
       "rating": 0,
       "reviews": 0,
       "stock": 20,
@@ -1192,8 +1216,7 @@
       "images": [
         "assets/productos/serum-facial-vitamina-c-30-ml/unica.webp",
         "assets/productos/serum-facial-vitamina-c-30-ml/detalle.webp"
-      ],
-      "compareAt": 6490
+      ]
     },
     {
       "id": "p021",
@@ -1271,23 +1294,24 @@
       "hoverThumbnail": "assets/productos/afeitadora-de-4-hojas/grupo-min.webp",
       "images": [
         "assets/productos/afeitadora-de-4-hojas/verde.webp",
-        "assets/productos/afeitadora-de-4-hojas/grupo.webp"
+        "assets/productos/afeitadora-de-4-hojas/grupo.webp",
+        "assets/productos/afeitadora-de-4-hojas/azul.webp"
       ],
       "variantName": "Color",
       "variants": [
         {
           "id": "verde",
           "label": "Verde",
+          "color": "#7cbf3a",
           "image": "assets/productos/afeitadora-de-4-hojas/verde.webp",
-          "thumbnail": "assets/productos/afeitadora-de-4-hojas/verde-min.webp",
-          "color": "#7cbf3a"
+          "thumbnail": "assets/productos/afeitadora-de-4-hojas/verde-min.webp"
         },
         {
           "id": "azul",
           "label": "Azul",
+          "color": "#3f86c9",
           "image": "assets/productos/afeitadora-de-4-hojas/azul.webp",
-          "thumbnail": "assets/productos/afeitadora-de-4-hojas/azul-min.webp",
-          "color": "#3f86c9"
+          "thumbnail": "assets/productos/afeitadora-de-4-hojas/azul-min.webp"
         }
       ]
     },
@@ -1324,23 +1348,24 @@
       "hoverThumbnail": "assets/productos/afeitadora-clasica-de-seguridad/grupo-min.webp",
       "images": [
         "assets/productos/afeitadora-clasica-de-seguridad/plata.webp",
-        "assets/productos/afeitadora-clasica-de-seguridad/grupo.webp"
+        "assets/productos/afeitadora-clasica-de-seguridad/grupo.webp",
+        "assets/productos/afeitadora-clasica-de-seguridad/dorado.webp"
       ],
       "variantName": "Acabado",
       "variants": [
         {
           "id": "plata",
           "label": "Plata",
+          "color": "#c9cdd3",
           "image": "assets/productos/afeitadora-clasica-de-seguridad/plata.webp",
-          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/plata-min.webp",
-          "color": "#c9cdd3"
+          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/plata-min.webp"
         },
         {
           "id": "dorado",
           "label": "Dorado",
+          "color": "#c9a86a",
           "image": "assets/productos/afeitadora-clasica-de-seguridad/dorado.webp",
-          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/dorado-min.webp",
-          "color": "#c9a86a"
+          "thumbnail": "assets/productos/afeitadora-clasica-de-seguridad/dorado-min.webp"
         }
       ]
     },
@@ -1376,23 +1401,24 @@
       "hoverThumbnail": "assets/productos/espuma-de-afeitar-200-ml/grupo-min.webp",
       "images": [
         "assets/productos/espuma-de-afeitar-200-ml/menta.webp",
-        "assets/productos/espuma-de-afeitar-200-ml/grupo.webp"
+        "assets/productos/espuma-de-afeitar-200-ml/grupo.webp",
+        "assets/productos/espuma-de-afeitar-200-ml/aloe.webp"
       ],
       "variantName": "Tipo",
       "variants": [
         {
           "id": "menta",
           "label": "Menta",
+          "color": "#2f9e83",
           "image": "assets/productos/espuma-de-afeitar-200-ml/menta.webp",
-          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/menta-min.webp",
-          "color": "#2f9e83"
+          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/menta-min.webp"
         },
         {
           "id": "aloe",
           "label": "Piel sensible",
+          "color": "#5e9e2c",
           "image": "assets/productos/espuma-de-afeitar-200-ml/aloe.webp",
-          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/espuma-de-afeitar-200-ml/aloe-min.webp"
         }
       ]
     },
@@ -1467,23 +1493,24 @@
       "hoverThumbnail": "assets/productos/brocha-de-afeitar/grupo-min.webp",
       "images": [
         "assets/productos/brocha-de-afeitar/madera.webp",
-        "assets/productos/brocha-de-afeitar/grupo.webp"
+        "assets/productos/brocha-de-afeitar/grupo.webp",
+        "assets/productos/brocha-de-afeitar/negro.webp"
       ],
       "variantName": "Mango",
       "variants": [
         {
           "id": "madera",
           "label": "Madera",
+          "color": "#6b4426",
           "image": "assets/productos/brocha-de-afeitar/madera.webp",
-          "thumbnail": "assets/productos/brocha-de-afeitar/madera-min.webp",
-          "color": "#6b4426"
+          "thumbnail": "assets/productos/brocha-de-afeitar/madera-min.webp"
         },
         {
           "id": "negro",
           "label": "Negro",
+          "color": "#22252b",
           "image": "assets/productos/brocha-de-afeitar/negro.webp",
-          "thumbnail": "assets/productos/brocha-de-afeitar/negro-min.webp",
-          "color": "#22252b"
+          "thumbnail": "assets/productos/brocha-de-afeitar/negro-min.webp"
         }
       ]
     },
@@ -1523,37 +1550,40 @@
       "hoverThumbnail": "assets/productos/toalla-de-bano-70x140/grupo-min.webp",
       "images": [
         "assets/productos/toalla-de-bano-70x140/blanco.webp",
-        "assets/productos/toalla-de-bano-70x140/grupo.webp"
+        "assets/productos/toalla-de-bano-70x140/grupo.webp",
+        "assets/productos/toalla-de-bano-70x140/salvia.webp",
+        "assets/productos/toalla-de-bano-70x140/gris.webp",
+        "assets/productos/toalla-de-bano-70x140/azul.webp"
       ],
       "variantName": "Color",
       "variants": [
         {
           "id": "blanco",
           "label": "Blanco",
+          "color": "#ecece7",
           "image": "assets/productos/toalla-de-bano-70x140/blanco.webp",
-          "thumbnail": "assets/productos/toalla-de-bano-70x140/blanco-min.webp",
-          "color": "#ecece7"
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/blanco-min.webp"
         },
         {
           "id": "salvia",
           "label": "Verde salvia",
+          "color": "#7f9c72",
           "image": "assets/productos/toalla-de-bano-70x140/salvia.webp",
-          "thumbnail": "assets/productos/toalla-de-bano-70x140/salvia-min.webp",
-          "color": "#7f9c72"
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/salvia-min.webp"
         },
         {
           "id": "gris",
           "label": "Gris perla",
+          "color": "#8c929b",
           "image": "assets/productos/toalla-de-bano-70x140/gris.webp",
-          "thumbnail": "assets/productos/toalla-de-bano-70x140/gris-min.webp",
-          "color": "#8c929b"
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/gris-min.webp"
         },
         {
           "id": "azul",
           "label": "Azul petróleo",
+          "color": "#3f6b80",
           "image": "assets/productos/toalla-de-bano-70x140/azul.webp",
-          "thumbnail": "assets/productos/toalla-de-bano-70x140/azul-min.webp",
-          "color": "#3f6b80"
+          "thumbnail": "assets/productos/toalla-de-bano-70x140/azul-min.webp"
         }
       ]
     },
@@ -1588,30 +1618,32 @@
       "hoverThumbnail": "assets/productos/toalla-de-mano-50x90/grupo-min.webp",
       "images": [
         "assets/productos/toalla-de-mano-50x90/blanco.webp",
-        "assets/productos/toalla-de-mano-50x90/grupo.webp"
+        "assets/productos/toalla-de-mano-50x90/grupo.webp",
+        "assets/productos/toalla-de-mano-50x90/salvia.webp",
+        "assets/productos/toalla-de-mano-50x90/arena.webp"
       ],
       "variantName": "Color",
       "variants": [
         {
           "id": "blanco",
           "label": "Blanco",
+          "color": "#ecece7",
           "image": "assets/productos/toalla-de-mano-50x90/blanco.webp",
-          "thumbnail": "assets/productos/toalla-de-mano-50x90/blanco-min.webp",
-          "color": "#ecece7"
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/blanco-min.webp"
         },
         {
           "id": "salvia",
           "label": "Verde salvia",
+          "color": "#7f9c72",
           "image": "assets/productos/toalla-de-mano-50x90/salvia.webp",
-          "thumbnail": "assets/productos/toalla-de-mano-50x90/salvia-min.webp",
-          "color": "#7f9c72"
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/salvia-min.webp"
         },
         {
           "id": "arena",
           "label": "Arena",
+          "color": "#c4a87a",
           "image": "assets/productos/toalla-de-mano-50x90/arena.webp",
-          "thumbnail": "assets/productos/toalla-de-mano-50x90/arena-min.webp",
-          "color": "#c4a87a"
+          "thumbnail": "assets/productos/toalla-de-mano-50x90/arena-min.webp"
         }
       ]
     },
@@ -1622,6 +1654,7 @@
       "brand": "Núa Home",
       "category": "toallas-bano",
       "price": 11990,
+      "compareAt": 13990,
       "rating": 0,
       "reviews": 0,
       "stock": 15,
@@ -1648,8 +1681,7 @@
       "images": [
         "assets/productos/juego-de-3-toallas/unica.webp",
         "assets/productos/juego-de-3-toallas/detalle.webp"
-      ],
-      "compareAt": 13990
+      ]
     },
     {
       "id": "p030",
@@ -1683,30 +1715,32 @@
       "hoverThumbnail": "assets/productos/esponja-de-bano/grupo-min.webp",
       "images": [
         "assets/productos/esponja-de-bano/menta.webp",
-        "assets/productos/esponja-de-bano/grupo.webp"
+        "assets/productos/esponja-de-bano/grupo.webp",
+        "assets/productos/esponja-de-bano/rosa.webp",
+        "assets/productos/esponja-de-bano/lila.webp"
       ],
       "variantName": "Color",
       "variants": [
         {
           "id": "menta",
           "label": "Menta",
+          "color": "#8fd0c0",
           "image": "assets/productos/esponja-de-bano/menta.webp",
-          "thumbnail": "assets/productos/esponja-de-bano/menta-min.webp",
-          "color": "#8fd0c0"
+          "thumbnail": "assets/productos/esponja-de-bano/menta-min.webp"
         },
         {
           "id": "rosa",
           "label": "Rosa",
+          "color": "#f0a8b8",
           "image": "assets/productos/esponja-de-bano/rosa.webp",
-          "thumbnail": "assets/productos/esponja-de-bano/rosa-min.webp",
-          "color": "#f0a8b8"
+          "thumbnail": "assets/productos/esponja-de-bano/rosa-min.webp"
         },
         {
           "id": "lila",
           "label": "Lila",
+          "color": "#b8a6e0",
           "image": "assets/productos/esponja-de-bano/lila.webp",
-          "thumbnail": "assets/productos/esponja-de-bano/lila-min.webp",
-          "color": "#b8a6e0"
+          "thumbnail": "assets/productos/esponja-de-bano/lila-min.webp"
         }
       ]
     },
@@ -1742,23 +1776,24 @@
       "hoverThumbnail": "assets/productos/toallitas-humedas-80-unidades/grupo-min.webp",
       "images": [
         "assets/productos/toallitas-humedas-80-unidades/avena.webp",
-        "assets/productos/toallitas-humedas-80-unidades/grupo.webp"
+        "assets/productos/toallitas-humedas-80-unidades/grupo.webp",
+        "assets/productos/toallitas-humedas-80-unidades/aloe.webp"
       ],
       "variantName": "Tipo",
       "variants": [
         {
           "id": "avena",
           "label": "Avena",
+          "color": "#b8893f",
           "image": "assets/productos/toallitas-humedas-80-unidades/avena.webp",
-          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/avena-min.webp",
-          "color": "#b8893f"
+          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/avena-min.webp"
         },
         {
           "id": "aloe",
           "label": "Aloe vera",
+          "color": "#5e9e2c",
           "image": "assets/productos/toallitas-humedas-80-unidades/aloe.webp",
-          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/aloe-min.webp",
-          "color": "#5e9e2c"
+          "thumbnail": "assets/productos/toallitas-humedas-80-unidades/aloe-min.webp"
         }
       ]
     },
@@ -1794,30 +1829,32 @@
       "hoverThumbnail": "assets/productos/cepillo-dental-cerdas-suaves/grupo-min.webp",
       "images": [
         "assets/productos/cepillo-dental-cerdas-suaves/azul.webp",
-        "assets/productos/cepillo-dental-cerdas-suaves/grupo.webp"
+        "assets/productos/cepillo-dental-cerdas-suaves/grupo.webp",
+        "assets/productos/cepillo-dental-cerdas-suaves/verde.webp",
+        "assets/productos/cepillo-dental-cerdas-suaves/rosa.webp"
       ],
       "variantName": "Color",
       "variants": [
         {
           "id": "azul",
           "label": "Azul",
+          "color": "#3f86c9",
           "image": "assets/productos/cepillo-dental-cerdas-suaves/azul.webp",
-          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/azul-min.webp",
-          "color": "#3f86c9"
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/azul-min.webp"
         },
         {
           "id": "verde",
           "label": "Verde",
+          "color": "#6bbf3a",
           "image": "assets/productos/cepillo-dental-cerdas-suaves/verde.webp",
-          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/verde-min.webp",
-          "color": "#6bbf3a"
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/verde-min.webp"
         },
         {
           "id": "rosa",
           "label": "Rosa",
+          "color": "#e8789a",
           "image": "assets/productos/cepillo-dental-cerdas-suaves/rosa.webp",
-          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/rosa-min.webp",
-          "color": "#e8789a"
+          "thumbnail": "assets/productos/cepillo-dental-cerdas-suaves/rosa-min.webp"
         }
       ]
     },
@@ -1931,6 +1968,7 @@
       "brand": "Núa Botánica",
       "category": "packs",
       "price": 7990,
+      "compareAt": 9990,
       "rating": 0,
       "reviews": 0,
       "stock": 25,
@@ -1958,8 +1996,7 @@
       "images": [
         "assets/productos/kit-de-bano-relajante/unica.webp",
         "assets/productos/kit-de-bano-relajante/alterno.webp"
-      ],
-      "compareAt": 9990
+      ]
     },
     {
       "id": "p037",
@@ -1968,6 +2005,7 @@
       "brand": "Núa Men",
       "category": "packs",
       "price": 12990,
+      "compareAt": 15990,
       "rating": 0,
       "reviews": 0,
       "stock": 12,
@@ -1991,8 +2029,7 @@
       "images": [
         "assets/productos/kit-de-afeitado-clasico/unica.webp",
         "assets/productos/kit-de-afeitado-clasico/alterno.webp"
-      ],
-      "compareAt": 15990
+      ]
     },
     {
       "id": "p038",
@@ -2001,6 +2038,7 @@
       "brand": "Núa Botánica",
       "category": "packs",
       "price": 3990,
+      "compareAt": 4790,
       "rating": 0,
       "reviews": 0,
       "stock": 40,
@@ -2027,8 +2065,7 @@
       "images": [
         "assets/productos/kit-viajero/unica.webp",
         "assets/productos/kit-viajero/alterno.webp"
-      ],
-      "compareAt": 4790
+      ]
     }
   ]
 }
