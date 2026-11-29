@@ -4,17 +4,16 @@
  * @file Origen del catálogo que edita el panel.
  * Responsabilidad única: decidir de dónde se lee el catálogo al abrir el panel.
  *
- * Si el panel está conectado a GitHub, se lee directo del repositorio: GitHub
- * Pages tarda uno o dos minutos en actualizarse (y su CDN guarda copias unos
- * minutos más), así que leer del sitio publicado justo después de publicar
+ * Si el panel está conectado a GitHub, se lee directo de la rama principal del
+ * repositorio: el sitio (Cloudflare Pages o GitHub Pages) tarda uno o dos
+ * minutos en volver a desplegarse, así que leerlo justo después de publicar
  * podría traer la versión anterior y pisar los cambios recién hechos.
  * Si no está conectado, o GitHub falla, se lee el archivo del propio sitio.
  */
 
 import { loadCatalog, parseCatalog } from "../data/catalog-loader.js";
-import { createGitHubClient } from "./github/github-client.js";
 import { readGitHubConfig } from "./github/github-config.js";
-import { readSnapshot, readTextFile } from "./github/github-publisher.js";
+import { openRepository, readSnapshot, readTextFile } from "./github/github-publisher.js";
 
 /** @typedef {import("../data/catalog-loader.js").Catalog} Catalog */
 
@@ -24,6 +23,8 @@ import { readSnapshot, readTextFile } from "./github/github-publisher.js";
  * @property {"github" | "site"} source
  * @property {string | null} catalogSha  Versión en GitHub (null si se leyó del sitio).
  * @property {string | null} warning     Aviso para mostrar si GitHub falló.
+ * @property {import("./github/github-client.js").GitHubClient | null} client
+ *   Cliente ya abierto sobre la rama principal (null si no hay conexión).
  */
 
 const CATALOG_PATH = "data/catalogo.json";
@@ -39,7 +40,7 @@ export async function loadEditableCatalog() {
 
   if (config !== null) {
     try {
-      const client = createGitHubClient(config);
+      const { client } = await openRepository(config);
       const snapshot = await readSnapshot(client);
       const text = await readTextFile(client, snapshot, CATALOG_PATH);
       if (text !== null) {
@@ -48,6 +49,7 @@ export async function loadEditableCatalog() {
           source: "github",
           catalogSha: snapshot.files.get(CATALOG_PATH) ?? null,
           warning: null,
+          client,
         };
       }
       warning = "Tu repositorio aún no tiene data/catalogo.json: se abrió el de este sitio.";
@@ -59,5 +61,5 @@ export async function loadEditableCatalog() {
 
   // Parámetro de tiempo: evita copias en caché del navegador.
   const catalog = await loadCatalog(`${CATALOG_PATH}?t=${Date.now()}`);
-  return { catalog, source: "site", catalogSha: null, warning };
+  return { catalog, source: "site", catalogSha: null, warning, client: null };
 }

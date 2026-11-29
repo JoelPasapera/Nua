@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { base64ToText, bytesToBase64, gitBlobSha } from "../js/admin/github/git-blob.js";
-import { guessRepoFromLocation } from "../js/admin/github/github-config.js";
+import { guessRepoFromLocation, suggestedRepo } from "../js/admin/github/github-config.js";
 import { findOrphans, planPublish } from "../js/admin/github/publish-plan.js";
 
 /**
@@ -83,4 +83,9 @@ test("planPublish sube solo lo cambiado y borra lo que existe", () => {
 test("planPublish sin cambios no genera árbol", () => {
   const remote = new Map([["data/catalogo.json", "x"]]);
   assert.equal(planPublish(remote, [{ path: "data/catalogo.json", sha: "x" }], []).tree.length, 0);
+});
+
+test("suggestedRepo propone JoelPasapera/Nua fuera de GitHub Pages", () => {
+  assert.deepEqual(suggestedRepo({ hostname: "nua-35u.pages.dev", pathname: "/admin" }), { owner: "JoelPasapera", repo: "Nua" });
+  assert.deepEqual(suggestedRepo({ hostname: "joel.github.io", pathname: "/nua/admin.html" }), { owner: "joel", repo: "nua" });
 });

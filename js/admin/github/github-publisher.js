@@ -12,11 +12,12 @@
  * por publicación en el historial, fácil de deshacer desde GitHub.
  */
 
-import { GitHubError } from "./github-client.js";
+import { GitHubError, createGitHubClient } from "./github-client.js";
 import { base64ToText, bytesToBase64, gitBlobSha } from "./git-blob.js";
 import { planPublish } from "./publish-plan.js";
 
 /** @typedef {import("./github-client.js").GitHubClient} GitHubClient */
+/** @typedef {import("./github-config.js").GitHubConfig} GitHubConfig */
 
 /**
  * Foto instantánea de la rama publicada.
@@ -71,6 +72,19 @@ export async function inspectRepo(client) {
     canPush: repo.permissions?.push === true,
     isPrivate: repo.private,
   };
+}
+
+/**
+ * Abre el repositorio sobre su rama principal (la que el repositorio marque
+ * como predeterminada, normalmente "main"). Se consulta cada vez: si un día
+ * cambias la rama principal en GitHub, el panel la sigue sin configurar nada.
+ * @param {GitHubConfig} config
+ * @returns {Promise<{ client: GitHubClient, info: RepoInfo }>}
+ */
+export async function openRepository(config) {
+  // La rama aún no se conoce; la consulta del repositorio no la necesita.
+  const info = await inspectRepo(createGitHubClient({ ...config, branch: "" }));
+  return { client: createGitHubClient({ ...config, branch: info.defaultBranch }), info };
 }
 
 /**

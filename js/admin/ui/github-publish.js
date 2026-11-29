@@ -6,7 +6,8 @@
  * con un clic (fotos nuevas, catálogo y limpieza de fotos sin usar, todo en un
  * solo commit) y mostrar a qué repositorio está conectado el panel.
  *
- * Después, GitHub Pages actualiza la tienda por su cuenta en uno o dos minutos.
+ * Después, Cloudflare Pages (o GitHub Pages) vuelve a desplegar la tienda por
+ * su cuenta en uno o dos minutos.
  */
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
@@ -14,9 +15,8 @@ import { pluralize } from "../../lib/format.js";
 import { referencedImages, serializeCatalog } from "../catalog-serializer.js";
 import { pendingFilesIn } from "../image-store.js";
 import { gitBlobSha } from "../github/git-blob.js";
-import { createGitHubClient } from "../github/github-client.js";
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
-import { publishToGitHub, readSnapshot } from "../github/github-publisher.js";
+import { openRepository, publishToGitHub, readSnapshot } from "../github/github-publisher.js";
 import { findOrphans } from "../github/publish-plan.js";
 import { confirmAction } from "./confirm-dialog.js";
 import { openGitHubConnectDialog } from "./github-connect-dialog.js";
@@ -36,14 +36,12 @@ const CATALOG_PATH = "data/catalogo.json";
 const IMAGES_DIR = "assets/productos";
 
 /**
- * Dirección pública de la tienda en GitHub Pages, deducida del repositorio.
- * @param {import("../github/github-config.js").GitHubConfig} config
+ * Dirección pública de la tienda: la raíz del mismo sitio donde está el panel
+ * (https://nua-35u.pages.dev/admin → https://nua-35u.pages.dev/).
  * @returns {string}
  */
-function pagesUrl(config) {
-  const owner = config.owner.toLowerCase();
-  const userSite = `${owner}.github.io`;
-  return config.repo.toLowerCase() === userSite ? `https://${userSite}/` : `https://${userSite}/${config.repo}/`;
+function storeUrl() {
+  return new URL("./", location.href).href;
 }
 
 /**
@@ -83,7 +81,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     replaceChildren(info, [
       "Publica en ",
       el("a", { text: `${config.owner}/${config.repo}`, attrs: { href: `https://github.com/${config.owner}/${config.repo}`, target: "_blank", rel: "noopener" } }),
-      ` (rama ${config.branch}) · `,
+      " (rama principal) · ",
       el("button", { className: "link-button", text: "Cambiar", attrs: { type: "button" }, on: { click: () => void connect() } }),
       " · ",
       el("button", { className: "link-button", text: "Desconectar", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
@@ -146,7 +144,6 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       }
     }
 
-    const client = createGitHubClient(config);
     const state = admin.store.getState();
     const referenced = referencedImages(state.products);
     const catalogText = serializeCatalog(state.products, state.categories);
@@ -155,6 +152,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
 
     status.start("Conectando con GitHub…");
     try {
+      const { client } = await openRepository(config);
       const snapshot = await readSnapshot(client);
       if (!(await confirmOverwriteIfChanged(snapshot.files))) {
         status.finish();
@@ -187,7 +185,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}`, {
         tone: "success",
         durationMs: 9000,
-        action: { label: "Abrir tienda", onClick: () => window.open(pagesUrl(config), "_blank", "noopener") },
+        action: { label: "Abrir tienda", onClick: () => window.open(storeUrl(), "_blank", "noopener") },
       });
     } catch (error) {
       status.finish();

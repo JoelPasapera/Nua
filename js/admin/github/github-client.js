@@ -11,6 +11,11 @@
 
 /** @typedef {import("./github-config.js").GitHubConfig} GitHubConfig */
 
+/**
+ * Repositorio y rama con los que trabaja un cliente.
+ * @typedef {GitHubConfig & { branch: string }} GitHubTarget
+ */
+
 const API = "https://api.github.com";
 
 /** Error de la API con el código HTTP, para que quien llama decida qué hacer. */
@@ -34,9 +39,11 @@ export class GitHubError extends Error {
 
 /**
  * @typedef {Object} GitHubClient
- * @property {GitHubConfig} config
+ * @property {GitHubTarget} config
  * @property {<T>(path: string, options?: RequestOptions) => Promise<T>} request
  *   Llama a una ruta del repositorio: "" es el propio repositorio, "/git/trees" una subruta.
+ * @property {(path: string) => Promise<Blob>} downloadFile
+ *   Descarga un archivo de la rama tal cual (sirve también en repositorios privados).
  */
 
 /**
@@ -62,7 +69,7 @@ function explain(status, apiMessage) {
 }
 
 /**
- * @param {GitHubConfig} config
+ * @param {GitHubTarget} config
  * @returns {GitHubClient}
  */
 export function createGitHubClient(config) {
@@ -114,5 +121,26 @@ export function createGitHubClient(config) {
     return /** @type {Promise<T>} */ (response.json());
   }
 
-  return { config, request };
+  /**
+   * @param {string} path
+   * @returns {Promise<Blob>}
+   */
+  async function downloadFile(path) {
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    const ref = encodeURIComponent(config.branch);
+    const response = await fetch(`${API}${repoBase}/contents/${encodedPath}?ref=${ref}`, {
+      headers: {
+        Accept: "application/vnd.github.raw+json",
+        Authorization: `Bearer ${config.token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      throw new GitHubError(explain(response.status, response.statusText), response.status);
+    }
+    return response.blob();
+  }
+
+  return { config, request, downloadFile };
 }

@@ -16,7 +16,6 @@ import { initGitHubPublish } from "./ui/github-publish.js";
 import { initSavePanel } from "./ui/save-panel.js";
 import { initSaveShortcuts } from "./ui/save-shortcuts.js";
 import { initImageFallback } from "./ui/image-fallback.js";
-import { readGitHubConfig } from "./github/github-config.js";
 import { requireElement } from "../lib/dom.js";
 
 /**
@@ -39,7 +38,7 @@ async function main() {
   }
 
   // Antes de pintar la lista, para que las fotos recién publicadas no salgan rotas.
-  initImageFallback(readGitHubConfig());
+  initImageFallback(loaded.client);
 
   const admin = createAdminState(loaded.catalog);
   initProductList(admin, toast);

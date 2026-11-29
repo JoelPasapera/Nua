@@ -2,15 +2,15 @@
 
 /**
  * @file Diálogo para conectar el panel con el repositorio de GitHub.
- * Responsabilidad única: pedir usuario, repositorio y clave de acceso,
- * comprobar que funcionan y guardarlos en este navegador.
- * Se hace una sola vez por computadora.
+ * Responsabilidad única: pedir la clave de acceso, comprobar que puede
+ * publicar en el repositorio de la tienda y guardarla en este navegador.
+ * El repositorio ya viene puesto (JoelPasapera/Nua); solo se cambia si hace
+ * falta, dentro de «Usar otro repositorio». Se hace una vez por computadora.
  */
 
 import { el } from "../../lib/dom.js";
-import { createGitHubClient } from "../github/github-client.js";
-import { guessRepoFromLocation, readGitHubConfig, saveGitHubConfig } from "../github/github-config.js";
-import { inspectRepo } from "../github/github-publisher.js";
+import { readGitHubConfig, saveGitHubConfig, suggestedRepo } from "../github/github-config.js";
+import { openRepository } from "../github/github-publisher.js";
 
 /** @typedef {import("../github/github-config.js").GitHubConfig} GitHubConfig */
 
@@ -59,7 +59,7 @@ function tokenSteps() {
         " con tu cuenta iniciada.",
       ]),
       el("li", {}, ["En ", el("strong", { text: "Token name" }), " escribe «Panel Núa». En ", el("strong", { text: "Expiration" }), " elige la fecha más lejana que te deje."]),
-      el("li", {}, ["En ", el("strong", { text: "Repository access" }), " elige ", el("strong", { text: "Only select repositories" }), " y marca el repositorio de tu tienda."]),
+      el("li", {}, ["En ", el("strong", { text: "Repository access" }), " elige ", el("strong", { text: "Only select repositories" }), " y marca ", el("strong", { text: "Nua" }), "."]),
       el("li", {}, ["En ", el("strong", { text: "Permissions → Repository permissions → Contents" }), " elige ", el("strong", { text: "Read and write" }), "."]),
       el("li", {}, ["Pulsa ", el("strong", { text: "Generate token" }), ", cópialo y pégalo aquí abajo. GitHub no te lo volverá a mostrar."]),
     ]),
@@ -73,27 +73,39 @@ function tokenSteps() {
  */
 export function openGitHubConnectDialog() {
   const saved = readGitHubConfig();
-  const guess = guessRepoFromLocation(location);
+  const suggestion = suggestedRepo(location);
 
-  const ownerInput = textInput("owner", saved?.owner ?? guess?.owner ?? "", { required: true, placeholder: "tu-usuario" });
-  const repoInput = textInput("repo", saved?.repo ?? guess?.repo ?? "", { required: true, placeholder: "nombre-del-repositorio" });
+  const ownerInput = textInput("owner", saved?.owner ?? suggestion.owner, { required: true });
+  const repoInput = textInput("repo", saved?.repo ?? suggestion.repo, { required: true });
   const tokenInput = textInput("token", "", {
     type: "password",
     required: saved === null,
     placeholder: saved === null ? "github_pat_…" : "Déjalo vacío para mantener la clave actual",
   });
-  const branchInput = textInput("branch", saved?.branch ?? "", { placeholder: "Se detecta sola" });
+  const target = el("strong", { text: `${ownerInput.value}/${repoInput.value}` });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
   const submit = el("button", { className: "button", text: "Conectar", attrs: { type: "submit", value: "ok" } });
 
+  /** El texto del destino sigue a los campos si se cambia el repositorio. */
+  const refreshTarget = () => {
+    target.textContent = `${ownerInput.value.trim()}/${repoInput.value.trim()}`;
+  };
+  ownerInput.addEventListener("input", refreshTarget);
+  repoInput.addEventListener("input", refreshTarget);
+
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Conectar con tu repositorio", attrs: { id: "github-title" } }),
-    el("p", { text: "Así el panel publica tus cambios directo en GitHub y la tienda se actualiza sola. Solo se configura una vez en esta computadora." }),
+    el("p", {}, [
+      "El panel publicará tus cambios en ", target,
+      " (rama principal) y Cloudflare actualizará la tienda sola. Solo se configura una vez en esta computadora.",
+    ]),
     tokenSteps(),
-    field("Usuario de GitHub", ownerInput),
-    field("Repositorio", repoInput, "El nombre que aparece en la dirección del repositorio."),
     field("Clave de acceso (token)", tokenInput),
-    field("Rama", branchInput, "Opcional. Si la dejas vacía se usa la rama principal."),
+    el("details", { className: "github-steps" }, [
+      el("summary", { text: "Usar otro repositorio" }),
+      field("Usuario de GitHub", ownerInput),
+      field("Repositorio", repoInput),
+    ]),
     error,
     el("div", { className: "admin-confirm__actions" }, [
       el("button", { className: "button button--ghost", text: "Cancelar", attrs: { type: "button", value: "cancel" } }),
@@ -122,7 +134,6 @@ export function openGitHubConnectDialog() {
       const draft = {
         owner: ownerInput.value.trim(),
         repo: repoInput.value.trim().replace(/\.git$/, ""),
-        branch: branchInput.value.trim() === "" ? "main" : branchInput.value.trim(),
         token,
       };
       if (draft.owner === "" || draft.repo === "" || draft.token === "") {
@@ -134,12 +145,9 @@ export function openGitHubConnectDialog() {
       submit.textContent = "Comprobando…";
       error.textContent = "";
       try {
-        const info = await inspectRepo(createGitHubClient(draft));
+        const { info } = await openRepository(draft);
         if (!info.canPush) {
           throw new Error("La clave puede leer el repositorio pero no escribir en él. Al crearla, en «Contents» elige «Read and write».");
-        }
-        if (branchInput.value.trim() === "") {
-          draft.branch = info.defaultBranch;
         }
         saveGitHubConfig(draft);
         result = draft;

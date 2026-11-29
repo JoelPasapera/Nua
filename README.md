@@ -40,19 +40,19 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
 
 ## Panel de productos (admin.html): pon tus fotos y tus precios
 
-La tienda trae un panel para manejar el catálogo sin tocar código. Si la tienda está en GitHub Pages,
-el panel **publica directo en tu repositorio con un botón**: no hay que descargar nada ni subir
-archivos a mano.
+La tienda trae un panel para manejar el catálogo sin tocar código. El panel **publica directo en el
+repositorio [JoelPasapera/Nua](https://github.com/JoelPasapera/Nua), siempre en su rama principal**,
+y Cloudflare Pages vuelve a desplegar la tienda solo: no hay que descargar nada ni subir archivos a mano.
 
 ### Flujo de cada día
 
-1. Abre `https://TU-USUARIO.github.io/TU-REPOSITORIO/admin.html` en **Chrome o Edge** (también sirve
-   en Firefox o Safari para publicar en GitHub). Guárdalo en favoritos.
+1. Abre **https://nua-35u.pages.dev/admin** (guárdalo en favoritos). Sirve cualquier navegador de
+   computadora; Chrome o Edge si además quieres «Guardar en una carpeta».
 2. Edita: productos nuevos, fotos, precios, stock, ofertas, borrar lo que ya no vendes.
-3. Pulsa **Publicar en la tienda** (o `Ctrl` + `S`). En 1 o 2 minutos la tienda se actualiza sola.
+3. Pulsa **Publicar en la tienda** (o `Ctrl` + `S`). En 1 o 2 minutos Cloudflare actualiza la tienda.
 
-El panel siempre abre la última versión publicada (la lee directo de GitHub, sin esperar a que se
-actualice el sitio), así que puedes editar, publicar y seguir editando sin perder nada.
+El panel siempre abre la última versión publicada (la lee directo de GitHub, sin esperar a que
+Cloudflare termine de desplegar), así que puedes editar, publicar y seguir editando sin perder nada.
 
 ### Conectar con GitHub (una sola vez por computadora)
 
@@ -60,13 +60,15 @@ La primera vez que pulses **Publicar en la tienda** el panel te pedirá una clav
 
 1. Entra a <https://github.com/settings/personal-access-tokens/new> con tu cuenta.
 2. **Token name:** «Panel Núa». **Expiration:** la fecha más lejana que te deje.
-3. **Repository access:** *Only select repositories* → el repositorio de la tienda.
+3. **Repository access:** *Only select repositories* → **Nua**.
 4. **Permissions → Repository permissions → Contents:** *Read and write*.
-5. **Generate token**, cópialo y pégalo en el panel junto con tu usuario y el nombre del repositorio
-   (en GitHub Pages el panel los rellena solo).
+5. **Generate token**, cópialo y pégalo en el panel. El repositorio ya viene puesto; solo se cambia
+   en «Usar otro repositorio» si algún día mueves la tienda.
 
 La clave solo sirve para ese repositorio y se guarda únicamente en el navegador de esa computadora.
 Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar** junto al nombre del repositorio.
+Para que Cloudflare despliegue solo, el proyecto de Cloudflare Pages debe estar conectado a este
+repositorio y a su rama principal (es lo normal si lo creaste con «Connect to Git»).
 Si pierdes la computadora, bórrala desde la misma página de GitHub.
 
 ### Qué hace «Publicar»
@@ -110,7 +112,7 @@ del repositorio y úsalo en local con «Guardar en una carpeta».
 
 ## Marca
 
-- Logotipo vectorial: `assets/img/logo-hoja.svg` (el original está en `assets/img/logo-original.png`).
+- Logotipo vectorial, trazado del original (`assets/img/logo-original.jpg`): `logo-nua.svg` completo, `logo-hoja.svg` (solo las hojas) y `logo-palabra.svg` (solo «NÚA»). `logo-nua.png` es una versión de 2000 px con fondo transparente para redes o impresión.
 - Íconos de la app y de la pestaña generados a partir del mismo dibujo, sobre azul noche.
 - Colores, tipografía y contraste: ver `DESIGN.md`.
 

@@ -17,7 +17,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v8";
+const VERSION = "v9";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
@@ -81,7 +81,8 @@ async function networkFirst(request, fallbackKey) {
  * @returns {boolean}
  */
 function isAdmin(url) {
-  return url.pathname.endsWith("/admin.html") || url.pathname.includes("/js/admin/") || url.pathname.endsWith("/css/admin.css");
+  // Cloudflare Pages sirve el panel en /admin (sin .html).
+  return url.pathname.endsWith("/admin.html") || url.pathname.endsWith("/admin") || url.pathname.includes("/js/admin/") || url.pathname.endsWith("/css/admin.css");
 }
 
 /**

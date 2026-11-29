@@ -78,12 +78,19 @@
     text-decoration: none;
   }
 
+  /* Hoja y palabra del logotipo: altura fija, ancho según su proporción. */
+  .admin-brand__mark {
+    block-size: 2.4rem;
+    inline-size: auto;
+  }
+
   .admin-brand__name {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--color-accent);
+    block-size: 1.3rem;
+    inline-size: auto;
+  }
+
+  :root[data-theme="dark"] :is(.admin-brand__mark, .admin-brand__name) {
+    filter: brightness(1.3) saturate(1.1);
   }
 
   .admin-brand__tag {

@@ -3,27 +3,26 @@
 /**
  * @file Respaldo para fotos recién publicadas.
  * Responsabilidad única: si una foto del panel no carga desde el sitio (porque
- * GitHub Pages aún no terminó de actualizarse), pedirla directo al repositorio.
+ * Cloudflare o GitHub Pages aún no terminaron de desplegar), pedirla directo
+ * al repositorio y mostrarla.
  *
- * Se usa raw.githubusercontent.com, que sirve los archivos de la rama al
- * instante. Funciona con repositorios públicos, que es lo normal en GitHub
- * Pages gratuito; en uno privado simplemente no hay respaldo.
+ * Se descarga con la API de GitHub y la clave del panel, así que funciona
+ * igual con repositorios públicos y privados.
  */
 
-/** @typedef {import("../github/github-config.js").GitHubConfig} GitHubConfig */
+/** @typedef {import("../github/github-client.js").GitHubClient} GitHubClient */
 
 /** Solo las fotos de productos se buscan en el repositorio. */
 const PRODUCT_IMAGES = "assets/productos/";
 
 /**
- * @param {GitHubConfig | null} config
+ * @param {GitHubClient | null} client  Cliente sobre la rama principal, o null si no hay conexión.
  * @returns {void}
  */
-export function initImageFallback(config) {
-  if (config === null) {
+export function initImageFallback(client) {
+  if (client === null) {
     return;
   }
-  const base = `https://raw.githubusercontent.com/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/${encodeURIComponent(config.branch)}/`;
 
   // Los errores de carga de <img> no burbujean: se escuchan en fase de captura.
   document.addEventListener("error", (event) => {
@@ -35,8 +34,14 @@ export function initImageFallback(config) {
     if (!path.startsWith(PRODUCT_IMAGES)) {
       return;
     }
-    // Se marca antes de cambiar la fuente para no entrar en un bucle si también falla.
+    // Se marca antes de pedirla para no entrar en un bucle si también falla.
     image.dataset.fallbackTried = "true";
-    image.src = base + path.split("/").map(encodeURIComponent).join("/");
+    void client.downloadFile(path)
+      .then((blob) => {
+        image.src = URL.createObjectURL(blob);
+      })
+      .catch(() => {
+        // Si tampoco está en el repositorio, la foto se queda sin mostrar.
+      });
   }, true);
 }

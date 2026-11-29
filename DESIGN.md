@@ -11,7 +11,7 @@
 
 ## Paleta (oklch), tomada del logotipo
 
-El logotipo (`assets/img/logo-hoja.svg`, redibujado del original `assets/img/logo-original.png`)
+El logotipo (`assets/img/logo-hoja.svg`, trazado en vectores del original `assets/img/logo-original.jpg`)
 es una hoja verde dentro de un arco, sobre azul noche. La paleta sale de ahí.
 
 | Rol | Claro | Oscuro |
