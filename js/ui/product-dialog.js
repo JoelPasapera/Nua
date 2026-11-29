@@ -275,7 +275,7 @@ export function initProductDialog(ctx, cartCommands) {
       createStockNote(product),
       picker,
       el("div", { className: "product-detail__buy" }, [soldOut ? null : stepper.element, addButton, favoriteButton, createShareButton(ctx, product)]),
-      el("p", { className: "product-detail__desc", text: product.description }),
+      product.description.trim() === "" ? null : el("p", { className: "product-detail__desc", text: product.description }),
       createSpecs(product),
     ]);
 

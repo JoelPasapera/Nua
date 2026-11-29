@@ -33,10 +33,17 @@
 
     <div class="admin-save">
       <p class="admin-save__status mono" role="status" data-save-status>Cargando…</p>
-      <button class="button button--ghost" type="button" data-save-zip>Descargar ZIP</button>
-      <button class="button" type="button" data-save-folder>Guardar en la tienda</button>
+      <details class="admin-more">
+        <summary class="button button--ghost">Otras formas de guardar</summary>
+        <div class="admin-more__menu">
+          <button class="button button--ghost button--block" type="button" data-save-action data-save-folder>Guardar en una carpeta</button>
+          <button class="button button--ghost button--block" type="button" data-save-action data-save-zip>Descargar ZIP</button>
+          <p class="admin-more__note" data-folder-info></p>
+        </div>
+      </details>
+      <button class="button" type="button" data-save-action data-publish>Publicar en la tienda</button>
     </div>
-    <p class="admin-save__folder" data-folder-info></p>
+    <p class="admin-save__folder" data-github-info></p>
   </header>
 
   <main class="admin">
@@ -46,8 +53,8 @@
         <ol>
           <li>Elige un producto de la lista o pulsa <strong>Nuevo producto</strong>.</li>
           <li>Sube tus fotos, escribe el nombre, el precio y el stock. Los cambios se aplican al momento.</li>
-          <li>Pulsa <strong>Guardar en la tienda</strong> (o <kbd>Ctrl</kbd> + <kbd>S</kbd>). La primera vez elige la carpeta de la tienda.</li>
-          <li>Abre la tienda y recarga para ver los cambios. Luego sube la carpeta a tu hosting.</li>
+          <li>Pulsa <strong>Publicar en la tienda</strong> (o <kbd>Ctrl</kbd> + <kbd>S</kbd>). La primera vez te pedirá conectar tu repositorio de GitHub.</li>
+          <li>En 1 o 2 minutos la tienda se actualiza sola. Puedes seguir editando y volver a publicar cuando quieras.</li>
         </ol>
       </details>
 

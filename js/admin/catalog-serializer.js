@@ -142,7 +142,8 @@ export function serializeCatalog(products, categories) {
   const catalog = {
     version: 2,
     currency: "PEN",
-    updatedAt: new Date().toISOString(),
+    // Sin fecha de guardado: Git ya registra cuándo cambió cada versión, y así
+    // el mismo catálogo produce siempre el mismo archivo (publicar sin cambios no genera commits).
     categories,
     products: products.map(serializeProduct),
   };

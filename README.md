@@ -40,15 +40,46 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
 
 ## Panel de productos (admin.html): pon tus fotos y tus precios
 
-La tienda trae un panel para manejar el catálogo sin tocar código.
+La tienda trae un panel para manejar el catálogo sin tocar código. Si la tienda está en GitHub Pages,
+el panel **publica directo en tu repositorio con un botón**: no hay que descargar nada ni subir
+archivos a mano.
 
-### Primera vez
+### Flujo de cada día
 
-1. Abre una terminal en la carpeta de la tienda y ejecuta `npm start` (o `python -m http.server 8080`).
-2. Entra a **http://localhost:8080/admin.html** con **Chrome o Edge** en la computadora.
-3. Si vas a usar solo tus productos: pulsa **Vaciar catálogo** (abajo a la izquierda). Si quieres
-   conservar alguno de ejemplo, pulsa al menos **Quitar valoraciones de ejemplo**: las estrellas de
-   ejemplo no son de clientes reales.
+1. Abre `https://TU-USUARIO.github.io/TU-REPOSITORIO/admin.html` en **Chrome o Edge** (también sirve
+   en Firefox o Safari para publicar en GitHub). Guárdalo en favoritos.
+2. Edita: productos nuevos, fotos, precios, stock, ofertas, borrar lo que ya no vendes.
+3. Pulsa **Publicar en la tienda** (o `Ctrl` + `S`). En 1 o 2 minutos la tienda se actualiza sola.
+
+El panel siempre abre la última versión publicada (la lee directo de GitHub, sin esperar a que se
+actualice el sitio), así que puedes editar, publicar y seguir editando sin perder nada.
+
+### Conectar con GitHub (una sola vez por computadora)
+
+La primera vez que pulses **Publicar en la tienda** el panel te pedirá una clave de acceso:
+
+1. Entra a <https://github.com/settings/personal-access-tokens/new> con tu cuenta.
+2. **Token name:** «Panel Núa». **Expiration:** la fecha más lejana que te deje.
+3. **Repository access:** *Only select repositories* → el repositorio de la tienda.
+4. **Permissions → Repository permissions → Contents:** *Read and write*.
+5. **Generate token**, cópialo y pégalo en el panel junto con tu usuario y el nombre del repositorio
+   (en GitHub Pages el panel los rellena solo).
+
+La clave solo sirve para ese repositorio y se guarda únicamente en el navegador de esa computadora.
+Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar** junto al nombre del repositorio.
+Si pierdes la computadora, bórrala desde la misma página de GitHub.
+
+### Qué hace «Publicar»
+
+- Revisa que no falte nada (nombre, precio, foto, categoría) y te lleva al producto incompleto.
+- Sube **solo lo que cambió**: un cambio de precio sube un único archivo; una foto nueva, esa foto.
+- Guarda todo en **un solo commit** («Panel: actualiza el catálogo…»): o entra todo o no entra nada,
+  así la tienda nunca queda a medias.
+- **Quita las fotos que ya no usa ningún producto.** Siguen en el historial de GitHub por si las
+  necesitas (en el repositorio: *Commits* → el commit → *Browse files*).
+- Si alguien cambió el catálogo en GitHub desde que abriste el panel (otra computadora, una edición
+  a mano), te pregunta antes de reemplazarlo.
+- Para **deshacer** una publicación: en GitHub abre el commit y usa *Revert*, o edita y vuelve a publicar.
 
 ### Añadir o editar un producto
 
@@ -58,27 +89,24 @@ La tienda trae un panel para manejar el catálogo sin tocar código.
   La primera es la principal; cambia el orden con las flechas o con «Hacer principal».
 - **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
   **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
-- **Unidades disponibles:** con 0 aparece como agotado y no se puede comprar.
+- **Unidades disponibles:** con 0 aparece como agotado.
 - **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
   cada uno, marca un color de muestra si quieres y elige su foto.
 - **Categoría:** elige una o crea otra con «Nueva categoría».
 
-Los cambios se aplican al momento en el panel; la tienda no cambia hasta que guardas.
+### Otras formas de guardar (sin GitHub)
 
-### Guardar
+En el menú **Otras formas de guardar**:
 
-- **Guardar en la tienda** (o `Ctrl` + `S`): la primera vez elige la **carpeta de la tienda** (la que
-  tiene `index.html`). El panel escribe ahí `data/catalogo.json` y las fotos nuevas en
-  `assets/productos/`, y ofrece borrar las fotos que ya no usa ningún producto. Recarga la tienda
-  (http://localhost:8080) para ver los cambios.
-- **Descargar ZIP** (Firefox, Safari o si prefieres): descomprímelo **dentro** de la carpeta de la
-  tienda y acepta reemplazar los archivos.
+- **Guardar en una carpeta** (Chrome o Edge): escribe en la carpeta de la tienda de tu computadora,
+  útil si trabajas con el repositorio clonado o en local (`npm start` → http://localhost:8080/admin.html).
+- **Descargar ZIP:** descomprímelo dentro de la carpeta de la tienda y acepta reemplazar los archivos.
 
-### Publicar
+### Seguridad
 
-Sube la carpeta de la tienda a tu hosting (GitHub Pages, Cloudflare Pages, Netlify) como siempre.
-El panel no puede cambiar nada en internet: solo escribe en tu computadora. Aun así puedes no subir
-`admin.html` ni `js/admin/` si no quieres que se vea; la tienda funciona sin ellos.
+Cualquiera que conozca la dirección puede abrir `admin.html`, pero sin tu clave no puede publicar
+nada. La clave nunca se sube al repositorio. Si prefieres que el panel no esté en internet, bórralo
+del repositorio y úsalo en local con «Guardar en una carpeta».
 
 ## Marca
 
@@ -172,6 +200,13 @@ js/
     image-processor.js · image-worker.js  fotos a WebP 800/360 px en un Worker
     image-store.js         fotos nuevas pendientes de guardar
     project-folder.js      escritura en la carpeta (File System Access API)
+    catalog-source.js      de dónde se lee el catálogo (GitHub o el propio sitio)
+    github/                publicación en GitHub sin dependencias
+      git-blob.js          sha de Git y base64 (subir solo lo que cambió)
+      github-config.js     conexión guardada en el navegador
+      github-client.js     cliente REST mínimo con errores en español
+      github-publisher.js  blobs → árbol → commit → rama (atómico, con reintento)
+      publish-plan.js      qué subir y qué borrar (funciones puras)
     zip-writer.js          creador de ZIP propio (CRC-32, sin dependencias)
     ui/                    lista, formulario, fotos, variantes, características, guardado
     search-box.js · filters-panel.js · catalog-toolbar.js · product-grid.js
@@ -189,11 +224,11 @@ devuelva la misma forma que `data/catalogo.json`).
 ## Pruebas y tipos
 
 ```bash
-npm test             # 42 pruebas unitarias del dominio con node:test (sin instalar nada)
+npm test             # 50 pruebas unitarias del dominio con node:test (sin instalar nada)
 npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
 ```
 
-Las pruebas (`tests/`) cubren el panel (slugs, ZIP, validación y escritura del catálogo), el árbol de prefijos, la búsqueda, el árbol de categorías, los filtros y
+Las pruebas (`tests/`) cubren el panel (slugs, ZIP, validación y escritura del catálogo, sha de Git comparado con `git hash-object`, plan de publicación), el árbol de prefijos, la búsqueda, el árbol de categorías, los filtros y
 el orden, la URL, «Mi lista» (operaciones, total y texto para compartir). Requieren Node 22 o superior.
 
 ## Sin conexión (service worker)

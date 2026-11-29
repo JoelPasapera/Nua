@@ -127,6 +127,89 @@
     display: none;
   }
 
+  /* Menú «Otras formas de guardar»: secundario, para no competir con Publicar. */
+  .admin-more {
+    position: relative;
+  }
+
+  .admin-more > summary {
+    list-style: none;
+  }
+
+  .admin-more > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-more__menu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline-end: 0;
+    z-index: 20;
+    display: grid;
+    gap: var(--space-3xs);
+    inline-size: min(18rem, 80vw);
+    padding: var(--space-2xs);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    box-shadow: 0 12px 28px -12px oklch(0.2 0.02 260 / 0.35);
+  }
+
+  @media (width < 40rem) {
+    /* En el celular la acción principal va primero y el menú se abre hacia la derecha. */
+    .admin-save [data-publish] {
+      order: -1;
+    }
+
+    .admin-more__menu {
+      inset-inline: 0 auto;
+    }
+  }
+
+  .admin-more__note {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .admin-more__note:empty {
+    display: none;
+  }
+
+  .admin-save__status[data-state="busy"] {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  /* Diálogo de conexión con GitHub. */
+  .admin-confirm--wide {
+    inline-size: min(36rem, calc(100vw - 2rem));
+  }
+
+  .github-steps {
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--color-surface-sunken);
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    font-size: var(--step--1);
+  }
+
+  .github-steps > summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .github-steps ol {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block: var(--space-2xs);
+    padding-inline-start: 1.25rem;
+    list-style: decimal;
+  }
+
+  .github-steps__note {
+    color: var(--color-text-muted);
+  }
+
   @media (width < 40rem) {
     .admin-header {
       grid-template-columns: 1fr;

@@ -6,15 +6,18 @@
  * arrancar sus módulos de interfaz.
  */
 
-import { loadCatalog } from "../data/catalog-loader.js";
 import { initToaster } from "../ui/toast.js";
 import { createAdminState } from "./admin-state.js";
+import { loadEditableCatalog } from "./catalog-source.js";
 import { initProductList } from "./ui/product-list.js";
 import { initProductForm } from "./ui/product-form.js";
+import { createSaveStatus } from "./ui/save-status.js";
+import { initGitHubPublish } from "./ui/github-publish.js";
 import { initSavePanel } from "./ui/save-panel.js";
+import { initSaveShortcuts } from "./ui/save-shortcuts.js";
+import { initImageFallback } from "./ui/image-fallback.js";
+import { readGitHubConfig } from "./github/github-config.js";
 import { requireElement } from "../lib/dom.js";
-
-const CATALOG_URL = "data/catalogo.json";
 
 /**
  * @returns {Promise<void>}
@@ -22,24 +25,36 @@ const CATALOG_URL = "data/catalogo.json";
 async function main() {
   const toast = initToaster();
 
-  /** @type {import("../data/catalog-loader.js").Catalog} */
-  let catalog;
+  /** @type {import("./catalog-source.js").LoadedCatalog} */
+  let loaded;
   try {
-    // no-store: el panel siempre debe editar la última versión guardada.
-    catalog = await loadCatalog(`${CATALOG_URL}?t=${Date.now()}`);
+    loaded = await loadEditableCatalog();
   } catch (error) {
     const editor = requireElement("[data-editor]", HTMLElement);
     const isFile = location.protocol === "file:";
     editor.textContent = isFile
-      ? "Abre el panel desde un servidor local (por ejemplo, npm start) para que pueda leer el catálogo."
+      ? "Abre el panel desde un servidor local (por ejemplo, npm start) o desde tu sitio publicado para que pueda leer el catálogo."
       : `No se pudo cargar el catálogo: ${error instanceof Error ? error.message : String(error)}`;
     return;
   }
 
-  const admin = createAdminState(catalog);
+  // Antes de pintar la lista, para que las fotos recién publicadas no salgan rotas.
+  initImageFallback(readGitHubConfig());
+
+  const admin = createAdminState(loaded.catalog);
   initProductList(admin, toast);
   initProductForm(admin, toast);
-  initSavePanel(admin, toast);
+
+  const status = createSaveStatus(admin);
+  const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });
+  const local = initSavePanel(admin, toast, status);
+
+  // Ctrl + S publica si hay conexión con GitHub; si no, guarda en carpeta o ZIP.
+  initSaveShortcuts(admin, () => (github.isConnected() ? github.publish() : local.saveDefault()));
+
+  if (loaded.warning !== null) {
+    toast.show(loaded.warning, { tone: "warning", durationMs: 12000 });
+  }
   document.documentElement.dataset.ready = "true";
 }
 

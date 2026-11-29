@@ -121,3 +121,17 @@ test("una URL manipulada nunca produce un estado inválido", () => {
   assert.equal(parsed.sort, "relevance");
   assert.equal(parsed.priceMin, null);
 });
+
+test("el catálogo acepta productos sin descripción (el panel lo permite)", async () => {
+  const { parseCatalog } = await import("../js/data/catalog-loader.js");
+  const catalog = parseCatalog({
+    categories: [{ id: "jabones", name: "Jabones" }],
+    products: [{
+      id: "p001", slug: "jabon", name: "Jabón", brand: "Núa", category: "jabones",
+      price: 1450, stock: 3, rating: 0, reviews: 0, createdAt: "2026-11-29",
+      description: "", images: ["assets/productos/jabon/a.webp"], tags: [],
+    }],
+  });
+  assert.equal(catalog.products.length, 1);
+  assert.equal(catalog.products[0].description, "");
+});

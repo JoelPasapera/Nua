@@ -50,6 +50,23 @@ function requireString(record, key) {
 }
 
 /**
+ * Texto que puede venir vacío (por ejemplo, un producto aún sin descripción).
+ * @param {Record<string, unknown>} record
+ * @param {string} key
+ * @returns {string}
+ */
+function optionalString(record, key) {
+  const value = record[key];
+  if (value === undefined || value === null) {
+    return "";
+  }
+  if (typeof value !== "string") {
+    throw new Error(`"${key}" debe ser un texto`);
+  }
+  return value;
+}
+
+/**
  * @param {Record<string, unknown>} record
  * @param {string} key
  * @param {number} min
@@ -180,7 +197,7 @@ function parseProduct(raw, categoryIds) {
     stock: Math.round(requireNumber(raw, "stock", 0)),
     createdAt: requireString(raw, "createdAt"),
     tags: readStringArray(raw, "tags"),
-    description: requireString(raw, "description"),
+    description: optionalString(raw, "description"),
     specs: parseSpecs(raw.specs),
     thumbnail: typeof raw.thumbnail === "string" ? raw.thumbnail : images[0],
     images,
@@ -216,6 +233,17 @@ export async function loadCatalog(url) {
 
   /** @type {unknown} */
   const data = await response.json();
+  return parseCatalog(data);
+}
+
+/**
+ * Valida y normaliza un catálogo ya leído como JSON, venga de donde venga
+ * (el propio sitio o la API de GitHub en el panel).
+ * @param {unknown} data
+ * @returns {Catalog}
+ * @throws {Error} si la estructura general es inválida.
+ */
+export function parseCatalog(data) {
   if (!isRecord(data) || !Array.isArray(data.categories) || !Array.isArray(data.products)) {
     throw new Error("El catálogo no tiene las listas «categories» y «products».");
   }

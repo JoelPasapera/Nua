@@ -1,0 +1,213 @@
+// @ts-check
+
+/**
+ * @file Publicación en GitHub.
+ * Responsabilidad única: leer el estado actual del repositorio y guardar todos
+ * los cambios del panel en un solo commit.
+ *
+ * Se usa la «Git Data API» (blobs → árbol → commit → mover la rama) en lugar de
+ * subir archivo por archivo: así la publicación es atómica. O entra todo
+ * (fotos y catálogo) o no entra nada, y la tienda nunca queda a medias con un
+ * catálogo que apunta a fotos que aún no existen. Además deja un solo commit
+ * por publicación en el historial, fácil de deshacer desde GitHub.
+ */
+
+import { GitHubError } from "./github-client.js";
+import { base64ToText, bytesToBase64, gitBlobSha } from "./git-blob.js";
+import { planPublish } from "./publish-plan.js";
+
+/** @typedef {import("./github-client.js").GitHubClient} GitHubClient */
+
+/**
+ * Foto instantánea de la rama publicada.
+ * @typedef {Object} RepoSnapshot
+ * @property {string} commitSha
+ * @property {string} treeSha
+ * @property {Map<string, string>} files  Ruta → sha de cada archivo.
+ */
+
+/**
+ * @typedef {Object} RepoInfo
+ * @property {string} defaultBranch
+ * @property {boolean} canPush
+ * @property {boolean} isPrivate
+ */
+
+/**
+ * @typedef {Object} FileToPublish
+ * @property {string} path
+ * @property {Blob} data
+ */
+
+/**
+ * @typedef {Object} PublishRequest
+ * @property {FileToPublish[]} files       Todo lo que debe quedar en el repositorio.
+ * @property {(snapshot: RepoSnapshot) => string[]} chooseDeletions
+ *   Decide qué borrar mirando el estado real de la rama (se vuelve a llamar si hay que reintentar).
+ * @property {string} message              Mensaje del commit.
+ * @property {(text: string) => void} [onProgress]
+ */
+
+/**
+ * @typedef {Object} PublishResult
+ * @property {string | null} commitSha  null si no había nada que cambiar.
+ * @property {number} uploaded
+ * @property {number} deleted
+ */
+
+/** Veces que se reintenta si la rama avanzó mientras se publicaba. */
+const MAX_ATTEMPTS = 3;
+
+/**
+ * Comprueba que el repositorio existe y que la clave puede escribir en él.
+ * @param {GitHubClient} client
+ * @returns {Promise<RepoInfo>}
+ */
+export async function inspectRepo(client) {
+  /** @type {{ default_branch: string, private: boolean, permissions?: { push?: boolean } }} */
+  const repo = await client.request("");
+  return {
+    defaultBranch: repo.default_branch,
+    canPush: repo.permissions?.push === true,
+    isPrivate: repo.private,
+  };
+}
+
+/**
+ * Lee la rama: su último commit y la lista completa de archivos.
+ * @param {GitHubClient} client
+ * @returns {Promise<RepoSnapshot>}
+ */
+export async function readSnapshot(client) {
+  const branch = encodeURIComponent(client.config.branch);
+
+  /** @type {{ object: { sha: string } }} */
+  const ref = await client.request(`/git/ref/heads/${branch}`);
+  /** @type {{ tree: { sha: string } }} */
+  const commit = await client.request(`/git/commits/${ref.object.sha}`);
+  /** @type {{ truncated: boolean, tree: Array<{ path: string, type: string, sha: string }> }} */
+  const tree = await client.request(`/git/trees/${commit.tree.sha}?recursive=1`);
+
+  if (tree.truncated) {
+    // Solo pasa con repositorios de más de 100 000 archivos; una tienda nunca llega ahí.
+    throw new GitHubError("El repositorio es demasiado grande para leerlo de una vez.", 0);
+  }
+
+  /** @type {Map<string, string>} */
+  const files = new Map();
+  for (const entry of tree.tree) {
+    if (entry.type === "blob") {
+      files.set(entry.path, entry.sha);
+    }
+  }
+  return { commitSha: ref.object.sha, treeSha: commit.tree.sha, files };
+}
+
+/**
+ * Lee un archivo de texto tal como está en la rama (sin esperar a GitHub Pages).
+ * @param {GitHubClient} client
+ * @param {RepoSnapshot} snapshot
+ * @param {string} path
+ * @returns {Promise<string | null>} null si el archivo no existe.
+ */
+export async function readTextFile(client, snapshot, path) {
+  const sha = snapshot.files.get(path);
+  if (sha === undefined) {
+    return null;
+  }
+  /** @type {{ content: string, encoding: string }} */
+  const blob = await client.request(`/git/blobs/${sha}`);
+  return blob.encoding === "base64" ? base64ToText(blob.content) : blob.content;
+}
+
+/**
+ * Sube un archivo y comprueba que GitHub le dio el mismo identificador calculado aquí.
+ * @param {GitHubClient} client
+ * @param {Uint8Array} bytes
+ * @param {string} expectedSha
+ * @returns {Promise<void>}
+ */
+async function uploadBlob(client, bytes, expectedSha) {
+  /** @type {{ sha: string }} */
+  const created = await client.request("/git/blobs", {
+    method: "POST",
+    body: { content: bytesToBase64(bytes), encoding: "base64" },
+  });
+  if (created.sha !== expectedSha) {
+    throw new GitHubError("Un archivo llegó dañado a GitHub. Vuelve a publicar.", 0);
+  }
+}
+
+/**
+ * Publica todos los cambios en un solo commit.
+ * Si alguien más movió la rama mientras tanto (otra computadora, una edición
+ * en la web de GitHub), se vuelve a leer y se reintenta sin pisar su commit.
+ * @param {GitHubClient} client
+ * @param {PublishRequest} request
+ * @returns {Promise<PublishResult>}
+ */
+export async function publishToGitHub(client, request) {
+  const progress = request.onProgress ?? (() => {});
+
+  progress("Preparando archivos…");
+  /** @type {Array<{ path: string, sha: string, bytes: Uint8Array }>} */
+  const local = [];
+  for (const file of request.files) {
+    const bytes = new Uint8Array(await file.data.arrayBuffer());
+    local.push({ path: file.path, sha: await gitBlobSha(bytes), bytes });
+  }
+  const bytesBySha = new Map(local.map((file) => [file.sha, file.bytes]));
+
+  /** Blobs ya subidos en un intento anterior: no se repiten. */
+  /** @type {Set<string>} */
+  const uploadedShas = new Set();
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    progress("Leyendo tu repositorio…");
+    const snapshot = await readSnapshot(client);
+    const plan = planPublish(snapshot.files, local, request.chooseDeletions(snapshot));
+
+    if (plan.tree.length === 0) {
+      return { commitSha: null, uploaded: 0, deleted: 0 };
+    }
+
+    const pending = plan.uploads.filter((file) => !uploadedShas.has(file.sha));
+    for (let i = 0; i < pending.length; i += 1) {
+      progress(`Subiendo ${i + 1} de ${pending.length}…`);
+      const bytes = bytesBySha.get(pending[i].sha);
+      if (bytes === undefined) {
+        throw new Error(`Falta el contenido de ${pending[i].path}.`);
+      }
+      await uploadBlob(client, bytes, pending[i].sha);
+      uploadedShas.add(pending[i].sha);
+    }
+
+    progress("Guardando la versión…");
+    /** @type {{ sha: string }} */
+    const tree = await client.request("/git/trees", {
+      method: "POST",
+      body: { base_tree: snapshot.treeSha, tree: plan.tree },
+    });
+    /** @type {{ sha: string }} */
+    const commit = await client.request("/git/commits", {
+      method: "POST",
+      body: { message: request.message, tree: tree.sha, parents: [snapshot.commitSha] },
+    });
+
+    try {
+      // force: false → si la rama avanzó, GitHub responde 422 y se reintenta.
+      await client.request(`/git/refs/heads/${encodeURIComponent(client.config.branch)}`, {
+        method: "PATCH",
+        body: { sha: commit.sha, force: false },
+      });
+      return { commitSha: commit.sha, uploaded: plan.uploads.length, deleted: plan.deletions.length };
+    } catch (error) {
+      const branchMoved = error instanceof GitHubError && error.status === 422;
+      if (!branchMoved || attempt === MAX_ATTEMPTS) {
+        throw error;
+      }
+    }
+  }
+
+  throw new GitHubError("No se pudo publicar porque el repositorio cambió varias veces seguidas. Inténtalo de nuevo.", 0);
+}
