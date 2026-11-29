@@ -99,6 +99,29 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
   cada uno, marca un color de muestra si quieres y elige su foto.
 - **Categoría:** elige una o crea otra con «Nueva categoría».
 
+### Compartir productos con foto y precio
+
+El botón **Compartir** de cada producto da un enlace `https://nua-35u.pages.dev/p/<producto>`. Al
+pegarlo en WhatsApp, Facebook o Instagram aparece una **tarjeta con la foto, el nombre, el precio y la
+oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
+
+- Las tarjetas (JPEG de 1200×630, unos 45 KB) las dibuja el panel **al publicar**, con el nombre y el
+  precio de ese momento; se guardan junto a las fotos como `compartir-<id>.jpg`.
+- La página `/p/…` la sirve una función de Cloudflare (`functions/p/[slug].js`) leyendo el catálogo
+  publicado: un cambio de precio se refleja en unos minutos. También trae datos de producto para Google.
+- La tienda publica `sitemap.xml` y `robots.txt` para los buscadores.
+- WhatsApp guarda la vista previa de un enlace por un tiempo: si cambias el precio y vuelves a compartir
+  el mismo enlace al mismo chat, puede mostrarse la tarjeta anterior durante un rato.
+
+### Catálogo en PDF o imágenes
+
+En el panel, **Catálogo PDF o imágenes** arma un catálogo con tus productos, fotos y precios actuales:
+
+- **PDF (A4):** para mandar por WhatsApp o imprimir. Cada producto del PDF es un enlace a su página en
+  la tienda, y el pie de cada página abre un chat de WhatsApp contigo.
+- **Imágenes 1080×1350:** seis productos por imagen, para estados y publicaciones (se descargan en un ZIP).
+- Eliges qué departamentos entran y si incluir los agotados. Se genera en tu navegador, sin subir nada.
+
 ### WhatsApp y Yape
 
 En el panel, **WhatsApp y pagos** (barra lateral) cambia el número que recibe los pedidos, el celular
@@ -260,6 +283,8 @@ js/
       github-publisher.js  blobs → árbol → commit → rama (atómico, con reintento)
       publish-plan.js      qué subir y qué borrar (funciones puras)
     zip-writer.js          creador de ZIP propio (CRC-32, sin dependencias)
+    media/                 imágenes dibujadas en canvas: tarjetas para compartir, carga de fotos, texto
+    catalog-export/        catálogo PDF o imágenes: distribución, dibujo y escritor de PDF propio
     ui/                    lista, formulario, fotos, variantes, características, guardado
     search-box.js · filters-panel.js · catalog-toolbar.js · product-grid.js
     pagination.js · product-dialog.js · cart-drawer.js
@@ -276,7 +301,7 @@ devuelva la misma forma que `data/catalogo.json`).
 ## Pruebas y tipos
 
 ```bash
-npm test             # 63 pruebas unitarias del dominio con node:test (sin instalar nada)
+npm test             # 73 pruebas unitarias del dominio con node:test (sin instalar nada)
 npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
 ```
 

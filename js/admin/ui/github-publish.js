@@ -14,6 +14,7 @@ import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { pluralize } from "../../lib/format.js";
 import { referencedFiles, serializeCatalog } from "../catalog-serializer.js";
 import { serializeSettings } from "../../data/store-settings.js";
+import { buildShareCards } from "../media/share-cards.js";
 import { pendingFilesIn } from "../image-store.js";
 import { gitBlobSha } from "../github/git-blob.js";
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
@@ -145,13 +146,15 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     }
 
     const state = admin.store.getState();
-    const referenced = referencedFiles(state.products, state.settings);
-    const catalogText = serializeCatalog(state.products, state.categories);
-    const catalogBlob = new Blob([catalogText], { type: "application/json" });
-    const photos = pendingFilesIn(referenced);
-
-    status.start("Conectando con GitHub…");
+    status.start("Preparando las tarjetas para compartir…");
     try {
+      const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+      const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
+      const catalogText = serializeCatalog(state.products, state.categories, cards.paths);
+      const catalogBlob = new Blob([catalogText], { type: "application/json" });
+      const photos = pendingFilesIn(referenced);
+
+      status.progress("Conectando con GitHub…");
       const { client } = await openRepository(config);
       const snapshot = await readSnapshot(client);
       if (!(await confirmOverwriteIfChanged(snapshot.files))) {
@@ -164,6 +167,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       const result = await publishToGitHub(client, {
         files: [
           ...photos.map(([path, data]) => ({ path, data })),
+          ...cards.files,
           { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)], { type: "application/json" }) },
           { path: CATALOG_PATH, data: catalogBlob },
         ],

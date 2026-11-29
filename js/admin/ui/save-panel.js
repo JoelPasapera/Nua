@@ -11,7 +11,8 @@
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { pluralize } from "../../lib/format.js";
-import { referencedFiles, referencedImages, serializeCatalog } from "../catalog-serializer.js";
+import { referencedFiles, serializeCatalog } from "../catalog-serializer.js";
+import { buildShareCards } from "../media/share-cards.js";
 import { serializeSettings } from "../../data/store-settings.js";
 import { pendingFilesIn } from "../image-store.js";
 import { canWriteFolders, deleteFile, getProjectFolder, listFiles, rememberedFolderName, writeFile } from "../project-folder.js";
@@ -95,11 +96,16 @@ export function initSavePanel(admin, toast, status) {
     renderFolderInfo(root.name);
 
     const state = admin.store.getState();
-    const referenced = referencedImages(state.products);
-    const toWrite = pendingFilesIn(referencedFiles(state.products, state.settings)).filter(([path]) => !written.has(path));
+    status.start("Preparando las tarjetas para compartir…");
+    const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+    const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
+    const toWrite = pendingFilesIn(referenced).filter(([path]) => !written.has(path));
 
-    status.start("Guardando…");
+    status.progress("Guardando…");
     try {
+      for (const card of cards.files) {
+        await writeFile(root, card.path, card.data);
+      }
       for (let i = 0; i < toWrite.length; i += 1) {
         const [path, blob] = toWrite[i];
         status.progress(`Guardando fotos (${i + 1} de ${toWrite.length})…`);
@@ -108,7 +114,7 @@ export function initSavePanel(admin, toast, status) {
       }
       status.progress("Guardando catálogo…");
       await writeFile(root, SETTINGS_PATH, new Blob([serializeSettings(state.settings)], { type: "application/json" }));
-      await writeFile(root, CATALOG_PATH, new Blob([serializeCatalog(state.products, state.categories)], { type: "application/json" }));
+      await writeFile(root, CATALOG_PATH, new Blob([serializeCatalog(state.products, state.categories, cards.paths)], { type: "application/json" }));
     } catch (error) {
       status.finish();
       toast.show(`No se pudo guardar: ${error instanceof Error ? error.message : String(error)}`, { tone: "warning", durationMs: 9000 });
@@ -167,11 +173,13 @@ export function initSavePanel(admin, toast, status) {
     }
     status.start("Preparando ZIP…");
     const state = admin.store.getState();
-    const files = pendingFilesIn(referencedFiles(state.products, state.settings));
+    const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+    const files = pendingFilesIn(referencedFiles(state.products, state.settings, cards.paths.values()));
     const zip = await createZip([
       ...files.map(([path, data]) => ({ path, data })),
+      ...cards.files,
       { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)]) },
-      { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories)]) },
+      { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories, cards.paths)]) },
     ]);
 
     const url = URL.createObjectURL(zip);

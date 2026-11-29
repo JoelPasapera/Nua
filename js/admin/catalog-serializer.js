@@ -84,9 +84,10 @@ export function validateCatalog(products, categories) {
 /**
  * Convierte un producto del panel al formato del catálogo (deduce miniaturas).
  * @param {Product} product
+ * @param {string | undefined} shareImage  Tarjeta para compartir, si se generó.
  * @returns {Record<string, unknown>}
  */
-function serializeProduct(product) {
+function serializeProduct(product, shareImage) {
   /** @type {Record<string, unknown>} */
   const out = {
     id: product.id,
@@ -113,6 +114,10 @@ function serializeProduct(product) {
     out.hoverThumbnail = thumbOf(product.images[1]);
   }
   out.images = product.images;
+  if (shareImage !== undefined) {
+    // La lee la página /p/<slug> para las vistas previas de WhatsApp y Facebook.
+    out.shareImage = shareImage;
+  }
 
   if (product.variants.length > 1) {
     out.variantName = product.variantName;
@@ -136,16 +141,17 @@ function serializeProduct(product) {
  * JSON completo del catálogo, con formato legible.
  * @param {readonly Product[]} products
  * @param {readonly Category[]} categories
+ * @param {ReadonlyMap<string, string>} [shareImages]  id del producto → ruta de su tarjeta para compartir.
  * @returns {string}
  */
-export function serializeCatalog(products, categories) {
+export function serializeCatalog(products, categories, shareImages = new Map()) {
   const catalog = {
     version: 2,
     currency: "PEN",
     // Sin fecha de guardado: Git ya registra cuándo cambió cada versión, y así
     // el mismo catálogo produce siempre el mismo archivo (publicar sin cambios no genera commits).
     categories,
-    products: products.map(serializeProduct),
+    products: products.map((product) => serializeProduct(product, shareImages.get(product.id))),
   };
   return `${JSON.stringify(catalog, null, 2)}\n`;
 }
@@ -175,13 +181,17 @@ export function referencedImages(products) {
 
 /**
  * Todo lo que debe existir en el repositorio para que la tienda funcione:
- * las fotos de los productos y el QR de Yape (con su miniatura).
+ * las fotos de los productos, sus tarjetas para compartir y el QR de Yape.
  * @param {readonly Product[]} products
  * @param {import("../data/store-settings.js").StoreSettings} settings
+ * @param {Iterable<string>} [extra]  Otras rutas en uso (las tarjetas para compartir).
  * @returns {Set<string>}
  */
-export function referencedFiles(products, settings) {
+export function referencedFiles(products, settings, extra = []) {
   const paths = referencedImages(products);
+  for (const path of extra) {
+    paths.add(path);
+  }
   if (settings.yape.qr !== null) {
     paths.add(settings.yape.qr);
     paths.add(thumbOf(settings.yape.qr));

@@ -239,6 +239,32 @@
     accent-color: var(--color-accent);
   }
 
+  /* Diálogo «Catálogo para enviar». */
+  .export-group {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .export-departments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-3xs) var(--space-s);
+  }
+
+  .export-department {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+  }
+
+  .export-department input {
+    accent-color: var(--color-accent);
+  }
+
   .settings-qr {
     display: flex;
     flex-wrap: wrap;

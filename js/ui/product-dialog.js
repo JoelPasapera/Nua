@@ -19,7 +19,6 @@ import { createPrice } from "./components/price.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
 import { createHeartIcon, createMiniCard } from "./components/product-card.js";
 import { createGallery } from "./components/gallery.js";
-import { buildProductHash } from "../core/router.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").ProductVariant} ProductVariant */
@@ -129,7 +128,8 @@ function imagesFor(product, variant) {
  * @returns {HTMLButtonElement}
  */
 function createShareButton(ctx, product) {
-  const url = new URL(buildProductHash(product.slug), location.href).href;
+  // Enlace /p/<slug>: al pegarlo en WhatsApp o Facebook se ve con foto, nombre y precio.
+  const url = new URL(`p/${encodeURIComponent(product.slug)}`, document.baseURI).href;
 
   return el("button", {
     className: "button button--ghost product-detail__share",
