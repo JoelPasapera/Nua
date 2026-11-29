@@ -11,7 +11,8 @@
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { pluralize } from "../../lib/format.js";
-import { referencedImages, serializeCatalog } from "../catalog-serializer.js";
+import { referencedFiles, referencedImages, serializeCatalog } from "../catalog-serializer.js";
+import { serializeSettings } from "../../data/store-settings.js";
 import { pendingFilesIn } from "../image-store.js";
 import { canWriteFolders, deleteFile, getProjectFolder, listFiles, rememberedFolderName, writeFile } from "../project-folder.js";
 import { createZip } from "../zip-writer.js";
@@ -28,6 +29,7 @@ import { ensureValid } from "./validation-dialog.js";
  */
 
 const CATALOG_PATH = "data/catalogo.json";
+const SETTINGS_PATH = "data/tienda.json";
 const IMAGES_DIR = "assets/productos";
 
 /**
@@ -94,7 +96,7 @@ export function initSavePanel(admin, toast, status) {
 
     const state = admin.store.getState();
     const referenced = referencedImages(state.products);
-    const toWrite = pendingFilesIn(referenced).filter(([path]) => !written.has(path));
+    const toWrite = pendingFilesIn(referencedFiles(state.products, state.settings)).filter(([path]) => !written.has(path));
 
     status.start("Guardando…");
     try {
@@ -105,6 +107,7 @@ export function initSavePanel(admin, toast, status) {
         written.add(path);
       }
       status.progress("Guardando catálogo…");
+      await writeFile(root, SETTINGS_PATH, new Blob([serializeSettings(state.settings)], { type: "application/json" }));
       await writeFile(root, CATALOG_PATH, new Blob([serializeCatalog(state.products, state.categories)], { type: "application/json" }));
     } catch (error) {
       status.finish();
@@ -164,9 +167,10 @@ export function initSavePanel(admin, toast, status) {
     }
     status.start("Preparando ZIP…");
     const state = admin.store.getState();
-    const files = pendingFilesIn(referencedImages(state.products));
+    const files = pendingFilesIn(referencedFiles(state.products, state.settings));
     const zip = await createZip([
       ...files.map(([path, data]) => ({ path, data })),
+      { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)]) },
       { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories)]) },
     ]);
 

@@ -7,7 +7,7 @@
 - **Para quién:** personas en Lima y provincias que reponen su aseo de cada mes y buscan algo más
   natural que el supermercado; también quien busca un regalo (packs).
 - **Trabajo principal:** que la persona encuentre su producto y su aroma en segundos, arme su lista
-  con cantidades y la envíe por WhatsApp. Es un catálogo: sin envíos, cupones ni pago en la web.
+  con cantidades y la envíe por WhatsApp, pagándola antes con Yape si quiere. Sin envíos, cupones ni cuentas.
 
 ## Paleta (oklch), tomada del logotipo
 

@@ -12,6 +12,7 @@
  */
 
 import { loadCatalog, parseCatalog } from "../data/catalog-loader.js";
+import { DEFAULT_SETTINGS, loadStoreSettings, parseSettings } from "../data/store-settings.js";
 import { readGitHubConfig } from "./github/github-config.js";
 import { openRepository, readSnapshot, readTextFile } from "./github/github-publisher.js";
 
@@ -20,6 +21,7 @@ import { openRepository, readSnapshot, readTextFile } from "./github/github-publ
 /**
  * @typedef {Object} LoadedCatalog
  * @property {Catalog} catalog
+ * @property {import("../data/store-settings.js").StoreSettings} settings  WhatsApp y Yape.
  * @property {"github" | "site"} source
  * @property {string | null} catalogSha  Versión en GitHub (null si se leyó del sitio).
  * @property {string | null} warning     Aviso para mostrar si GitHub falló.
@@ -28,6 +30,7 @@ import { openRepository, readSnapshot, readTextFile } from "./github/github-publ
  */
 
 const CATALOG_PATH = "data/catalogo.json";
+const SETTINGS_PATH = "data/tienda.json";
 
 /**
  * @returns {Promise<LoadedCatalog>}
@@ -44,8 +47,11 @@ export async function loadEditableCatalog() {
       const snapshot = await readSnapshot(client);
       const text = await readTextFile(client, snapshot, CATALOG_PATH);
       if (text !== null) {
+        const settingsText = await readTextFile(client, snapshot, SETTINGS_PATH);
         return {
           catalog: parseCatalog(JSON.parse(text)),
+          // Si el repositorio aún no tiene data/tienda.json, se parte de los datos por defecto.
+          settings: settingsText === null ? structuredClone(DEFAULT_SETTINGS) : parseSettings(JSON.parse(settingsText)),
           source: "github",
           catalogSha: snapshot.files.get(CATALOG_PATH) ?? null,
           warning: null,
@@ -60,6 +66,9 @@ export async function loadEditableCatalog() {
   }
 
   // Parámetro de tiempo: evita copias en caché del navegador.
-  const catalog = await loadCatalog(`${CATALOG_PATH}?t=${Date.now()}`);
-  return { catalog, source: "site", catalogSha: null, warning, client: null };
+  const [catalog, settings] = await Promise.all([
+    loadCatalog(`${CATALOG_PATH}?t=${Date.now()}`),
+    loadStoreSettings(`${SETTINGS_PATH}?t=${Date.now()}`),
+  ]);
+  return { catalog, settings, source: "site", catalogSha: null, warning, client: null };
 }

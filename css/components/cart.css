@@ -129,16 +129,20 @@
   }
 
   .list-actions {
-    display: flex;
+    display: grid;
     gap: var(--space-2xs);
   }
 
-  .list-actions .button:first-child {
-    flex: 1;
+  /* Acciones secundarias en una sola línea de enlaces. */
+  .list-more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
   }
 
   .list-clear {
-    justify-self: center;
     color: var(--color-sale);
   }
 

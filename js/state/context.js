@@ -16,6 +16,7 @@
  * @property {import("../domain/catalog-repository.js").CatalogRepository} repository
  * @property {import("../domain/search-index.js").SearchIndex} searchIndex
  * @property {import("../ui/toast.js").Toaster} toast
+ * @property {import("../data/store-settings.js").StoreSettings} settings  WhatsApp y Yape de la tienda.
  */
 
 export {};

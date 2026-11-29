@@ -1,0 +1,102 @@
+/* Diálogo «Pagar con Yape». */
+@layer components {
+  .yape {
+    inline-size: min(100vw - 1.5rem, 26rem);
+  }
+
+  .yape__body {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+  }
+
+  .yape__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .yape__title {
+    font-size: var(--step-2);
+  }
+
+  /* El monto es lo primero que hay que ver y copiar. */
+  .yape__amount {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.15rem var(--space-s);
+    padding: var(--space-s);
+    border-radius: var(--radius-m);
+    background: color-mix(in oklch, oklch(0.42 0.16 320) 9%, var(--color-surface));
+  }
+
+  .yape__label {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .yape__amount-value {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .yape__qr {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3xs);
+    margin: 0;
+  }
+
+  .yape__qr img {
+    inline-size: min(100%, 13.75rem);
+    block-size: auto;
+    border-radius: var(--radius-m);
+    /* Fondo blanco fijo: un QR debe leerse también en el tema oscuro. */
+    background: oklch(1 0 0);
+    padding: 0.5rem;
+  }
+
+  .yape__qr figcaption {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .yape__data {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    margin: 0;
+  }
+
+  .yape__data dt {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .yape__data dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .yape__steps {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-inline-start: 1.25rem;
+    font-size: var(--step--1);
+    list-style: decimal;
+  }
+
+  .yape__back {
+    justify-self: center;
+  }
+}

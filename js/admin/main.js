@@ -15,6 +15,7 @@ import { createSaveStatus } from "./ui/save-status.js";
 import { initGitHubPublish } from "./ui/github-publish.js";
 import { initSavePanel } from "./ui/save-panel.js";
 import { initSaveShortcuts } from "./ui/save-shortcuts.js";
+import { initStoreSettings } from "./ui/store-settings-dialog.js";
 import { initImageFallback } from "./ui/image-fallback.js";
 import { requireElement } from "../lib/dom.js";
 
@@ -40,9 +41,10 @@ async function main() {
   // Antes de pintar la lista, para que las fotos recién publicadas no salgan rotas.
   initImageFallback(loaded.client);
 
-  const admin = createAdminState(loaded.catalog);
+  const admin = createAdminState(loaded.catalog, loaded.settings);
   initProductList(admin, toast);
   initProductForm(admin, toast);
+  initStoreSettings(admin, toast);
 
   const status = createSaveStatus(admin);
   const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });

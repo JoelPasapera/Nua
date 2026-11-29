@@ -12,8 +12,8 @@
 
 /** @typedef {import("../github/github-client.js").GitHubClient} GitHubClient */
 
-/** Solo las fotos de productos se buscan en el repositorio. */
-const PRODUCT_IMAGES = "assets/productos/";
+/** Solo las imágenes del proyecto (fotos de productos, QR de Yape) se buscan en el repositorio. */
+const PROJECT_IMAGES = "assets/";
 
 /**
  * @param {GitHubClient | null} client  Cliente sobre la rama principal, o null si no hay conexión.
@@ -31,7 +31,7 @@ export function initImageFallback(client) {
       return;
     }
     const path = image.getAttribute("src") ?? "";
-    if (!path.startsWith(PRODUCT_IMAGES)) {
+    if (!path.startsWith(PROJECT_IMAGES)) {
       return;
     }
     // Se marca antes de pedirla para no entrar en un bucle si también falla.

@@ -3,10 +3,9 @@
 /**
  * @file Cajón «Mi lista».
  * Responsabilidad única: mostrar los productos que el cliente eligió, con sus
- * cantidades, aromas y total, y ayudarle a enviarlos: copiar la lista como
- * texto, compartirla (WhatsApp y otras apps en el celular) o tomar una captura.
- *
- * La tienda es un catálogo: no hay envíos, cupones ni pago en la web.
+ * cantidades, aromas y total, y ayudarle a hacer el pedido: enviarlo por
+ * WhatsApp al número de la tienda, pagarlo antes con Yape, o copiarlo y
+ * compartirlo.
  */
 
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
@@ -14,6 +13,9 @@ import { formatMoney, pluralize } from "../lib/format.js";
 import { createProductImage } from "./components/product-image.js";
 import { lineKey, maxQtyFor } from "../domain/cart.js";
 import { formatListDate, formatListText } from "../domain/order-list.js";
+import { buildWhatsAppUrl } from "../domain/whatsapp.js";
+import { copyText } from "../lib/clipboard.js";
+import { createYapeDialog } from "./yape-dialog.js";
 import { buildProductHash } from "../core/router.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
@@ -41,6 +43,13 @@ export function initCartDrawer(ctx) {
   const foot = requireElement("[data-cart-foot]", HTMLElement);
   const date = requireElement("[data-cart-date]", HTMLElement);
   wireDialogDismiss(dialog);
+
+  const yapeDialog = createYapeDialog({
+    settings: ctx.settings,
+    storeName: STORE_NAME,
+    getLines: () => ctx.selectors.resolvedCart(ctx.store.getState()),
+    toast: ctx.toast,
+  });
 
   /* ---------------------------- Líneas ---------------------------- */
 
@@ -105,12 +114,22 @@ export function initCartDrawer(ctx) {
         el("dt", { className: "summary__total", text: "Total" }),
         el("dd", { className: "mono summary__total", text: formatMoney(summary.total) }),
       ]),
-      el("p", { className: "list-hint", text: "Para hacer tu pedido, copia o comparte la lista por WhatsApp, o envíanos una captura de esta pantalla." }),
+      el("p", { className: "list-hint", text: "Envíanos tu pedido por WhatsApp. Si quieres, págalo antes con Yape y adjunta la captura." }),
       el("div", { className: "list-actions" }, [
-        el("button", { className: "button button--large", text: canShare ? "Compartir lista" : "Copiar lista", attrs: { type: "button" }, dataset: { listShare: canShare ? "share" : "copy" } }),
-        canShare ? el("button", { className: "button button--ghost button--large", text: "Copiar", attrs: { type: "button" }, dataset: { listShare: "copy" } }) : null,
+        // Enlace (y no botón): el navegador lo abre sin bloqueos de ventanas emergentes.
+        el("a", {
+          className: "button button--large button--whatsapp",
+          text: "Enviar pedido por WhatsApp",
+          attrs: { href: buildWhatsAppUrl(ctx.settings.whatsapp, listText()), target: "_blank", rel: "noopener" },
+          dataset: { listWhatsapp: "" },
+        }),
+        el("button", { className: "button button--large button--yape", text: "Pagar con Yape", attrs: { type: "button" }, dataset: { listYape: "" } }),
       ]),
-      el("button", { className: "link-button list-clear", text: "Vaciar lista", attrs: { type: "button" }, dataset: { listClear: "" } }),
+      el("div", { className: "list-more" }, [
+        el("button", { className: "link-button", text: "Copiar lista", attrs: { type: "button" }, dataset: { listShare: "copy" } }),
+        canShare ? el("button", { className: "link-button", text: "Compartir", attrs: { type: "button" }, dataset: { listShare: "share" } }) : null,
+        el("button", { className: "link-button list-clear", text: "Vaciar lista", attrs: { type: "button" }, dataset: { listClear: "" } }),
+      ]),
     ];
   }
 
@@ -169,11 +188,10 @@ export function initCartDrawer(ctx) {
   }
 
   async function copyList() {
-    try {
-      await navigator.clipboard.writeText(listText());
-      ctx.toast.show("Lista copiada. Pégala en WhatsApp para hacer tu pedido.", { tone: "success" });
-    } catch {
-      ctx.toast.show("No se pudo copiar. Toma una captura de la lista y envíanosla.", { tone: "warning" });
+    if (await copyText(listText())) {
+      ctx.toast.show("Lista copiada.", { tone: "success" });
+    } else {
+      ctx.toast.show("No se pudo copiar. Usa «Enviar pedido por WhatsApp» o toma una captura.", { tone: "warning" });
     }
   }
 
@@ -225,6 +243,11 @@ export function initCartDrawer(ctx) {
     const shareButton = target.closest("[data-list-share]");
     if (shareButton instanceof HTMLElement) {
       void (shareButton.dataset.listShare === "share" ? shareList() : copyList());
+      return;
+    }
+
+    if (target.closest("[data-list-yape]") !== null) {
+      yapeDialog.open();
       return;
     }
 

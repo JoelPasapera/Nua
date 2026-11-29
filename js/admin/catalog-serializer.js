@@ -172,3 +172,19 @@ export function referencedImages(products) {
   }
   return paths;
 }
+
+/**
+ * Todo lo que debe existir en el repositorio para que la tienda funcione:
+ * las fotos de los productos y el QR de Yape (con su miniatura).
+ * @param {readonly Product[]} products
+ * @param {import("../data/store-settings.js").StoreSettings} settings
+ * @returns {Set<string>}
+ */
+export function referencedFiles(products, settings) {
+  const paths = referencedImages(products);
+  if (settings.yape.qr !== null) {
+    paths.add(settings.yape.qr);
+    paths.add(thumbOf(settings.yape.qr));
+  }
+  return paths;
+}

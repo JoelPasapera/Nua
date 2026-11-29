@@ -1,8 +1,8 @@
 # Núa: catálogo virtual en JavaScript vanilla
 
 Catálogo de productos de aseo con «Mi lista»: el cliente ve precios, elige productos, aromas y
-cantidades, y envía su lista por WhatsApp (copiada, compartida o en captura) para hacer el pedido.
-No hay envíos, cupones, pago ni cuentas de usuario. Hecho solo con HTML, CSS y módulos ES, sin
+cantidades, y envía el pedido con un botón al WhatsApp de la tienda. Puede pagarlo antes con Yape
+(monto exacto, QR y celular a la vista) y adjuntar la captura. No hay envíos, cupones ni cuentas de usuario. Hecho solo con HTML, CSS y módulos ES, sin
 frameworks ni dependencias. `index.html` es el archivo de arranque.
 
 ## Cómo abrirla
@@ -32,8 +32,10 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
 - **Ficha de producto** con galería (miniaturas, flechas del teclado y deslizar en el móvil), migas de
   categoría, tallas en la ropa y el calzado, cantidad, ficha técnica, relacionados y avisos de stock.
 - **Mi lista** en cajón lateral: cantidades, aroma o color de cada producto, quitar con «Deshacer»,
-  total y fecha de la lista. Botones **Compartir lista** (en el celular abre WhatsApp y otras apps) y
-  **Copiar lista** (texto listo para pegar), o el cliente envía una captura de la pantalla.
+  total y fecha de la lista. **Enviar pedido por WhatsApp** abre el chat de la tienda con el pedido ya
+  escrito; **Pagar con Yape** muestra el monto exacto (con «Copiar»), el QR, el celular y el titular, y
+  al terminar envía el pedido con la nota «yapeé S/ … a nombre de …» para que el cliente adjunte la
+  captura. También se puede copiar o compartir la lista.
 - **Favoritos, vistos hace poco, tema claro y oscuro**: se guardan en `localStorage`.
 - **Escaparate «Compra por categoría»** en la portada y **segunda foto al pasar el cursor**.
 - **Funciona sin conexión e instalable (PWA).**
@@ -95,6 +97,21 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
 - **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
   cada uno, marca un color de muestra si quieres y elige su foto.
 - **Categoría:** elige una o crea otra con «Nueva categoría».
+
+### WhatsApp y Yape
+
+En el panel, **WhatsApp y Yape** (barra lateral) cambia el número que recibe los pedidos, el celular
+y el nombre de Yape, y el QR. Se guardan en `data/tienda.json` y se publican con el catálogo.
+
+- **QR:** en Yape, menú → «Mi QR» → descárgalo o toma una captura, recórtala y súbela con «Subir QR».
+- **El nombre** debe ser el que muestra tu Yape: el cliente lo compara antes de confirmar el pago.
+- **Confirmar un pago:** cuando llegue el pedido con la nota «yapeé S/ …», revisa en tu app de Yape
+  que el pago entró (monto y nombre) antes de despachar. La captura sola no prueba el pago.
+
+Yape no tiene una API pública que una página estática pueda usar para cobrar y confirmar sola. Si más
+adelante quieres cobro automático (Yape, tarjetas), hace falta una cuenta de comercio en una pasarela
+como Culqi, Izipay, Niubiz o Mercado Pago, y un pequeño servidor (por ejemplo, una Cloudflare Pages
+Function) que guarde la clave secreta.
 
 ### Otras formas de guardar (sin GitHub)
 
@@ -226,7 +243,7 @@ devuelva la misma forma que `data/catalogo.json`).
 ## Pruebas y tipos
 
 ```bash
-npm test             # 50 pruebas unitarias del dominio con node:test (sin instalar nada)
+npm test             # 54 pruebas unitarias del dominio con node:test (sin instalar nada)
 npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
 ```
 

@@ -14,11 +14,13 @@ import { nextProductId, slugify, uniqueSlug } from "./slug.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
+/** @typedef {import("../data/store-settings.js").StoreSettings} StoreSettings */
 
 /**
  * @typedef {Object} AdminState
  * @property {Category[]} categories
  * @property {Product[]} products
+ * @property {StoreSettings} settings  WhatsApp y Yape (data/tienda.json).
  * @property {string | null} selectedId
  * @property {boolean} dirty         Hay cambios sin guardar.
  * @property {string | null} savedAt Fecha ISO del último guardado de esta sesión.
@@ -85,11 +87,13 @@ export function normalizeForEditing(product) {
 
 /**
  * @param {{ categories: Category[], products: Product[] }} catalog
+ * @param {StoreSettings} settings
  */
-export function createAdminState(catalog) {
+export function createAdminState(catalog, settings) {
   const store = createStore(/** @type {AdminState} */ ({
     categories: structuredClone(catalog.categories),
     products: structuredClone(catalog.products).map(normalizeForEditing),
+    settings: structuredClone(settings),
     selectedId: catalog.products[0]?.id ?? null,
     dirty: false,
     savedAt: null,
@@ -223,6 +227,14 @@ export function createAdminState(catalog) {
       }
       store.update((current) => ({ ...current, categories, dirty: true }));
       return category;
+    },
+
+    /**
+     * Reemplaza los datos de la tienda (WhatsApp y Yape).
+     * @param {StoreSettings} settings
+     */
+    updateSettings(settings) {
+      store.update((state) => ({ ...state, settings: structuredClone(settings), dirty: true }));
     },
 
     markSaved() {

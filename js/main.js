@@ -11,6 +11,7 @@
  */
 
 import { loadCatalog } from "./data/catalog-loader.js";
+import { loadStoreSettings } from "./data/store-settings.js";
 import { createStore } from "./core/store.js";
 import { createCatalogRepository } from "./domain/catalog-repository.js";
 import { SearchIndex } from "./domain/search-index.js";
@@ -40,12 +41,17 @@ import { showCatalogError, showCatalogLoading } from "./ui/catalog-status.js";
 /** Ruta del catálogo, relativa a index.html. Para usar una API, cambia esta URL. */
 const CATALOG_URL = "data/catalogo.json";
 
+/** WhatsApp y Yape de la tienda; se editan desde el panel. */
+const SETTINGS_URL = "data/tienda.json";
+
 /**
  * @returns {Promise<void>}
  */
 async function main() {
   // 1. Datos: se descarga el catálogo mientras se muestra un esqueleto de carga.
   showCatalogLoading();
+  // Los datos de contacto se piden a la vez que el catálogo; si fallan, se usan los de por defecto.
+  const settingsPromise = loadStoreSettings(SETTINGS_URL);
 
   /** @type {import("./data/catalog-loader.js").Catalog} */
   let catalog;
@@ -81,6 +87,7 @@ void main();
     repository,
     searchIndex,
     toast: initToaster(),
+    settings: await settingsPromise,
   };
 
   // 5. Interfaz.

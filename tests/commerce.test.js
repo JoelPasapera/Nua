@@ -91,3 +91,37 @@ test("formatListText arma un mensaje legible para WhatsApp", () => {
 test("formatListDate escribe la fecha completa", () => {
   assert.equal(formatListDate(new Date(2026, 0, 5)), "5 de enero de 2026");
 });
+
+/* ---------------------------- WhatsApp y Yape ---------------------------- */
+
+test("formatListText añade la nota de pago con Yape", () => {
+  const text = formatListText(list, "Núa", new Date(2026, 10, 28), { method: "Yape", payerName: "  María Quispe " });
+  assert.match(text, /Pago: yapeé S\/\s?379\.70 a nombre de María Quispe\./);
+  assert.match(text, /Te envío la captura del pago\.$/);
+  const anonymous = formatListText(list, "Núa", new Date(2026, 10, 28), { method: "Yape", payerName: "" });
+  assert.match(anonymous, /Pago: yapeé S\/\s?379\.70\.\n/);
+});
+
+test("buildWhatsAppUrl codifica el mensaje y limpia el número", async () => {
+  const { buildWhatsAppUrl } = await import("../js/domain/whatsapp.js");
+  const url = buildWhatsAppUrl("+51 916 669 004", "Hola\n• 2 × Jabón: S/ 29.00 & más");
+  assert.ok(url.startsWith("https://wa.me/51916669004?text="));
+  assert.equal(decodeURIComponent(url.split("?text=")[1]), "Hola\n• 2 × Jabón: S/ 29.00 & más");
+});
+
+test("store-settings normaliza, valida y tolera archivos incompletos", async () => {
+  const settings = await import("../js/data/store-settings.js");
+  assert.equal(settings.normalizeWhatsApp("916 669 004"), "51916669004");
+  assert.equal(settings.normalizeWhatsApp("+51 916-669-004"), "51916669004");
+  assert.equal(settings.normalizeYapeNumber("+51 916 669 004"), "916669004");
+  assert.equal(settings.formatPhone("916669004"), "916 669 004");
+
+  assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
+  const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" } });
+
+  assert.deepEqual(settings.validateSettings(settings.parseSettings(null)), []);
+  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null } });
+  assert.equal(bad.length, 3);
+  assert.deepEqual(settings.parseSettings(JSON.parse(settings.serializeSettings(parsed))), parsed);
+});

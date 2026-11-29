@@ -12,7 +12,8 @@
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { pluralize } from "../../lib/format.js";
-import { referencedImages, serializeCatalog } from "../catalog-serializer.js";
+import { referencedFiles, serializeCatalog } from "../catalog-serializer.js";
+import { serializeSettings } from "../../data/store-settings.js";
 import { pendingFilesIn } from "../image-store.js";
 import { gitBlobSha } from "../github/git-blob.js";
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
@@ -33,6 +34,7 @@ import { ensureValid } from "./validation-dialog.js";
  */
 
 const CATALOG_PATH = "data/catalogo.json";
+const SETTINGS_PATH = "data/tienda.json";
 const IMAGES_DIR = "assets/productos";
 
 /**
@@ -47,12 +49,10 @@ function storeUrl() {
 /**
  * Mensaje del commit: dice qué se hizo, para reconocerlo en el historial.
  * @param {number} products
- * @param {number} newPhotos
  * @returns {string}
  */
-function commitMessage(products, newPhotos) {
-  const photos = newPhotos > 0 ? `, ${pluralize(newPhotos, "foto nueva", "fotos nuevas")}` : "";
-  return `Panel: actualiza el catálogo (${pluralize(products, "producto", "productos")}${photos})`;
+function commitMessage(products) {
+  return `Panel: actualiza el catálogo (${pluralize(products, "producto", "productos")})`;
 }
 
 /**
@@ -145,7 +145,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     }
 
     const state = admin.store.getState();
-    const referenced = referencedImages(state.products);
+    const referenced = referencedFiles(state.products, state.settings);
     const catalogText = serializeCatalog(state.products, state.categories);
     const catalogBlob = new Blob([catalogText], { type: "application/json" });
     const photos = pendingFilesIn(referenced);
@@ -162,14 +162,18 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       /** Fotos borradas en esta publicación, para contarlas en el aviso. */
       let orphanCount = 0;
       const result = await publishToGitHub(client, {
-        files: [...photos.map(([path, data]) => ({ path, data })), { path: CATALOG_PATH, data: catalogBlob }],
+        files: [
+          ...photos.map(([path, data]) => ({ path, data })),
+          { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)], { type: "application/json" }) },
+          { path: CATALOG_PATH, data: catalogBlob },
+        ],
         // Las fotos que ya no usa ningún producto se quitan: siguen en el historial de GitHub por si hicieran falta.
         chooseDeletions: (current) => {
           const orphans = findOrphans(current.files, IMAGES_DIR, referenced);
           orphanCount = orphans.length;
           return orphans;
         },
-        message: commitMessage(state.products.length, photos.length / 2),
+        message: commitMessage(state.products.length),
         onProgress: (text) => status.progress(text),
       });
 

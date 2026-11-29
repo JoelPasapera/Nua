@@ -17,12 +17,12 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v9";
+const VERSION = "v10";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
 /** Lo mínimo para arrancar sin red; el resto se guarda al usarse. */
-const SHELL_FILES = ["./", "index.html", "data/catalogo.json", "assets/img/favicon.svg", "manifest.webmanifest"];
+const SHELL_FILES = ["./", "index.html", "data/catalogo.json", "data/tienda.json", "assets/img/favicon.svg", "manifest.webmanifest"];
 
 /** Límite de imágenes guardadas, para no llenar el almacenamiento del teléfono. */
 const MEDIA_LIMIT = 300;
@@ -158,7 +158,8 @@ sw.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.endsWith("/data/catalogo.json")) {
+  // Catálogo y datos de la tienda (WhatsApp, Yape): siempre la versión más nueva si hay red.
+  if (url.pathname.endsWith("/data/catalogo.json") || url.pathname.endsWith("/data/tienda.json")) {
     event.respondWith(networkFirst(request));
     return;
   }

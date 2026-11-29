@@ -58,6 +58,30 @@
     inline-size: 100%;
   }
 
+  /* Botones de canal: el verde de WhatsApp y el morado de Yape, oscurecidos lo
+     justo para que el texto blanco cumpla el contraste AA (4,5:1). */
+  .button--whatsapp {
+    --channel: oklch(0.5 0.13 152);
+    --channel-hover: oklch(0.44 0.12 152);
+  }
+
+  .button--yape {
+    --channel: oklch(0.42 0.16 320);
+    --channel-hover: oklch(0.36 0.15 320);
+  }
+
+  :is(.button--whatsapp, .button--yape) {
+    background: var(--channel);
+    border-color: var(--channel);
+    color: oklch(1 0 0);
+  }
+
+  :is(.button--whatsapp, .button--yape):hover:not(:disabled) {
+    background: var(--channel-hover);
+    border-color: var(--channel-hover);
+    color: oklch(1 0 0);
+  }
+
   /* ---- Botón de icono ---- */
   .icon-button {
     position: relative;
