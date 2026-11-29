@@ -1,0 +1,267 @@
+/* Libro de Reclamaciones: formulario, constancia e impresión. */
+@layer components {
+  .complaints-header {
+    border-block-end: var(--border-hairline);
+    background: var(--color-surface);
+  }
+
+  .complaints-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-2xs);
+  }
+
+  .complaints {
+    display: grid;
+    gap: var(--space-m);
+    max-inline-size: 52rem;
+    padding-block: var(--space-m) var(--space-l);
+  }
+
+  .complaints__intro {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+  }
+
+  .complaints__icon {
+    flex: none;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .complaints__title {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .complaints__lead {
+    margin-block-start: var(--space-3xs);
+    max-inline-size: 65ch;
+    color: var(--color-text-muted);
+  }
+
+  .complaints__section-title {
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  .complaints__provider {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-s);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .complaints__provider-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .complaints__provider-list dt {
+    color: var(--color-text-muted);
+  }
+
+  .complaints__provider-list dd {
+    font-weight: 600;
+  }
+
+  .complaints__form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .complaints__fieldset {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .complaints__fieldset > legend {
+    padding-inline: var(--space-3xs);
+  }
+
+  .complaints__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .complaints__wide {
+    grid-column: 1 / -1;
+  }
+
+  .complaints__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+    min-block-size: 2.75rem;
+    align-items: center;
+  }
+
+  .complaints__kinds {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .complaints__kind {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: flex-start;
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+    font-size: var(--step--1);
+  }
+
+  .complaints__kind:has(input:checked) {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 7%, var(--color-surface));
+  }
+
+  .complaints__kind input {
+    margin-block-start: 0.2em;
+  }
+
+  .complaints__accept {
+    align-items: flex-start;
+    font-size: var(--step--1);
+  }
+
+  /* Campo trampa: fuera de la vista y del lector de pantalla. */
+  .complaints__trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .complaints__notes {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-inline-start: 1.1rem;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+    list-style: disc;
+  }
+
+  .complaints__status:empty {
+    display: none;
+  }
+
+  .complaints__status {
+    color: var(--color-sale);
+    font-weight: 600;
+  }
+
+  .complaints__submit {
+    justify-self: start;
+  }
+
+  .complaints__notice {
+    padding: var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .complaints__receipt {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .complaints__receipt:focus {
+    outline: none;
+  }
+
+  .complaints__receipt-title {
+    font-size: var(--step-2);
+  }
+
+  .complaints__receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Hoja de reclamación (constancia y panel). */
+  .sheet {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    font-size: var(--step--1);
+  }
+
+  .sheet__title {
+    margin-block-end: var(--space-3xs);
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--border-hairline);
+    font-size: var(--step-0);
+  }
+
+  .sheet__rows {
+    display: grid;
+    grid-template-columns: minmax(9rem, max-content) 1fr;
+    gap: var(--space-3xs) var(--space-s);
+  }
+
+  .sheet__rows dt {
+    color: var(--color-text-muted);
+  }
+
+  .sheet__rows dd {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet__notes {
+    padding-inline-start: 1.1rem;
+    font-size: var(--step--2);
+    list-style: disc;
+  }
+
+  @media (width < 36rem) {
+    .sheet__rows {
+      grid-template-columns: 1fr;
+    }
+
+    .sheet__rows dd {
+      margin-block-end: var(--space-2xs);
+    }
+  }
+
+  /* Al imprimir, solo la hoja. */
+  @media print {
+    .complaints-header,
+    .complaints__intro,
+    .complaints__provider,
+    .complaints__receipt-actions,
+    .skip-link {
+      display: none !important;
+    }
+
+    .sheet {
+      border-color: #000;
+      color: #000;
+      background: #fff;
+    }
+  }
+}

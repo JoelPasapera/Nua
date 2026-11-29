@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libro de Reclamaciones | Núa</title>
+  <meta name="description" content="Libro de Reclamaciones virtual de Núa. Registra tu reclamo o queja; te responderemos en un plazo máximo de 15 días hábiles.">
+  <link rel="canonical" href="https://nua-35u.pages.dev/libro-de-reclamaciones">
+  <meta name="theme-color" content="#f6f9f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <script src="js/theme-boot.js"></script>
+
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/header.css">
+  <link rel="stylesheet" href="css/complaints.css">
+  <link rel="stylesheet" href="css/utilities.css">
+
+  <script type="module" src="js/complaints/main.js"></script>
+</head>
+<body class="complaints-body">
+  <a class="skip-link" href="#hoja">Ir al formulario</a>
+
+  <header class="complaints-header">
+    <div class="container complaints-header__inner">
+      <a class="brand" href="./" aria-label="Volver a la tienda Núa">
+        <img class="brand__mark" src="assets/img/logo-hoja.svg" alt="" width="104" height="112">
+        <img class="brand__wordmark" src="assets/img/logo-palabra.svg" alt="" width="182" height="56">
+      </a>
+      <a class="link-button" href="./">Volver a la tienda</a>
+    </div>
+  </header>
+
+  <main class="container complaints" id="hoja">
+    <header class="complaints__intro">
+      <svg class="complaints__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6.5c3.5-1.4 7-1.2 11 .8v19c-4-2-7.5-2.2-11-.8z"/><path d="M27 6.5c-3.5-1.4-7-1.2-11 .8v19c4-2 7.5-2.2 11-.8z"/><path d="M8.5 11.5h4M8.5 15h4M19.5 11.5h4M19.5 15h4"/></svg>
+      <div>
+        <h1 class="complaints__title">Libro de Reclamaciones</h1>
+        <p class="complaints__lead">Conforme a lo establecido en el Código de Protección y Defensa del Consumidor, esta tienda cuenta con un Libro de Reclamaciones virtual a tu disposición. Te responderemos en un plazo máximo de 15 días hábiles.</p>
+      </div>
+    </header>
+
+    <section class="complaints__provider" aria-labelledby="provider-title">
+      <h2 id="provider-title" class="complaints__section-title">Datos del proveedor</h2>
+      <dl class="complaints__provider-list" data-provider>
+        <div><dt>Nombre comercial</dt><dd>Núa</dd></div>
+      </dl>
+    </section>
+
+    <noscript>
+      <p class="complaints__notice">Para registrar tu reclamo en línea necesitas activar JavaScript. También puedes escribirnos por WhatsApp al +51 916 669 004.</p>
+    </noscript>
+
+    <form class="complaints__form" novalidate data-complaint-form>
+      <p class="field__optional">Los campos marcados con * son obligatorios.</p>
+
+      <fieldset class="complaints__fieldset">
+        <legend class="complaints__section-title">1. Identificación del consumidor reclamante</legend>
+        <div class="complaints__grid">
+          <div class="field complaints__wide">
+            <label class="field__label" for="c-consumerName">Nombres y apellidos *</label>
+            <input class="input" id="c-consumerName" name="consumerName" autocomplete="name" maxlength="120" required>
+            <p class="field__error" id="c-consumerName-error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-docType">Tipo de documento *</label>
+            <select class="select" id="c-docType" name="docType" required>
+              <option value="DNI">DNI</option>
+              <option value="CE">Carné de extranjería</option>
+              <option value="PASAPORTE">Pasaporte</option>
+              <option value="RUC">RUC</option>
+            </select>
+            <p class="field__error" id="c-docType-error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-docNumber">Número de documento *</label>
+            <input class="input" id="c-docNumber" name="docNumber" inputmode="numeric" autocomplete="off" maxlength="12" required>
+            <p class="field__error" id="c-docNumber-error"></p>
+          </div>
+          <div class="field complaints__wide">
+            <label class="field__label" for="c-address">Domicilio *</label>
+            <input class="input" id="c-address" name="address" autocomplete="street-address" maxlength="200" required>
+            <p class="field__error" id="c-address-error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-phone">Teléfono *</label>
+            <input class="input" id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required>
+            <p class="field__error" id="c-phone-error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-email">Correo electrónico *</label>
+            <input class="input" id="c-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+            <p class="field__error" id="c-email-error"></p>
+          </div>
+          <div class="field complaints__wide">
+            <label class="checkbox"><input type="checkbox" name="isMinor" data-minor-toggle> Soy menor de edad</label>
+          </div>
+          <div class="field complaints__wide" hidden data-guardian>
+            <label class="field__label" for="c-guardianName">Nombre del padre, madre o apoderado *</label>
+            <input class="input" id="c-guardianName" name="guardianName" maxlength="120">
+            <p class="field__error" id="c-guardianName-error"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="complaints__fieldset">
+        <legend class="complaints__section-title">2. Identificación del bien contratado</legend>
+        <div class="complaints__grid">
+          <div class="field">
+            <span class="field__label" id="c-itemType-label">Tipo *</span>
+            <div class="complaints__choices" role="radiogroup" aria-labelledby="c-itemType-label">
+              <label class="radio"><input type="radio" name="itemType" value="producto" checked> Producto</label>
+              <label class="radio"><input type="radio" name="itemType" value="servicio"> Servicio</label>
+            </div>
+            <p class="field__error" id="c-itemType-error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-amount">Monto reclamado (S/) <span class="field__optional">opcional</span></label>
+            <input class="input" id="c-amount" name="amount" inputmode="decimal" placeholder="39.90" maxlength="15">
+            <p class="field__error" id="c-amount-error"></p>
+          </div>
+          <div class="field complaints__wide">
+            <label class="field__label" for="c-itemDescription">Descripción del producto o servicio *</label>
+            <textarea class="input textarea" id="c-itemDescription" name="itemDescription" rows="2" maxlength="500" required></textarea>
+            <p class="field__error" id="c-itemDescription-error"></p>
+          </div>
+          <div class="field complaints__wide">
+            <label class="field__label" for="c-orderRef">N.° de pedido o fecha de compra <span class="field__optional">opcional</span></label>
+            <input class="input" id="c-orderRef" name="orderRef" maxlength="60">
+            <p class="field__error" id="c-orderRef-error"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="complaints__fieldset">
+        <legend class="complaints__section-title">3. Detalle de la reclamación y pedido del consumidor</legend>
+        <div class="field">
+          <span class="field__label" id="c-kind-label">Tipo *</span>
+          <div class="complaints__kinds" role="radiogroup" aria-labelledby="c-kind-label">
+            <label class="complaints__kind">
+              <input type="radio" name="kind" value="reclamo" checked>
+              <span><strong>Reclamo</strong>: <span data-kind-definition="reclamo"></span></span>
+            </label>
+            <label class="complaints__kind">
+              <input type="radio" name="kind" value="queja">
+              <span><strong>Queja</strong>: <span data-kind-definition="queja"></span></span>
+            </label>
+          </div>
+          <p class="field__error" id="c-kind-error"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="c-detail">Detalle *</label>
+          <textarea class="input textarea" id="c-detail" name="detail" rows="5" maxlength="3000" required></textarea>
+          <p class="field__error" id="c-detail-error"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="c-request">Pedido (qué solución esperas) *</label>
+          <textarea class="input textarea" id="c-request" name="request" rows="3" maxlength="1500" required></textarea>
+          <p class="field__error" id="c-request-error"></p>
+        </div>
+        <div class="field">
+          <span class="field__label" id="c-channel-label">¿Cómo quieres recibir la respuesta? *</span>
+          <div class="complaints__choices" role="radiogroup" aria-labelledby="c-channel-label">
+            <label class="radio"><input type="radio" name="responseChannel" value="correo" checked> Por correo electrónico</label>
+            <label class="radio"><input type="radio" name="responseChannel" value="domicilio"> En mi domicilio</label>
+          </div>
+          <p class="field__error" id="c-responseChannel-error"></p>
+        </div>
+      </fieldset>
+
+      <!-- Campo trampa: invisible para personas; si se llena, es un robot. -->
+      <div class="complaints__trap" aria-hidden="true">
+        <label for="c-website">No llenes este campo</label>
+        <input id="c-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label class="checkbox complaints__accept">
+          <input type="checkbox" name="accepted" required>
+          <span>Declaro que los datos son verdaderos y autorizo su uso para atender este reclamo, conforme a la Ley N.° 29733 de Protección de Datos Personales. No se usarán para publicidad.</span>
+        </label>
+        <p class="field__error" id="c-accepted-error"></p>
+      </div>
+
+      <ul class="complaints__notes" data-legal-notes></ul>
+
+      <p class="complaints__status" role="alert" data-form-status></p>
+      <!-- Se activa cuando carga el JavaScript: así nunca se envía el formulario «a medias». -->
+      <button class="button complaints__submit" type="submit" disabled>Enviar hoja de reclamación</button>
+    </form>
+
+    <section class="complaints__receipt" hidden tabindex="-1" aria-labelledby="receipt-title" data-receipt>
+      <h2 id="receipt-title" class="complaints__receipt-title">Hoja registrada</h2>
+      <p class="complaints__receipt-lead" data-receipt-lead></p>
+      <div class="complaints__receipt-actions">
+        <button class="button" type="button" data-print>Imprimir o guardar en PDF</button>
+        <a class="button button--ghost" href="./">Volver a la tienda</a>
+      </div>
+      <div class="complaints__sheet" data-receipt-sheet></div>
+    </section>
+  </main>
+</body>
+</html>

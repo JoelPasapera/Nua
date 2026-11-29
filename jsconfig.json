@@ -18,6 +18,7 @@
     "js/**/*.js",
     "sw.js",
     "server/**/*.js",
-    "functions/**/*.js"
+    "functions/**/*.js",
+    "types/**/*.d.ts"
   ]
 }

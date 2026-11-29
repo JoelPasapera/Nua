@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/CSS-capas_y_oklch-1572b6?logo=css&logoColor=white" alt="CSS con capas y oklch">
   <img src="https://img.shields.io/badge/frameworks-0-2f6f1f" alt="0 frameworks">
   <img src="https://img.shields.io/badge/dependencias-0-2f6f1f" alt="0 dependencias">
-  <img src="https://img.shields.io/badge/pruebas-85_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="85 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-119_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="119 pruebas">
   <img src="https://img.shields.io/badge/tipos-JSDoc_%2B_tsc_estricto-3178c6?logo=typescript&logoColor=white" alt="Tipos con JSDoc y tsc estricto">
   <img src="https://img.shields.io/badge/PWA-sin_conexi%C3%B3n-5a0fc8?logo=pwa&logoColor=white" alt="PWA sin conexión">
   <img src="https://img.shields.io/badge/Cloudflare-Pages_%2B_Functions-f38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages y Functions">
@@ -119,6 +119,8 @@ pagar una plataforma de comercio electrónico.
 - «Mi lista»: cantidades, total y fecha. Desde ahí se envía **por WhatsApp**, se paga **con Yape** al celular de la tienda o **en línea con Mercado Pago** (tarjeta o Yape).
 - **Ofertas con fecha de fin** que se quitan solas en la tienda, en el cobro y en los enlaces, todo a la vez.
 - Enlaces de producto que en WhatsApp y Facebook se ven **con foto, nombre y precio**.
+- **Preparada para Google**: cada producto (`/p/…`) y cada categoría (`/c/…`) tiene su página generada en el servidor, con título, enlace canónico, datos estructurados (producto, oferta, migas de pan, tienda) y mapa del sitio con imágenes.
+- **Libro de Reclamaciones virtual** (Ley 32495): enlace permanente en el pie, hoja con los campos del reglamento, número correlativo, plazo de 15 días hábiles con los feriados de Perú, copia imprimible y por correo.
 - Funciona **sin conexión** y se instala como app (PWA). Tiene tema claro y oscuro, y se puede usar entero con el teclado.
 
 **Para el dueño (panel `/admin`)**
@@ -128,6 +130,9 @@ pagar una plataforma de comercio electrónico.
 - **Precios en bloque**: subir o bajar, poner en oferta hasta una fecha o quitar ofertas, con redondeo a .90 y opción de deshacer.
 - **Excel**: descarga el catálogo en `.xlsx` e importa listas de proveedores (.xlsx o .csv), con columnas detectadas y vista previa.
 - **Catálogo en PDF** con enlaces, o en imágenes para los estados de WhatsApp.
+- **Categorías editables**: renombrar, crear, ordenar, mover y eliminar departamentos y subcategorías; al eliminar, sus productos pasan a la categoría que elijas. Los enlaces compartidos no se rompen.
+- **Reclamos**: las hojas del Libro de Reclamaciones con los días hábiles que quedan para responder; la respuesta se guarda en la hoja y se envía al cliente por correo.
+- **Tutorial guiado** que se abre la primera vez y señala cada parte del panel (foco sobre el elemento, tarjeta que se coloca sola dentro de la pantalla, navegación con teclado).
 - Datos de WhatsApp y Yape, QR e interruptor del cobro en línea, sin tocar código.
 
 ## Hecho desde cero
@@ -146,6 +151,11 @@ En lugar de añadir librerías, cada pieza está escrita a mano y probada:
 | Escritor de PDF | PDF 1.4 con imágenes JPEG y enlaces tocables, validado con `qpdf` y `pypdf` | `js/admin/catalog-export/pdf-writer.js` |
 | Distribución del catálogo | Paginación por departamentos sin títulos huérfanos | `js/admin/catalog-export/catalog-layout.js` |
 | Tarjetas para compartir | Imágenes Open Graph de 1200×630 dibujadas en canvas con las fuentes de la marca | `js/admin/media/` |
+| Páginas para buscadores | La portada, cada categoría y cada producto se generan en el servidor desde `index.html` (mejora progresiva: el cliente recibe la misma tienda) | `server/store-page.js`, `functions/` |
+| Cliente SMTP | Conversación SMTP (EHLO, AUTH LOGIN, DATA) sobre sockets TLS de Cloudflare y mensajes MIME UTF-8, probado contra un servidor falso | `server/mail/` |
+| Días hábiles de Perú | Feriados nacionales con Semana Santa calculada (algoritmo de Meeus/Jones/Butcher) para el plazo legal de 15 días hábiles | `js/domain/business-days.js` |
+| Tutorial guiado | Foco con sombra dentro de un `<dialog>` modal y colocación pura de la tarjeta (debajo, encima o a los lados, siempre dentro de la pantalla) | `js/admin/tour/`, `js/admin/ui/tour.js` |
+| Árbol de categorías | Operaciones inmutables de dos niveles: renombrar sin cambiar el id, mover, eliminar reasignando productos y validar | `js/admin/categories/category-ops.js` |
 | Plan de importación | Detecta columnas por sinónimos, interpreta `S/ 1.234,50` y fechas de Excel, empareja por código o nombre | `js/admin/import/import-plan.js` |
 | Imágenes del catálogo | Renders 3D propios (three.js en Chrome sin interfaz) con etiquetas dibujadas en canvas | `tools/estudio-3d/` |
 | Logotipo | Vectorizado por capas de color desde un JPEG de 300 px | `assets/img/logo-*.svg` |
@@ -160,7 +170,8 @@ flowchart LR
   end
   subgraph Cloudflare
     S["Archivos estáticos<br/>HTML · CSS · JS · catálogo JSON"]
-    F["Functions<br/>/p/producto · /api/pago · sitemap"]
+    F["Functions<br/>páginas SEO · /api/pago · /api/reclamos"]
+    D[("D1<br/>hojas de reclamación")]
   end
   G[("Repositorio GitHub<br/>JoelPasapera/Nua")]
   MP["Mercado Pago"]
@@ -170,6 +181,8 @@ flowchart LR
   C -->|vista previa, cobro| F
   F -->|precios del catálogo| S
   F -->|crea y verifica pagos| MP
+  F -->|guarda reclamos| D
+  F -->|copia por correo| E["Gmail (SMTP)"]
   C -->|pedido escrito| W
   P -->|commit atómico vía API REST| G
   G -->|despliegue automático| S
@@ -178,14 +191,14 @@ flowchart LR
 - **Dominio puro y probado** (`js/domain/`): búsqueda, filtros, «Mi lista», ofertas con fecha. Sin DOM.
 - **Estado de una sola dirección**: la interfaz llama a una acción, la acción produce un estado nuevo y cada módulo se repinta solo si cambió lo que le interesa.
 - **Interfaz modular** (`js/ui/`, `js/admin/ui/`): un archivo por responsabilidad, cada uno con su función `init…`.
-- **Servidor mínimo** (`functions/`, `server/`): recalcula los precios desde el catálogo publicado, nunca desde el navegador; crea y verifica los pagos; genera las páginas para compartir.
+- **Servidor mínimo** (`functions/`, `server/`): recalcula los precios desde el catálogo publicado, nunca desde el navegador; crea y verifica los pagos; genera las páginas para buscadores y redes, y atiende el Libro de Reclamaciones.
 - **El repositorio hace de base de datos**: el catálogo es un JSON versionado, y cada publicación es un commit que se puede revertir.
 
 <details>
 <summary><b>Estructura de carpetas</b></summary>
 
 ```
-index.html · admin.html · sw.js · manifest.webmanifest · _headers
+index.html · admin.html · libro-de-reclamaciones.html · sw.js · manifest.webmanifest · _headers
 css/                 capas de cascada, tokens oklch, un archivo por componente
 js/
   core/              almacén observable, enrutador, service worker, almacenamiento
@@ -195,11 +208,11 @@ js/
   state/             estado, acciones, selectores, persistencia, URL
   ui/                módulos de interfaz de la tienda
   admin/             panel: estado, editor, GitHub, Excel, PDF, precios en bloque, tarjetas
-functions/           Cloudflare Pages Functions (/p, /api/pago, sitemap, robots)
-server/              lógica compartida de las funciones (precios, Mercado Pago, páginas)
+functions/           Cloudflare Pages Functions (/, /c, /p, /api/pago, /api/reclamos, sitemap, robots)
+server/              lógica de las funciones (precios, Mercado Pago, páginas SEO, reclamos, correo)
 data/                catalogo.json y tienda.json
 assets/              logotipo, íconos y fotos de producto en WebP
-tests/               85 pruebas con node:test
+tests/               119 pruebas con node:test
 tools/estudio-3d/    estudio de renders del catálogo
 docs/                guía del panel y capturas
 ```
@@ -208,7 +221,7 @@ docs/                guía del panel y capturas
 
 ## Calidad
 
-- **85 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación), el servidor de pagos con Mercado Pago simulado y las páginas para compartir. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
+- **119 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación), el servidor de pagos con Mercado Pago simulado, las páginas para buscadores, el Libro de Reclamaciones (con SQLite en lugar de D1 y un servidor SMTP falso) y los días hábiles de Perú. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
 - **Tipos estrictos sin compilar**: JSDoc con `// @ts-check` en todos los archivos, revisado con `tsc --strict`.
 - **Pruebas de punta a punta** con Playwright durante el desarrollo: compras, publicación contra una API de GitHub simulada, cobro en línea con el motor real de Cloudflare (`wrangler`) y la política de seguridad activa.
 - **Accesibilidad**: HTML semántico, `<dialog>` nativo, foco visible, contraste WCAG AA, `prefers-reduced-motion` y uso completo con el teclado.
@@ -216,10 +229,11 @@ docs/                guía del panel y capturas
 
 ## Seguridad
 
-- **Content-Security-Policy** estricta (`_headers`): solo scripts del propio sitio, nada en línea, y conexiones solo al propio servidor y a GitHub. Los estilos dinámicos usan CSSOM para no necesitar `unsafe-inline`. Las páginas `/p/…` llevan su propia política, con huellas SHA-256 de su script y su estilo.
+- **Content-Security-Policy** estricta (`_headers`): solo scripts del propio sitio, nada en línea, y conexiones solo al propio servidor y a GitHub. Los estilos dinámicos usan CSSOM para no necesitar `unsafe-inline`. Las páginas que generan las funciones repiten la misma política, y una prueba verifica que coincidan.
 - **Precios calculados en el servidor**: el navegador solo envía qué productos y cuántos; el precio y el stock salen del catálogo publicado.
 - **Pagos verificados**: escribir `?pago=aprobado` en la dirección no sirve de nada; la tienda consulta el estado real a Mercado Pago a través de su servidor.
 - **Secretos fuera del repositorio**: la clave de Mercado Pago vive en Cloudflare, y el token de GitHub solo en el navegador de quien publica, limitado al repositorio.
+- **Reclamos protegidos**: la lista solo se entrega a quien envía una clave de GitHub con permiso de escritura en el repositorio (el servidor se lo pregunta a GitHub); el formulario público tiene campo trampa y límite de envíos por persona, y los correos se arman sin posibilidad de inyectar cabeceras.
 - **Sin HTML con datos**: el DOM se construye con `textContent`, nunca con `innerHTML`.
 
 ## Decisiones técnicas
@@ -234,7 +248,7 @@ Requiere Node 22 o superior (solo para las pruebas y los tipos). La tienda no ne
 
 ```bash
 npm start            # sirve la tienda en http://localhost:8080 (y el panel en /admin.html)
-npm test             # 85 pruebas con node:test
+npm test             # 119 pruebas con node:test
 npm run typecheck    # verificación estricta de tipos sobre el JSDoc
 npm run dev:pagos    # tienda + Functions de Cloudflare en local (wrangler), para probar el cobro
 ```

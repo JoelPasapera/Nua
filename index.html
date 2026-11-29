@@ -2,27 +2,35 @@
 <html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <!-- seo:base -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Núa | Aseo personal</title>
-  <meta name="description" content="Catálogo Núa: jabones, shampoo, desodorantes, cremas, afeitado y toallas. Arma tu lista y haz tu pedido por WhatsApp.">
-  <meta name="theme-color" content="#f6f9f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Núa | Aseo personal">
-  <meta property="og:description" content="Productos de aseo personal Núa: jabones, shampoo, desodorantes, cremas, afeitado y toallas.">
+  <!-- Las funciones de Cloudflare reemplazan este bloque en /, /c/ y /p/ (server/store-page.js). -->
+  <!-- seo:start -->
+  <title>Núa · Aseo personal en Lima: jabones, shampoo y más</title>
+  <meta name="description" content="Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas en Lima. Arma tu lista y pide por WhatsApp o paga con Yape.">
+  <link rel="canonical" href="https://nua-35u.pages.dev/">
+  <meta property="og:site_name" content="Núa">
+  <meta property="og:locale" content="es_PE">
   <meta property="og:type" content="website">
-  <!-- Vista previa al compartir la tienda (WhatsApp exige dirección completa y JPEG de menos de 600 KB). -->
+  <meta property="og:title" content="Núa · Aseo personal en Lima: jabones, shampoo y más">
+  <meta property="og:description" content="Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas en Lima. Arma tu lista y pide por WhatsApp o paga con Yape.">
+  <!-- WhatsApp exige dirección completa y JPEG de menos de 600 KB. -->
   <meta property="og:url" content="https://nua-35u.pages.dev/">
   <meta property="og:image" content="https://nua-35u.pages.dev/assets/img/compartir-tienda.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="es_PE">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- seo:end -->
+  <meta name="theme-color" content="#f6f9f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Aplica el tema guardado antes de pintar, para evitar el destello de tema incorrecto. -->
   <script src="js/theme-boot.js"></script>
+  <!-- En /p/<producto> y /c/<categoría>, pasa la dirección a la ruta interna de la tienda. -->
+  <script src="js/path-boot.js"></script>
 
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -101,12 +109,16 @@
   <main id="contenido">
     <!-- ========================= Presentación ========================= -->
     <section class="intro container">
-      <h1 class="intro__title">
-        Tu aseo de cada día,
-        <span class="intro__scribble">hecho con cuidado<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14 C 60 4, 120 18, 180 9 S 270 6, 298 12"/></svg></span>
-      </h1>
-      <p class="intro__lead">Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Arma tu lista y envíanosla por WhatsApp.</p>
+      <h1 class="intro__title" data-intro-heading><!--ssr:h1-->Tu aseo de cada día,
+        <span class="intro__scribble">hecho con cuidado<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14 C 60 4, 120 18, 180 9 S 270 6, 298 12"/></svg></span><!--/ssr:h1--></h1>
+      <p class="intro__lead" data-intro-lead><!--ssr:lead-->Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Arma tu lista y envíanosla por WhatsApp.<!--/ssr:lead--></p>
     </section>
+
+    <!-- Encabezado de la portada, para volver a él al quitar una categoría (js/ui/page-meta.js). -->
+    <template data-intro-default>
+      <span data-default-heading>Tu aseo de cada día,
+        <span class="intro__scribble">hecho con cuidado<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14 C 60 4, 120 18, 180 9 S 270 6, 298 12"/></svg></span></span>
+    </template>
 
     <!-- ========================= Escaparate ========================= -->
     <section class="showcase container" aria-labelledby="showcase-title" data-showcase>
@@ -161,7 +173,7 @@
 
         <ul class="chips" aria-label="Filtros activos" data-active-chips></ul>
 
-        <ul class="product-grid" data-view="grid" aria-busy="true" data-product-grid></ul>
+        <ul class="product-grid" data-view="grid" aria-busy="true" data-product-grid><!--ssr:grid--></ul>
 
         <div class="empty-state" hidden data-empty-state>
           <p class="empty-state__title">No encontramos nada con esos filtros.</p>
@@ -182,6 +194,14 @@
 
   <footer class="site-footer">
     <div class="container site-footer__inner">
+      <nav class="site-footer__nav" aria-label="Categorías" data-footer-categories><!--ssr:footer--></nav>
+      <div class="site-footer__legal">
+        <a class="complaints-link" href="libro-de-reclamaciones">
+          <svg class="complaints-link__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6.5c3.5-1.4 7-1.2 11 .8v19c-4-2-7.5-2.2-11-.8z"/><path d="M27 6.5c-3.5-1.4-7-1.2-11 .8v19c4-2 7.5-2.2 11-.8z"/><path d="M8.5 11.5h4M8.5 15h4M19.5 11.5h4M19.5 15h4"/></svg>
+          <span>Libro de Reclamaciones</span>
+        </a>
+        <p class="site-footer__note">Conforme al Código de Protección y Defensa del Consumidor, esta tienda cuenta con un Libro de Reclamaciones virtual a tu disposición.</p>
+      </div>
       <p><strong class="footer-brand"><span class="footer-word">Núa</span></strong>, aseo personal. Lima, Perú.</p>
       <p class="site-footer__credits">Imágenes: renders 3D propios de productos de prueba de la marca Núa.</p>
     </div>

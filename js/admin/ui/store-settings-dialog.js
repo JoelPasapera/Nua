@@ -2,9 +2,10 @@
 
 /**
  * @file «Datos de la tienda» en el panel.
- * Responsabilidad única: editar el número de WhatsApp que recibe los pedidos y
- * los datos de Yape (celular, titular y QR), validarlos y dejarlos en el estado
- * del panel para que se publiquen junto con el catálogo.
+ * Responsabilidad única: editar el número de WhatsApp que recibe los pedidos,
+ * los datos de Yape (celular, titular y QR) y los datos legales del Libro de
+ * Reclamaciones, validarlos y dejarlos en el estado del panel para que se
+ * publiquen junto con el catálogo.
  */
 
 import { el, requireElement } from "../../lib/dom.js";
@@ -75,6 +76,19 @@ function openSettingsDialog(admin, toast) {
   const onlineInput = el("input", { attrs: { id: "set-online", type: "checkbox", checked: draft.pagos.mercadoPago } });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
 
+  /**
+   * Campo de texto de los datos legales.
+   * @param {string} id
+   * @param {string} value
+   * @param {Record<string, string>} [extra]
+   * @returns {HTMLInputElement}
+   */
+  const legalInput = (id, value, extra = {}) => el("input", { className: "input", attrs: { id, type: "text", autocomplete: "off", value, ...extra } });
+  const businessInput = legalInput("set-business", draft.legal.businessName);
+  const rucInput = legalInput("set-ruc", draft.legal.ruc, { inputmode: "numeric", maxlength: "11" });
+  const addressInput = legalInput("set-address", draft.legal.address);
+  const emailInput = legalInput("set-legal-email", draft.legal.email, { type: "email" });
+
   function renderQr() {
     qrPreview.replaceChildren(draft.yape.qr === null
       ? el("span", { className: "settings-qr__empty", text: "Sin QR. La tienda mostrará solo el número." })
@@ -133,9 +147,16 @@ function openSettingsDialog(admin, toast) {
       onlineInput,
       el("span", {}, [
         el("strong", { text: "Mostrar «Pagar en línea (tarjeta o Yape)»" }),
-        el("span", { className: "field__optional", text: "El cliente paga en Mercado Pago y la tienda confirma el pago sola. Actívalo solo después de poner tu clave de Mercado Pago en Cloudflare (los pasos están en el README, sección «Cobro automático»)." }),
+        el("span", { className: "field__optional", text: "El cliente paga en Mercado Pago y la tienda confirma el pago sola. Actívalo solo después de poner tu clave de Mercado Pago en Cloudflare (los pasos están en docs/GUIA-DEL-PANEL.md, sección «Cobro automático»)." }),
       ]),
     ]),
+
+    el("h3", { className: "settings__group", text: "Libro de Reclamaciones" }),
+    el("p", { className: "field__optional", text: "La ley exige que cada hoja de reclamación muestre quién vende. Estos datos aparecen en la página del Libro de Reclamaciones y en la copia que recibe el cliente." }),
+    field("set-business", "Razón social", businessInput, "Si vendes como persona natural con negocio, tu nombre completo, tal como figura en tu RUC."),
+    field("set-ruc", "RUC", rucInput, "11 dígitos."),
+    field("set-address", "Dirección del negocio", addressInput, "La de tu RUC (domicilio fiscal)."),
+    field("set-legal-email", "Correo para avisos de reclamos", emailInput, "Aquí te avisamos de cada hoja nueva. Las respuestas al cliente salen de este correo."),
 
     error,
     el("div", { className: "admin-confirm__actions" }, [
@@ -157,6 +178,12 @@ function openSettingsDialog(admin, toast) {
     draft.yape.number = normalizeYapeNumber(yapeInput.value);
     draft.yape.holder = holderInput.value.trim();
     draft.pagos.mercadoPago = onlineInput.checked;
+    draft.legal = {
+      businessName: businessInput.value.trim().replace(/\s+/g, " "),
+      ruc: rucInput.value.replace(/\D+/g, ""),
+      address: addressInput.value.trim().replace(/\s+/g, " "),
+      email: emailInput.value.trim().toLowerCase(),
+    };
 
     const issues = validateSettings(draft);
     if (issues.length > 0) {

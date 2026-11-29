@@ -260,6 +260,20 @@ export function createAdminState(catalog, settings) {
       return previous;
     },
 
+    /**
+     * Reemplaza categorías y productos de una vez (editor de categorías).
+     * Devuelve lo anterior, para poder deshacer.
+     * @param {Category[]} categories
+     * @param {Product[]} products
+     * @returns {{ categories: Category[], products: Product[] }}
+     */
+    replaceCatalog(categories, products) {
+      const state = store.getState();
+      const previous = { categories: state.categories, products: state.products };
+      store.update((current) => ({ ...current, categories, products, dirty: true, revision: current.revision + 1 }));
+      return previous;
+    },
+
     markSaved() {
       store.update((state) => ({ ...state, dirty: false, savedAt: new Date().toISOString() }));
     },

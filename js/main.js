@@ -20,6 +20,9 @@ import { createActions } from "./state/actions.js";
 import { createSelectors } from "./state/selectors.js";
 import { initPersistence } from "./state/persistence.js";
 import { initUrlSync } from "./state/url-sync.js";
+import { initInternalLinks } from "./ui/internal-links.js";
+import { initFooterCategories } from "./ui/footer-categories.js";
+import { initPageMeta } from "./ui/page-meta.js";
 import { initToaster } from "./ui/toast.js";
 import { initThemeToggle } from "./ui/theme-toggle.js";
 import { initHeaderBadges } from "./ui/header-badges.js";
@@ -106,6 +109,9 @@ void main();
   initPagination(ctx);
   initProductDialog(ctx, cartCommands);
   initRecentList(ctx);
+  initInternalLinks();
+  initFooterCategories(ctx);
+  initPageMeta(ctx);
 
   initConnectionStatus(ctx);
   // Si se vuelve de Mercado Pago, confirma el pago y muestra el resultado.

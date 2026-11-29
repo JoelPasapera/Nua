@@ -27,7 +27,6 @@ import { createGallery } from "./components/gallery.js";
 /** @typedef {import("./cart-commands.js").CartCommands} CartCommands */
 
 const RELATED_LIMIT = 4;
-const DEFAULT_TITLE = "Núa | Aseo personal";
 
 /**
  * Texto de disponibilidad.
@@ -314,21 +313,18 @@ export function initProductDialog(ctx, cartCommands) {
       dialog.scrollTop = 0;
       shownSlug = product.slug;
       ctx.actions.markViewed(product.id);
-      document.title = `${product.name} | Núa`;
     }
     openDialog(dialog);
   }
 
   function hide() {
     shownSlug = null;
-    document.title = DEFAULT_TITLE;
     closeDialog(dialog);
   }
 
   // Al cerrar el diálogo (botón, Escape, fondo), se vuelve a la ruta del catálogo.
   dialog.addEventListener("close", () => {
     shownSlug = null;
-    document.title = DEFAULT_TITLE;
     ctx.navigator.closeProduct();
   });
 

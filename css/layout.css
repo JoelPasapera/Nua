@@ -105,4 +105,65 @@
     justify-content: space-between;
     gap: var(--space-s);
   }
+
+  /* Enlaces a las categorías (también ayudan a Google a encontrarlas). */
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    inline-size: 100%;
+  }
+
+  .site-footer__nav:empty {
+    display: none;
+  }
+
+  .site-footer__nav a {
+    color: var(--color-text);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Libro de Reclamaciones: enlace permanente y visible (Ley 32495). */
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    inline-size: 100%;
+    padding-block: var(--space-2xs);
+    border-block: var(--border-hairline);
+  }
+
+  .complaints-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-s);
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .complaints-link:hover {
+    background: var(--color-text);
+    color: var(--color-surface);
+  }
+
+  .complaints-link__icon {
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .site-footer__note {
+    flex: 1 1 18rem;
+    font-size: var(--step--2);
+  }
 }

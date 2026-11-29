@@ -23,10 +23,20 @@
  */
 
 /**
+ * Datos del proveedor que exige la hoja de reclamación (Libro de Reclamaciones).
+ * @typedef {Object} LegalSettings
+ * @property {string} businessName  Razón social; si es persona natural con negocio, su nombre completo.
+ * @property {string} ruc           11 dígitos.
+ * @property {string} address       Dirección del negocio (domicilio fiscal).
+ * @property {string} email         Correo donde llegan los avisos de reclamos.
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
  * @property {PaymentSettings} pagos
+ * @property {LegalSettings} legal
  */
 
 /** Valores por defecto de Núa. */
@@ -36,6 +46,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   yape: Object.freeze({ number: "916669004", holder: "Joel Pasapera", qr: null }),
   // Apagado hasta que la cuenta de Mercado Pago y la clave en Cloudflare estén listas.
   pagos: Object.freeze({ mercadoPago: false }),
+  // Se completan desde el panel («Datos de la tienda»).
+  legal: Object.freeze({ businessName: "", ruc: "", address: "", email: "" }),
 });
 
 /** Código de país de Perú: se añade si el número tiene solo 9 dígitos. */
@@ -103,7 +115,36 @@ export function validateSettings(settings) {
   if (settings.yape.holder.trim() === "") {
     issues.push("Escribe el nombre que aparece en tu Yape, para que el cliente confirme a quién paga.");
   }
+  if (settings.legal.ruc !== "" && !/^(10|15|17|20)\d{9}$/.test(settings.legal.ruc)) {
+    issues.push("El RUC debe tener 11 dígitos (empieza por 10 si eres persona natural, 20 si es empresa).");
+  }
+  if (settings.legal.email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(settings.legal.email)) {
+    issues.push("Revisa el correo para los reclamos.");
+  }
   return issues;
+}
+
+/**
+ * Datos legales que faltan para que la hoja de reclamación quede completa.
+ * @param {LegalSettings} legal
+ * @returns {string[]}  Nombres de los campos vacíos.
+ */
+export function missingLegalData(legal) {
+  /** @type {string[]} */
+  const missing = [];
+  if (legal.businessName === "") {
+    missing.push("razón social");
+  }
+  if (legal.ruc === "") {
+    missing.push("RUC");
+  }
+  if (legal.address === "") {
+    missing.push("dirección");
+  }
+  if (legal.email === "") {
+    missing.push("correo para reclamos");
+  }
+  return missing;
 }
 
 /**
@@ -115,13 +156,26 @@ export function parseSettings(data) {
   const record = typeof data === "object" && data !== null ? /** @type {Record<string, unknown>} */ (data) : {};
   const yape = typeof record.yape === "object" && record.yape !== null ? /** @type {Record<string, unknown>} */ (record.yape) : {};
   const pagos = typeof record.pagos === "object" && record.pagos !== null ? /** @type {Record<string, unknown>} */ (record.pagos) : {};
+  const legal = typeof record.legal === "object" && record.legal !== null ? /** @type {Record<string, unknown>} */ (record.legal) : {};
+  /** @param {unknown} value */
+  const text = (value) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "");
 
   const whatsapp = typeof record.whatsapp === "string" ? normalizeWhatsApp(record.whatsapp) : DEFAULT_SETTINGS.whatsapp;
   const number = typeof yape.number === "string" ? normalizeYapeNumber(yape.number) : DEFAULT_SETTINGS.yape.number;
   const holder = typeof yape.holder === "string" && yape.holder.trim() !== "" ? yape.holder.trim() : DEFAULT_SETTINGS.yape.holder;
   const qr = typeof yape.qr === "string" && yape.qr.trim() !== "" ? yape.qr.trim() : null;
 
-  return { whatsapp, yape: { number, holder, qr }, pagos: { mercadoPago: pagos.mercadoPago === true } };
+  return {
+    whatsapp,
+    yape: { number, holder, qr },
+    pagos: { mercadoPago: pagos.mercadoPago === true },
+    legal: {
+      businessName: text(legal.businessName),
+      ruc: onlyDigits(text(legal.ruc)),
+      address: text(legal.address),
+      email: text(legal.email).toLowerCase(),
+    },
+  };
 }
 
 /**

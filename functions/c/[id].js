@@ -1,0 +1,27 @@
+// @ts-check
+
+/**
+ * @file GET /c/<id> (Cloudflare Pages Function).
+ * Responsabilidad única: servir la página de una categoría (título, entradilla,
+ * migas de pan y sus productos) para que se pueda encontrar en Google, p. ej.
+ * «jabones artesanales en Lima». Categoría inexistente o vacía → portada.
+ */
+
+import { buildCategoryPage } from "../../server/store-page.js";
+import { loadCatalogView, loadTemplate } from "../../server/site-assets.js";
+import { htmlHeaders } from "../../server/security-headers.js";
+
+/**
+ * @param {{ request: Request, env: import("../../server/site-assets.js").AssetsEnv, params: { id?: string | string[] } }} context
+ * @returns {Promise<Response>}
+ */
+export async function onRequestGet(context) {
+  const origin = new URL(context.request.url).origin;
+  const id = decodeURIComponent(String(context.params.id ?? ""));
+  const [template, view] = await Promise.all([loadTemplate(context.env, origin), loadCatalogView(context.env, origin)]);
+  const html = template === null ? null : buildCategoryPage(template, view, id, origin);
+  if (html === null) {
+    return Response.redirect(`${origin}/`, 302);
+  }
+  return new Response(html, { headers: htmlHeaders(300) });
+}

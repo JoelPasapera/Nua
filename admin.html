@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/components/forms.css">
   <link rel="stylesheet" href="css/components/dialog.css">
   <link rel="stylesheet" href="css/components/toast.css">
+  <link rel="stylesheet" href="css/complaints.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/utilities.css">
 
@@ -32,6 +33,7 @@
     </a>
 
     <div class="admin-save">
+      <button class="button button--ghost" type="button" data-tour-start>Tutorial</button>
       <p class="admin-save__status mono" role="status" data-save-status>Cargando…</p>
       <details class="admin-more">
         <summary class="button button--ghost">Otras formas de guardar</summary>
@@ -56,6 +58,7 @@
           <li>Pulsa <strong>Publicar en la tienda</strong> (o <kbd>Ctrl</kbd> + <kbd>S</kbd>). La primera vez te pedirá conectar tu repositorio de GitHub.</li>
           <li>En 1 o 2 minutos la tienda se actualiza sola. Puedes seguir editando y volver a publicar cuando quieras.</li>
         </ol>
+        <p class="admin-help__tour">¿Primera vez? Pulsa <strong>Tutorial</strong>, arriba, para un recorrido por cada parte del panel.</p>
       </details>
 
       <div class="admin-list__tools">
@@ -64,7 +67,9 @@
           <button class="button button--ghost button--small" type="button" data-bulk-prices>Precios en bloque</button>
           <button class="button button--ghost button--small" type="button" data-import-excel>Excel</button>
           <button class="button button--ghost button--small" type="button" data-catalog-export>Catálogo PDF</button>
-          <button class="button button--ghost button--small" type="button" data-store-settings>WhatsApp y pagos</button>
+          <button class="button button--ghost button--small" type="button" data-categories>Categorías</button>
+          <button class="button button--ghost button--small" type="button" data-store-settings>Datos de la tienda</button>
+          <button class="button button--ghost button--small admin-reclamos" type="button" data-complaints>Reclamos <span class="admin-badge" hidden data-complaints-badge></span></button>
         </div>
         <label class="visually-hidden" for="list-search">Buscar producto</label>
         <input id="list-search" class="input" type="search" placeholder="Buscar en la lista…" data-list-search>

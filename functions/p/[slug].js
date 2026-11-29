@@ -2,45 +2,28 @@
 
 /**
  * @file GET /p/<slug> (Cloudflare Pages Function).
- * Responsabilidad única: servir la página para compartir de un producto, con
- * su foto, nombre y precio en el HTML (para las vistas previas de WhatsApp y
- * Facebook), que lleva al cliente a la ficha dentro de la tienda.
+ * Responsabilidad única: servir la página de un producto: la tienda completa con
+ * el título, la foto y el precio en el HTML (para Google y para las vistas
+ * previas de WhatsApp y Facebook). Al cargar, la tienda abre la ficha del producto.
+ * Producto borrado o enlace mal copiado → portada.
  */
 
-import { buildProductPage, findProduct, productPagePolicy } from "../../server/product-page.js";
+import { buildProductPage } from "../../server/store-page.js";
+import { loadCatalogView, loadTemplate } from "../../server/site-assets.js";
+import { htmlHeaders } from "../../server/security-headers.js";
 
 /**
- * @typedef {Object} SlugContext
- * @property {Request} request
- * @property {{ ASSETS: { fetch: (input: Request | string | URL) => Promise<Response> } }} env
- * @property {{ slug?: string | string[] }} params
- */
-
-/**
- * @param {SlugContext} context
+ * @param {{ request: Request, env: import("../../server/site-assets.js").AssetsEnv, params: { slug?: string | string[] } }} context
  * @returns {Promise<Response>}
  */
 export async function onRequestGet(context) {
-  const { request, env, params } = context;
-  const origin = new URL(request.url).origin;
-  const slug = decodeURIComponent(String(params.slug ?? ""));
-
-  const catalogResponse = await env.ASSETS.fetch(new URL("/data/catalogo.json", origin));
-  const product = catalogResponse.ok ? findProduct(await catalogResponse.json(), slug) : null;
-  if (product === null) {
-    // Producto borrado o enlace mal copiado: a la portada de la tienda.
+  const origin = new URL(context.request.url).origin;
+  const slug = decodeURIComponent(String(context.params.slug ?? ""));
+  const [template, view] = await Promise.all([loadTemplate(context.env, origin), loadCatalogView(context.env, origin)]);
+  const html = template === null ? null : buildProductPage(template, view, slug, origin);
+  if (html === null) {
     return Response.redirect(`${origin}/`, 302);
   }
-
-  return new Response(buildProductPage(product, origin), {
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      // Cinco minutos de caché: un cambio de precio se refleja pronto.
-      "Cache-Control": "public, max-age=300",
-      // _headers no se aplica a las funciones: la política va aquí, con huellas del script y el estilo.
-      "Content-Security-Policy": await productPagePolicy(origin, product.slug),
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-    },
-  });
+  // Cinco minutos de caché: un cambio de precio se refleja pronto.
+  return new Response(html, { headers: htmlHeaders(300) });
 }

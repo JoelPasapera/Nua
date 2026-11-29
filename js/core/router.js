@@ -58,6 +58,39 @@ export function buildProductHash(slug) {
 }
 
 /**
+ * Ruta interna equivalente a una página del servidor:
+ * "/p/<slug>" → "#/producto/<slug>"; "/c/<id>" → "#/?cat=<id>"; otra cosa → null.
+ * (js/path-boot.js aplica la misma regla al cargar.)
+ * @param {string} pathname
+ * @returns {string | null}
+ */
+export function pathToHash(pathname) {
+  const match = /^\/([pc])\/([^/]+)\/?$/.exec(pathname);
+  if (match === null) {
+    return null;
+  }
+  return match[1] === "p" ? `#${PRODUCT_PREFIX}${match[2]}` : `#/?cat=${match[2]}`;
+}
+
+/**
+ * Dirección pública de un producto, la que se comparte y lee Google.
+ * @param {string} slug
+ * @returns {string}
+ */
+export function productPath(slug) {
+  return `/p/${encodeURIComponent(slug)}`;
+}
+
+/**
+ * Dirección pública de una categoría.
+ * @param {string} categoryId
+ * @returns {string}
+ */
+export function categoryPagePath(categoryId) {
+  return `/c/${encodeURIComponent(categoryId)}`;
+}
+
+/**
  * Sustituye el hash actual sin crear una entrada nueva en el historial
  * (para reflejar filtros sin llenar el botón "Atrás").
  * @param {string} hash

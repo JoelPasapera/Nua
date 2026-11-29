@@ -19,6 +19,9 @@ import { initStoreSettings } from "./ui/store-settings-dialog.js";
 import { initCatalogExport } from "./ui/catalog-export-dialog.js";
 import { initBulkPrices } from "./ui/bulk-dialog.js";
 import { initImportExport } from "./ui/import-dialog.js";
+import { initCategoriesEditor } from "./ui/categories-dialog.js";
+import { initTour } from "./ui/tour.js";
+import { initComplaints } from "./ui/complaints-dialog.js";
 import { initImageFallback } from "./ui/image-fallback.js";
 import { setRemoteImageSource } from "./media/image-loader.js";
 import { requireElement } from "../lib/dom.js";
@@ -54,6 +57,8 @@ async function main() {
   initCatalogExport(admin, toast);
   initBulkPrices(admin, toast);
   initImportExport(admin, toast);
+  initCategoriesEditor(admin, toast);
+  initComplaints(admin, toast);
 
   const status = createSaveStatus(admin);
   const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });
@@ -66,6 +71,9 @@ async function main() {
     toast.show(loaded.warning, { tone: "warning", durationMs: 12000 });
   }
   document.documentElement.dataset.ready = "true";
+
+  // Al final, con el panel ya pintado: el tutorial señala sus partes.
+  initTour();
 }
 
 void main();

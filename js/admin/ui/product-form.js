@@ -76,10 +76,11 @@ function field(id, label, control, hint, wide = false) {
  * @param {string} title
  * @param {string} description
  * @param {(HTMLElement | null)[]} children
+ * @param {string} tourKey  Marca que usa el tutorial para señalar la sección.
  * @returns {HTMLElement}
  */
-function section(title, description, children) {
-  return el("section", { className: "editor-section" }, [
+function section(title, description, children, tourKey) {
+  return el("section", { className: "editor-section", dataset: { tour: tourKey } }, [
     el("header", { className: "editor-section__head" }, [
       el("h3", { className: "editor-section__title", text: title }),
       el("p", { className: "editor-section__desc", text: description }),
@@ -101,8 +102,13 @@ function categoryOptions(categories, selected) {
     if (children.length === 0) {
       return el("option", { text: department.name, attrs: { value: department.id, selected: department.id === selected } });
     }
-    return el("optgroup", { attrs: { label: department.name } },
-      children.map((child) => el("option", { text: child.name, attrs: { value: child.id, selected: child.id === selected } })));
+    const options = children.map((child) => el("option", { text: child.name, attrs: { value: child.id, selected: child.id === selected } }));
+    // Un producto puede haber quedado en un departamento al que luego se le añadieron
+    // subcategorías: se ofrece el propio departamento para no perder la selección.
+    if (department.id === selected) {
+      options.unshift(el("option", { text: `${department.name} (general)`, attrs: { value: department.id, selected: true } }));
+    }
+    return el("optgroup", { attrs: { label: department.name } }, options);
   });
 }
 
@@ -306,7 +312,7 @@ export function initProductForm(admin, toast) {
         el("div", { className: "editor__actions" }, [duplicate, remove]),
       ]),
 
-      section("Fotos", "La primera es la principal. Usa fotos cuadradas y bien iluminadas; el panel las optimiza solo.", [images.element]),
+      section("Fotos", "La primera es la principal. Usa fotos cuadradas y bien iluminadas; el panel las optimiza solo.", [images.element], "fotos"),
 
       section("Datos del producto", "Lo que verá el cliente en la tarjeta y en la ficha.", [
         field("f-name", "Nombre", nameInput, undefined, true),
@@ -318,7 +324,7 @@ export function initProductForm(admin, toast) {
         field("f-brand", "Marca o línea", brandInput, "Sirve como filtro en la tienda (p. ej. Núa Men)."),
         el("datalist", { attrs: { id: "brand-options" } }, brands.map((brand) => el("option", { attrs: { value: brand } }))),
         field("f-description", "Descripción", descriptionInput, undefined, true),
-      ]),
+      ], "datos"),
 
       section("Precio y stock", "Escribe los precios en soles. Para poner un producto en oferta, llena el precio anterior.", [
         field("f-price", "Precio (S/)", priceInput),
@@ -326,13 +332,13 @@ export function initProductForm(admin, toast) {
         field("f-ends", "La oferta termina", endsInput, "Opcional. Pasado ese día vuelve solo el precio anterior."),
         field("f-stock", "Unidades disponibles", stockInput, "Con 0 aparece como agotado."),
         el("div", { className: "field field--wide" }, [priceNote]),
-      ]),
+      ], "precio"),
 
-      section("Variantes", "Si vendes el mismo producto en varios aromas o colores, añádelos aquí y elige la foto de cada uno.", [variants.element]),
+      section("Variantes", "Si vendes el mismo producto en varios aromas o colores, añádelos aquí y elige la foto de cada uno.", [variants.element], "variantes"),
 
-      section("Características", "Aparecen como ficha técnica: contenido, ingredientes, modo de uso…", [createSpecsEditor(product.specs, (specs) => update((p) => ({ ...p, specs })))]),
+      section("Características", "Aparecen como ficha técnica: contenido, ingredientes, modo de uso…", [createSpecsEditor(product.specs, (specs) => update((p) => ({ ...p, specs })))], "caracteristicas"),
 
-      section("Búsqueda", "Palabras con las que te pueden buscar, separadas por comas.", [field("f-tags", "Palabras clave", tagsInput, undefined, true)]),
+      section("Búsqueda", "Palabras con las que te pueden buscar, separadas por comas.", [field("f-tags", "Palabras clave", tagsInput, undefined, true)], "busqueda"),
     ]);
   }
 

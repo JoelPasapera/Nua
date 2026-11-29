@@ -188,8 +188,13 @@
   }
 
   /* Diálogo de conexión con GitHub. */
-  .admin-confirm--wide {
+  /* Doble clase: debe ganar a .admin-confirm, que está más abajo en el archivo. */
+  .admin-confirm.admin-confirm--wide {
     inline-size: min(36rem, calc(100vw - 2rem));
+  }
+
+  .admin-confirm.admin-confirm--categories {
+    inline-size: min(48rem, calc(100vw - 2rem));
   }
 
   .github-steps {
@@ -244,6 +249,343 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3xs);
+  }
+
+  .admin-help__tour {
+    margin-block-start: var(--space-2xs);
+  }
+
+  /* Tutorial guiado: <dialog> a pantalla completa, foco con sombra y tarjeta. */
+  .tour {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .tour::backdrop {
+    background: transparent;
+  }
+
+  /* Sin elemento que señalar, el oscurecido lo pone el propio diálogo. */
+  .tour[data-empty="true"] {
+    background: oklch(0.15 0.01 150 / 0.55);
+  }
+
+  .tour__spotlight {
+    position: absolute;
+    inset-block-start: var(--tour-top, 0);
+    inset-inline-start: var(--tour-left, 0);
+    inline-size: var(--tour-width, 0);
+    block-size: var(--tour-height, 0);
+    border-radius: var(--radius-m);
+    outline: 2px solid var(--color-accent);
+    box-shadow: 0 0 0 100vmax oklch(0.15 0.01 150 / 0.55);
+    pointer-events: none;
+  }
+
+  .tour__card {
+    position: absolute;
+    inset-block-start: var(--tour-card-top, 50%);
+    inset-inline-start: var(--tour-card-left, 50%);
+    display: grid;
+    gap: var(--space-2xs);
+    inline-size: min(22rem, calc(100vw - 24px));
+    padding: var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 12px 32px oklch(0 0 0 / 0.25);
+  }
+
+  .tour__progress {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .tour__title {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  .tour__body {
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .tour__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .tour__nav {
+    display: flex;
+    gap: var(--space-3xs);
+    margin-inline-start: auto;
+  }
+
+  .tour__skip {
+    font-size: var(--step--1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tour__spotlight,
+    .tour__card {
+      transition:
+        inset-block-start var(--duration-base) var(--ease-out),
+        inset-inline-start var(--duration-base) var(--ease-out),
+        inline-size var(--duration-base) var(--ease-out),
+        block-size var(--duration-base) var(--ease-out);
+    }
+  }
+
+  /* Reclamos: número de hojas por responder sobre el botón. */
+  .admin-badge {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.4em;
+    block-size: 1.4em;
+    margin-inline-start: 0.3em;
+    padding-inline: 0.3em;
+    border-radius: 999px;
+    background: var(--color-sale);
+    color: #fff;
+    font-size: 0.8em;
+    font-weight: 700;
+  }
+
+  .admin-badge[hidden] {
+    display: none;
+  }
+
+  .complaints-admin {
+    display: grid;
+    gap: var(--space-2xs);
+    max-block-size: min(60vh, 40rem);
+    overflow-y: auto;
+  }
+
+  .complaints-admin__notice {
+    padding: var(--space-2xs) var(--space-xs);
+    border-inline-start: 4px solid var(--color-sale);
+    border-radius: var(--radius-s);
+    background: color-mix(in oklch, var(--color-sale) 8%, var(--color-surface));
+    font-size: var(--step--1);
+  }
+
+  .complaints-admin__summary {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .complaints-admin__list {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .complaint-item {
+    border: var(--border-hairline);
+    border-inline-start-width: 4px;
+    border-radius: var(--radius-s);
+  }
+
+  .complaint-item--done {
+    border-inline-start-color: var(--color-accent);
+  }
+
+  .complaint-item--ok {
+    border-inline-start-color: var(--color-border);
+  }
+
+  .complaint-item--soon {
+    border-inline-start-color: oklch(0.75 0.15 75);
+  }
+
+  .complaint-item--late {
+    border-inline-start-color: var(--color-sale);
+  }
+
+  .complaint-item__summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem var(--space-xs);
+    padding: var(--space-2xs) var(--space-xs);
+    cursor: pointer;
+  }
+
+  .complaint-item__number {
+    font-size: var(--step--1);
+  }
+
+  .complaint-item__who {
+    font-weight: 700;
+  }
+
+  .complaint-item__status {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .complaint-item--late .complaint-item__status {
+    color: var(--color-sale);
+    font-weight: 700;
+  }
+
+  .complaint-item__body {
+    display: grid;
+    gap: var(--space-xs);
+    padding: 0 var(--space-xs) var(--space-xs);
+  }
+
+  .complaint-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .complaint-item__feedback:empty {
+    display: none;
+  }
+
+  /* Editor de categorías: árbol de departamentos con sus subcategorías. */
+  .cat-tree {
+    display: grid;
+    gap: var(--space-2xs);
+    max-block-size: min(55vh, 34rem);
+    overflow-y: auto;
+    padding-inline-end: var(--space-3xs);
+  }
+
+  .cat-department {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+  }
+
+  .cat-children {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-inline-start: var(--space-m);
+    border-inline-start: 3px solid var(--color-border);
+  }
+
+  .cat-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 10rem) auto;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .cat-row > * {
+    min-inline-size: 0;
+  }
+
+  .cat-row .input {
+    min-block-size: 2.25rem;
+    padding-block: 0.25rem;
+    font-size: var(--step--1);
+  }
+
+  .cat-row--department .cat-row__name {
+    font-weight: 700;
+  }
+
+  .cat-row__count {
+    inline-size: 11ch;
+    text-align: end;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .cat-row__btn {
+    font-size: var(--step--1);
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.5rem;
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .cat-row__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .cat-row__btn--danger {
+    color: var(--color-sale);
+  }
+
+  .cat-row__move {
+    inline-size: 100%;
+  }
+
+  /* Sin destinos posibles, el hueco del selector queda vacío y la fila no se descuadra. */
+  .cat-row:not(:has(.cat-row__move)) .cat-row__btn--danger {
+    grid-column: 6;
+  }
+
+  .cat-add-child {
+    justify-self: start;
+    font-size: var(--step--1);
+  }
+
+  .cat-confirm {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-s);
+    background: color-mix(in oklch, var(--color-sale) 8%, var(--color-surface));
+    font-size: var(--step--1);
+  }
+
+  .cat-confirm__actions {
+    display: flex;
+    gap: var(--space-3xs);
+    justify-content: flex-end;
+  }
+
+  @media (width < 40rem) {
+    .cat-row {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+    }
+
+    .cat-row__name {
+      grid-column: 1 / -1;
+    }
+
+    .cat-row__count {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      inline-size: auto;
+      text-align: start;
+    }
+
+    .cat-row:not(:has(.cat-row__move)) .cat-row__btn--danger {
+      grid-column: 4;
+    }
+
+    .cat-children {
+      padding-inline-start: var(--space-2xs);
+    }
   }
 
   /* Cambios en bloque e importación: vista previa de cambios. */

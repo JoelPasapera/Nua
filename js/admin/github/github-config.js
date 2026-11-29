@@ -10,9 +10,12 @@
  * repositorio, que se consulta a GitHub en cada sesión.
  *
  * La clave (token) se guarda solo en el navegador de esta computadora
- * (localStorage). Nunca se sube al repositorio ni sale hacia otro sitio que
- * no sea api.github.com.
+ * (localStorage). Nunca se sube al repositorio. Solo viaja a api.github.com y,
+ * para ver los reclamos, a /api/reclamos de la propia tienda, que únicamente la
+ * usa para preguntar a GitHub si quien la envía puede escribir en el repositorio.
  */
+
+import { STORE_REPO } from "../../domain/store-repo.js";
 
 /**
  * @typedef {Object} GitHubConfig
@@ -25,7 +28,7 @@
  * Repositorio de la tienda Núa (github.com/JoelPasapera/Nua), desplegado en
  * Cloudflare Pages. Es fijo: el panel no ofrece cambiarlo.
  */
-export const STORE_REPO = Object.freeze({ owner: "JoelPasapera", repo: "Nua" });
+export { STORE_REPO };
 
 const STORAGE_KEY = "nua:admin:github";
 

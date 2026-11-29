@@ -18,7 +18,8 @@ import { writeXlsx } from "../js/admin/import/xlsx-writer.js";
 import { catalogRows } from "../js/admin/import/catalog-sheet.js";
 import { applyImport, detectColumns, findHeaderRow, parseDate, parsePrice, parseStock, planImport, resolveCategory } from "../js/admin/import/import-plan.js";
 import { priceOrder } from "../server/checkout.js";
-import { buildProductPage } from "../server/product-page.js";
+import { buildProductPage } from "../server/store-page.js";
+import { readCatalog } from "../server/catalog-view.js";
 import { parseCatalog } from "../js/data/catalog-loader.js";
 import { blankProduct } from "../js/admin/admin-state.js";
 
@@ -51,14 +52,15 @@ test("tienda, cobro y página para compartir vuelven juntos al precio normal", (
 
   assert.equal(priceOrder(catalog, [{ productId: "p1", variantId: "unica", qty: 1 }]).totalCents, 1500);
 
-  const html = buildProductPage(/** @type {any} */ (raw), "https://nua.pages.dev");
+  const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const html = /** @type {string} */ (buildProductPage(template, readCatalog(catalog), "jabon", "https://nua.pages.dev"));
   assert.match(html, /"price":"15\.00"/);
   // La tarjeta guardada mostraba el precio de oferta: ya no se usa.
   assert.equal(html.includes("compartir-p1.jpg"), false);
 
   const future = { ...raw, saleEndsAt: "2099-01-01" };
   assert.equal(parseCatalog({ ...catalog, products: [future] }).products[0].price, 1000);
-  assert.match(buildProductPage(/** @type {any} */ (future), "https://nua.pages.dev"), /Oferta hasta el/);
+  assert.match(/** @type {string} */ (buildProductPage(template, readCatalog({ ...catalog, products: [future] }), "jabon", "https://nua.pages.dev")), /Oferta hasta el/);
 });
 
 /* ---------------------------- Precios en bloque ---------------------------- */

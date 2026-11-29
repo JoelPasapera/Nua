@@ -10,6 +10,13 @@ La tienda trae un panel para manejar el catálogo sin tocar código. El panel **
 repositorio [JoelPasapera/Nua](https://github.com/JoelPasapera/Nua), siempre en su rama principal**,
 y Cloudflare Pages vuelve a desplegar la tienda solo: no hay que descargar nada ni subir archivos a mano.
 
+### Tutorial
+
+La primera vez que abres el panel aparece un recorrido de un minuto que señala cada parte: la lista,
+el editor, las herramientas y el botón de publicar. Avanza con **Siguiente** (o la flecha →), vuelve
+con **Atrás** (←) y sal con **Esc** o **Saltar tutorial**. Para verlo otra vez, pulsa **Tutorial**
+arriba a la derecha.
+
 ### Flujo de cada día
 
 1. Abre **https://nua-35u.pages.dev/admin** (guárdalo en favoritos). Sirve cualquier navegador de
@@ -69,6 +76,23 @@ ese día (hora de Lima), la oferta se quita sola: la tienda, el cobro en línea 
 compartir vuelven al precio normal a la vez, sin que tengas que publicar nada. Mientras dura, la
 ficha muestra «Oferta hasta el domingo 6 de diciembre».
 
+### Categorías
+
+El botón **Categorías** abre el árbol de la tienda: los **departamentos** (las secciones principales)
+y, dentro, sus **subcategorías**. Desde ahí puedes:
+
+- **Renombrar**: escribe el nombre nuevo en su casilla. El enlace de la categoría (`?cat=…`) no
+  cambia, así que lo que ya compartiste sigue funcionando.
+- **Añadir**: «+ Añadir subcategoría» dentro de un departamento, o «+ Añadir departamento» al final.
+- **Ordenar** con las flechas ↑ ↓: el orden es el mismo que verá el cliente en la tienda.
+- **Mover** con «Mover a…»: pasar una subcategoría a otro departamento o convertirla en
+  departamento. Un departamento que ya tiene subcategorías no se puede meter dentro de otro.
+- **Eliminar**: si la categoría tiene productos, eliges a qué categoría pasarlos antes de borrarla.
+  Al eliminar un departamento se van también sus subcategorías.
+
+Nada se aplica hasta pulsar **Guardar**, y después aún puedes **Deshacer** desde el aviso. Como
+cualquier cambio, se ve en la tienda cuando publicas.
+
 ### Precios en bloque
 
 **Precios en bloque** cambia muchos productos a la vez, por departamento o subcategoría (o todos):
@@ -107,8 +131,7 @@ oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
 - Las tarjetas (JPEG de 1200×630, unos 45 KB) las dibuja el panel **al publicar**, con el nombre y el
   precio de ese momento; se guardan junto a las fotos como `compartir-<id>.jpg`.
 - La página `/p/…` la sirve una función de Cloudflare (`functions/p/[slug].js`) leyendo el catálogo
-  publicado: un cambio de precio se refleja en unos minutos. También trae datos de producto para Google.
-- La tienda publica `sitemap.xml` y `robots.txt` para los buscadores.
+  publicado: un cambio de precio se refleja en unos minutos. Es la tienda completa con la ficha abierta.
 - WhatsApp guarda la vista previa de un enlace por un tiempo: si cambias el precio y vuelves a compartir
   el mismo enlace al mismo chat, puede mostrarse la tarjeta anterior durante un rato.
 
@@ -123,8 +146,9 @@ En el panel, **Catálogo PDF o imágenes** arma un catálogo con tus productos, 
 
 ### WhatsApp y Yape
 
-En el panel, **WhatsApp y pagos** (barra lateral) cambia el número que recibe los pedidos, el celular
-y el nombre de Yape, y el QR. Se guardan en `data/tienda.json` y se publican con el catálogo.
+En el panel, **Datos de la tienda** (barra lateral) cambia el número que recibe los pedidos, el celular
+y el nombre de Yape, el QR y los datos legales del Libro de Reclamaciones. Se guardan en
+`data/tienda.json` y se publican con el catálogo.
 
 - **QR:** en Yape, menú → «Mi QR» → descárgalo o toma una captura, recórtala y súbela con «Subir QR».
 - **El nombre** debe ser el que muestra tu Yape: el cliente lo compara antes de confirmar el pago.
@@ -156,7 +180,7 @@ Cómo funciona por dentro (Cloudflare Pages Functions, carpeta `functions/`):
 3. **Ponlo en Cloudflare:** en el panel de Cloudflare → *Workers & Pages* → tu proyecto **nua** →
    *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**, nombre `MP_ACCESS_TOKEN`, valor el
    Access Token, entorno **Production**. Guarda y vuelve a desplegar (por ejemplo, publicando desde el panel).
-4. **Actívalo en la tienda:** en el panel, **WhatsApp y pagos** → marca «Mostrar Pagar en línea» →
+4. **Actívalo en la tienda:** en el panel, **Datos de la tienda** → marca «Mostrar Pagar en línea» →
    Aplicar → Publicar.
 5. **Prueba con S/ 1:** crea un producto de prueba barato, págalo con tu Yape o tarjeta y revisa que
    llegue a tu cuenta de Mercado Pago. Luego bórralo.
@@ -167,6 +191,85 @@ vigente en su web. Mercado Pago te avisa de cada venta en su app y por correo.
 
 Para probar las funciones en tu computadora: crea un archivo `.dev.vars` con
 `MP_ACCESS_TOKEN=TU_TOKEN_DE_PRUEBA` (está en `.gitignore`, nunca se sube) y ejecuta `npm run dev:pagos`.
+
+### Google y buscadores (SEO)
+
+La tienda está preparada para aparecer en Google con páginas propias para cada producto y categoría:
+
+- **Páginas generadas en el servidor.** La portada (`/`), cada categoría (`/c/jabones`) y cada producto
+  (`/p/jabon-de-cafe`) llegan con su título, descripción, enlace canónico, imagen para compartir y
+  las primeras tarjetas de productos ya escritas en el HTML (`functions/` y `server/store-page.js`).
+  Google las entiende aunque no ejecute el JavaScript; el cliente ve la misma tienda de siempre.
+- **Datos estructurados (schema.org):** tienda (`OnlineStore`), producto con precio, disponibilidad,
+  oferta y fecha de fin (`Product`/`Offer`), migas de pan (`BreadcrumbList`) y listas de productos.
+  Las valoraciones de ejemplo **no** se envían: Google castiga las reseñas que no son reales.
+- **Enlaces reales.** Las tarjetas enlazan a `/p/…` y el pie a cada categoría (`/c/…`): Google las
+  recorre; para el cliente, un clic abre la ficha al instante sin recargar.
+- **Mapa del sitio** (`/sitemap.xml`) con portada, categorías, productos y sus fotos, siempre al día.
+- **Textos con la ciudad:** «Jabones y baño en Lima | Núa». Cada categoría tiene su entradilla con el
+  número de productos, las subcategorías y el precio desde (`js/domain/seo-text.js`).
+
+**Lo que conviene hacer una vez:**
+
+1. **Google Search Console** (<https://search.google.com/search-console>) → *Agregar propiedad* →
+   *Prefijo de la URL* → `https://nua-35u.pages.dev/`. Para verificar, elige *Etiqueta HTML*, copia
+   el código y pídeme que lo añada a `index.html` (o súbelo tú como archivo HTML con el método
+   *Archivo HTML*, en la raíz del repositorio).
+2. En Search Console → *Sitemaps*, envía `sitemap.xml`. En unos días verás qué páginas indexó.
+3. **Perfil de Empresa en Google** (Google Maps) con el enlace a la tienda: es lo que más ayuda en
+   búsquedas locales como «jabones artesanales Lima».
+4. Un **dominio propio** (p. ej. `nua.pe`) da más confianza que `pages.dev`; Cloudflare Pages lo
+   conecta en *Custom domains*. Si lo haces, cambia la dirección en `index.html`.
+5. Descripciones propias y fotos reales en cada producto: el texto único es lo que más posiciona.
+
+### Libro de Reclamaciones
+
+La Ley N.° 32495 obliga a las tiendas en línea a tener un **Libro de Reclamaciones virtual** con un
+enlace **visible y permanente**. La tienda lo trae completo:
+
+- **Enlace en el pie de todas las páginas** (con el ícono del libro y el aviso del Código de
+  Protección al Consumidor) que lleva a `/libro-de-reclamaciones`.
+- **La hoja de reclamación** con los campos del reglamento: datos del proveedor (razón social, RUC,
+  dirección), del consumidor (y del padre o apoderado si es menor), del producto o servicio y el
+  monto, tipo (reclamo o queja, con sus definiciones), detalle, pedido y cómo quiere la respuesta.
+- **Número correlativo** (`000001-2026`), fecha y hora de Lima, y **fecha límite de respuesta**:
+  15 días hábiles contados con los feriados nacionales de Perú (incluida Semana Santa).
+- **Copia para el cliente:** al enviar ve su hoja y puede **imprimirla o guardarla en PDF**; además le
+  llega **por correo**. A ti te llega un aviso con la hoja completa.
+- **En el panel → Reclamos:** todas las hojas, las pendientes primero, con los días hábiles que quedan
+  (en rojo si vence). Escribes la respuesta, se guarda en la hoja («Observaciones y acciones
+  adoptadas por el proveedor») y se envía al cliente. El número rojo del botón son las pendientes.
+- Protección contra spam: campo trampa y máximo 5 hojas por hora por persona.
+
+La herramienta gratuita de Indecopi «Tu Libro de Reclamaciones»
+(<https://consumidor.indecopi.gob.pe/tulibro>) genera el formato oficial de la hoja y el aviso, pero
+no aloja el libro ni recibe reclamos: por eso la tienda tiene su propio formulario con esos mismos
+campos. Si quieres, genera ahí el aviso para imprimirlo si algún día vendes en un local.
+
+**Para activarlo (una vez):**
+
+1. **Datos legales:** en el panel → *Datos de la tienda* → «Libro de Reclamaciones»: razón social (si
+   vendes como persona natural con negocio, tu nombre completo como figura en el RUC), RUC,
+   dirección del RUC y el correo donde quieres los avisos. *Aplicar* → *Publicar*.
+2. **Base de datos (gratis):** en Cloudflare → *Storage & Databases* → **D1** → *Create database* →
+   nombre `nua-reclamos`. Luego *Workers & Pages* → proyecto **nua** → *Settings* → *Bindings* →
+   *Add* → **D1 database** → nombre de variable `RECLAMOS_DB` y elige `nua-reclamos`. La tabla se
+   crea sola con la primera hoja.
+3. **Correo (con tu Gmail):** activa la verificación en dos pasos en tu cuenta de Google y crea una
+   **contraseña de aplicación** en <https://myaccount.google.com/apppasswords> (16 letras). En
+   Cloudflare → *Settings* → *Variables and Secrets* añade, como **Secret**: `SMTP_USER` = tu Gmail
+   y `SMTP_PASS` = la contraseña de aplicación. (Para otro proveedor: `SMTP_HOST` y `SMTP_PORT`,
+   con TLS en el puerto 465.)
+4. **Vuelve a desplegar** (por ejemplo, publicando desde el panel) y prueba enviando una hoja tuya.
+   En *Reclamos* aparece y puedes responderla.
+
+Mientras falte el paso 2, la página del libro avisa que aún no está activa y sugiere escribir por
+WhatsApp; el panel también te lo recuerda. Sin el paso 3, las hojas se registran igual y el cliente
+puede imprimir su copia, pero no salen correos. Responder en el plazo es obligación tuya: si no
+respondes en 15 días hábiles, Indecopi puede multar aunque el reclamo no tuviera razón.
+
+Para probar en tu computadora: `npm run dev:pagos -- --d1 RECLAMOS_DB=reclamos-local`, con
+`SMTP_USER` y `SMTP_PASS` en `.dev.vars`.
 
 ### Otras formas de guardar (sin GitHub)
 
@@ -180,6 +283,10 @@ En el menú **Otras formas de guardar**:
 
 - Cualquiera que conozca la dirección puede abrir el panel, pero sin una clave no puede publicar
   nada. La clave nunca se sube al repositorio: vive solo en el navegador de quien publica.
+- **Reclamos:** para verlos, el panel envía esa misma clave a `/api/reclamos` de la propia tienda,
+  que solo le pregunta a GitHub si puede escribir en el repositorio. No se guarda en ningún sitio.
+  Los datos de los clientes (DNI, domicilio, correo) quedan en la base D1 de tu cuenta de
+  Cloudflare y solo se ven desde el panel con una clave válida.
 - La tienda y el panel tienen una política de seguridad (`_headers`): el navegador solo ejecuta
   scripts del propio sitio y solo se conecta con el propio servidor y con GitHub. Aunque se colara
   un script, no podría enviar la clave a ningún otro sitio.

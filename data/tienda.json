@@ -7,5 +7,11 @@
   },
   "pagos": {
     "mercadoPago": false
+  },
+  "legal": {
+    "businessName": "",
+    "ruc": "",
+    "address": "",
+    "email": "joelpasapera101@gmail.com"
   }
 }

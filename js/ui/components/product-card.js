@@ -9,7 +9,7 @@
 
 import { el } from "../../lib/dom.js";
 import { discountPercent } from "../../lib/format.js";
-import { buildProductHash } from "../../core/router.js";
+import { productPath } from "../../core/router.js";
 import { createProductImage } from "./product-image.js";
 import { createRating } from "./rating.js";
 import { createPrice } from "./price.js";
@@ -93,7 +93,8 @@ function createVariantSummary(product) {
  * @returns {HTMLLIElement}
  */
 export function createProductCard(product, options) {
-  const href = buildProductHash(product.slug);
+  // Dirección real (/p/…): Google la sigue; un clic normal abre la ficha sin recargar (internal-links.js).
+  const href = productPath(product.slug);
   const soldOut = product.stock <= 0;
   const titleId = `card-title-${product.id}`;
 
@@ -160,7 +161,7 @@ export function createProductCard(product, options) {
  */
 export function createMiniCard(product) {
   return el("li", { className: "mini-card" }, [
-    el("a", { className: "mini-card__link", attrs: { href: buildProductHash(product.slug) }, dataset: { slug: product.slug } }, [
+    el("a", { className: "mini-card__link", attrs: { href: productPath(product.slug) }, dataset: { slug: product.slug } }, [
       el("span", { className: "mini-card__media" }, [createProductImage(product.thumbnail)]),
       el("span", { className: "mini-card__name", text: product.name }),
       createPrice(product),
