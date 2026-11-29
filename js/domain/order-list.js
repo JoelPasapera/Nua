@@ -15,10 +15,25 @@ import { formatMoney, pluralize } from "../lib/format.js";
 /** @typedef {import("../types.js").ListSummary} ListSummary */
 
 /**
- * Pago ya hecho por el cliente, para mencionarlo en el pedido.
- * @typedef {Object} PaymentNote
+ * Pago con Yape directo al celular de la tienda (lo confirma la tienda con la captura).
+ * @typedef {Object} YapeNote
  * @property {"Yape"} method
  * @property {string} payerName  Nombre con el que pagó (puede ir vacío).
+ */
+
+/**
+ * Pago en línea ya verificado con Mercado Pago.
+ * @typedef {Object} OnlineNote
+ * @property {"Mercado Pago"} method
+ * @property {"approved" | "pending"} status
+ * @property {string} operation    Número de operación de Mercado Pago.
+ * @property {string} reference    Código del pedido (NUA-…).
+ * @property {number} amountCents  Monto aprobado.
+ */
+
+/**
+ * Pago ya hecho por el cliente, para mencionarlo en el pedido.
+ * @typedef {YapeNote | OnlineNote} PaymentNote
  */
 
 const MONTHS = Object.freeze([
@@ -68,6 +83,13 @@ export function lineLabel(line) {
  * @returns {string[]}
  */
 function paymentLines(payment, total) {
+  if (payment.method === "Mercado Pago") {
+    const state = payment.status === "approved" ? "aprobado" : "pendiente";
+    return [
+      "",
+      `Pago: ${state} en Mercado Pago por ${formatMoney(payment.amountCents)} (operación N.º ${payment.operation}, pedido ${payment.reference}).`,
+    ];
+  }
   const payer = payment.payerName.trim();
   return [
     "",

@@ -72,6 +72,7 @@ function openSettingsDialog(admin, toast) {
   const qrInput = el("input", { attrs: { id: "set-qr", type: "file", accept: "image/*", hidden: true } });
   const qrPreview = el("div", { className: "settings-qr__preview" });
   const qrRemove = el("button", { className: "link-button link-button--danger", text: "Quitar QR", attrs: { type: "button" } });
+  const onlineInput = el("input", { attrs: { id: "set-online", type: "checkbox", checked: draft.pagos.mercadoPago } });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
 
   function renderQr() {
@@ -106,7 +107,7 @@ function openSettingsDialog(admin, toast) {
 
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Datos de la tienda", attrs: { id: "settings-title" } }),
-    el("p", { text: "Los pedidos llegan a este WhatsApp, y el pago con Yape muestra estos datos. Los cambios se publican con el resto del catálogo." }),
+    el("p", { text: "Los pedidos llegan a este WhatsApp, el pago con Yape muestra estos datos y aquí se activa el pago en línea. Los cambios se publican con el resto del catálogo." }),
 
     el("h3", { className: "settings__group", text: "WhatsApp" }),
     field("set-whatsapp", "Número que recibe los pedidos", whatsappInput, "Con el código de país: +51 y tu celular."),
@@ -125,6 +126,15 @@ function openSettingsDialog(admin, toast) {
         ]),
       ]),
       el("span", { className: "field__optional", text: "En Yape: menú → «Mi QR» → descargar o tomar captura. Recórtala para que solo se vea el QR." }),
+    ]),
+
+    el("h3", { className: "settings__group", text: "Pago en línea (Mercado Pago)" }),
+    el("label", { className: "settings-toggle", attrs: { for: "set-online" } }, [
+      onlineInput,
+      el("span", {}, [
+        el("strong", { text: "Mostrar «Pagar en línea (tarjeta o Yape)»" }),
+        el("span", { className: "field__optional", text: "El cliente paga en Mercado Pago y la tienda confirma el pago sola. Actívalo solo después de poner tu clave de Mercado Pago en Cloudflare (los pasos están en el README, sección «Cobro automático»)." }),
+      ]),
     ]),
 
     error,
@@ -146,6 +156,7 @@ function openSettingsDialog(admin, toast) {
     draft.whatsapp = normalizeWhatsApp(whatsappInput.value);
     draft.yape.number = normalizeYapeNumber(yapeInput.value);
     draft.yape.holder = holderInput.value.trim();
+    draft.pagos.mercadoPago = onlineInput.checked;
 
     const issues = validateSettings(draft);
     if (issues.length > 0) {

@@ -23,7 +23,8 @@ Funciona tal cual en GitHub Pages, Cloudflare Pages o Netlify, porque el enrutad
 - **Búsqueda instantánea** con sugerencias (combobox accesible): un árbol de prefijos (trie) escrito desde cero,
   campos con distinto peso, varias palabras a la vez (todas deben aparecer), sin distinguir tildes y tolerante a
   erratas al final de la palabra. La tecla `/` enfoca el buscador.
-- **Filtros** combinables: árbol de categorías (departamento o subcategoría), marca, precio, valoración,
+- **Filtros** combinables: árbol de categorías (departamento o subcategoría), marca, precio (deslizador de
+  dos extremos con histograma de cuántos productos hay en cada tramo, o escribiendo «Desde» y «Hasta»), valoración,
   con stock, en rebaja y favoritos, con conteos por opción, fichas para quitarlos y una hoja a pantalla
   completa en el móvil.
 - **Orden** por relevancia, precio, valoración, novedad o nombre.
@@ -100,7 +101,7 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
 
 ### WhatsApp y Yape
 
-En el panel, **WhatsApp y Yape** (barra lateral) cambia el número que recibe los pedidos, el celular
+En el panel, **WhatsApp y pagos** (barra lateral) cambia el número que recibe los pedidos, el celular
 y el nombre de Yape, y el QR. Se guardan en `data/tienda.json` y se publican con el catálogo.
 
 - **QR:** en Yape, menú → «Mi QR» → descárgalo o toma una captura, recórtala y súbela con «Subir QR».
@@ -108,10 +109,42 @@ y el nombre de Yape, y el QR. Se guardan en `data/tienda.json` y se publican con
 - **Confirmar un pago:** cuando llegue el pedido con la nota «yapeé S/ …», revisa en tu app de Yape
   que el pago entró (monto y nombre) antes de despachar. La captura sola no prueba el pago.
 
-Yape no tiene una API pública que una página estática pueda usar para cobrar y confirmar sola. Si más
-adelante quieres cobro automático (Yape, tarjetas), hace falta una cuenta de comercio en una pasarela
-como Culqi, Izipay, Niubiz o Mercado Pago, y un pequeño servidor (por ejemplo, una Cloudflare Pages
-Function) que guarde la clave secreta.
+### Cobro automático con Mercado Pago (tarjeta y Yape)
+
+La tienda trae listo el **pago en línea**: el cliente pulsa «Pagar en línea (tarjeta o Yape)», paga en
+la página de Mercado Pago, vuelve a la tienda y esta **confirma el pago con Mercado Pago** antes de
+decir «¡Pago aprobado!». Luego el cliente envía el pedido por WhatsApp con el número de operación.
+
+Cómo funciona por dentro (Cloudflare Pages Functions, carpeta `functions/`):
+
+- `POST /api/pago/crear` recibe solo productos, aromas y cantidades; **los precios y el stock los toma
+  del catálogo publicado**, así que nadie puede pagar menos editando la página. Crea el cobro en
+  Mercado Pago y devuelve su dirección de pago.
+- `GET /api/pago/estado?id=…` consulta el estado real del pago. Escribir `?pago=aprobado` en la
+  dirección no sirve de nada: la tienda siempre pregunta aquí.
+- La clave secreta vive solo en Cloudflare. El código compartido está en `server/`.
+
+**Para activarlo (una vez):**
+
+1. **Cuenta de vendedor en Mercado Pago:** créala en mercadopago.com.pe con tu DNI (o RUC) y tu cuenta
+   bancaria para retirar el dinero.
+2. **Credenciales:** entra a <https://www.mercadopago.com.pe/developers/panel/app> → *Crear
+   aplicación* → elige pagos en línea con **Checkout Pro**. En *Credenciales de producción* copia el
+   **Access Token** (empieza con `APP_USR-`). Hay también credenciales de prueba para ensayar sin dinero real.
+3. **Ponlo en Cloudflare:** en el panel de Cloudflare → *Workers & Pages* → tu proyecto **nua** →
+   *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**, nombre `MP_ACCESS_TOKEN`, valor el
+   Access Token, entorno **Production**. Guarda y vuelve a desplegar (por ejemplo, publicando desde el panel).
+4. **Actívalo en la tienda:** en el panel, **WhatsApp y pagos** → marca «Mostrar Pagar en línea» →
+   Aplicar → Publicar.
+5. **Prueba con S/ 1:** crea un producto de prueba barato, págalo con tu Yape o tarjeta y revisa que
+   llegue a tu cuenta de Mercado Pago. Luego bórralo.
+
+Requisitos: el proyecto de Cloudflare Pages debe estar **conectado a GitHub** (las funciones no se
+publican si subes la carpeta arrastrándola). Mercado Pago cobra una comisión por venta; revisa la
+vigente en su web. Mercado Pago te avisa de cada venta en su app y por correo.
+
+Para probar las funciones en tu computadora: crea un archivo `.dev.vars` con
+`MP_ACCESS_TOKEN=TU_TOKEN_DE_PRUEBA` (está en `.gitignore`, nunca se sube) y ejecuta `npm run dev:pagos`.
 
 ### Otras formas de guardar (sin GitHub)
 
@@ -243,7 +276,7 @@ devuelva la misma forma que `data/catalogo.json`).
 ## Pruebas y tipos
 
 ```bash
-npm test             # 54 pruebas unitarias del dominio con node:test (sin instalar nada)
+npm test             # 63 pruebas unitarias del dominio con node:test (sin instalar nada)
 npm run typecheck    # verificación estricta de tipos con TypeScript sobre el JSDoc
 ```
 

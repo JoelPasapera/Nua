@@ -118,10 +118,10 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
 
   assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
   const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
-  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" } });
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false } });
 
   assert.deepEqual(settings.validateSettings(settings.parseSettings(null)), []);
-  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null } });
+  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null }, pagos: { mercadoPago: false } });
   assert.equal(bad.length, 3);
   assert.deepEqual(settings.parseSettings(JSON.parse(settings.serializeSettings(parsed))), parsed);
 });

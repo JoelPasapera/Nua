@@ -17,7 +17,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v10";
+const VERSION = "v11";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
@@ -149,7 +149,8 @@ sw.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isAdmin(url)) {
+  // Panel y API de pagos: siempre a la red, sin caché.
+  if (isAdmin(url) || url.pathname.includes("/api/")) {
     return;
   }
 

@@ -16,6 +16,7 @@ import { formatListDate, formatListText } from "../domain/order-list.js";
 import { buildWhatsAppUrl } from "../domain/whatsapp.js";
 import { copyText } from "../lib/clipboard.js";
 import { createYapeDialog } from "./yape-dialog.js";
+import { startOnlineCheckout } from "./online-checkout.js";
 import { buildProductHash } from "../core/router.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
@@ -114,7 +115,12 @@ export function initCartDrawer(ctx) {
         el("dt", { className: "summary__total", text: "Total" }),
         el("dd", { className: "mono summary__total", text: formatMoney(summary.total) }),
       ]),
-      el("p", { className: "list-hint", text: "Envíanos tu pedido por WhatsApp. Si quieres, págalo antes con Yape y adjunta la captura." }),
+      el("p", {
+        className: "list-hint",
+        text: ctx.settings.pagos.mercadoPago
+          ? "Envíanos tu pedido por WhatsApp, o págalo antes en línea con tarjeta o Yape."
+          : "Envíanos tu pedido por WhatsApp. Si quieres, págalo antes con Yape y adjunta la captura.",
+      }),
       el("div", { className: "list-actions" }, [
         // Enlace (y no botón): el navegador lo abre sin bloqueos de ventanas emergentes.
         el("a", {
@@ -123,7 +129,16 @@ export function initCartDrawer(ctx) {
           attrs: { href: buildWhatsAppUrl(ctx.settings.whatsapp, listText()), target: "_blank", rel: "noopener" },
           dataset: { listWhatsapp: "" },
         }),
-        el("button", { className: "button button--large button--yape", text: "Pagar con Yape", attrs: { type: "button" }, dataset: { listYape: "" } }),
+        // Solo si la tienda activó el cobro automático en el panel.
+        ctx.settings.pagos.mercadoPago
+          ? el("button", { className: "button button--large", text: "Pagar en línea (tarjeta o Yape)", attrs: { type: "button" }, dataset: { listOnline: "" } })
+          : null,
+        el("button", {
+          className: ctx.settings.pagos.mercadoPago ? "button button--ghost button--large" : "button button--large button--yape",
+          text: ctx.settings.pagos.mercadoPago ? "Yapear al celular de la tienda" : "Pagar con Yape",
+          attrs: { type: "button" },
+          dataset: { listYape: "" },
+        }),
       ]),
       el("div", { className: "list-more" }, [
         el("button", { className: "link-button", text: "Copiar lista", attrs: { type: "button" }, dataset: { listShare: "copy" } }),
@@ -243,6 +258,12 @@ export function initCartDrawer(ctx) {
     const shareButton = target.closest("[data-list-share]");
     if (shareButton instanceof HTMLElement) {
       void (shareButton.dataset.listShare === "share" ? shareList() : copyList());
+      return;
+    }
+
+    const onlineButton = target.closest("[data-list-online]");
+    if (onlineButton instanceof HTMLButtonElement) {
+      void startOnlineCheckout(ctx, onlineButton);
       return;
     }
 

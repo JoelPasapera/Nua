@@ -100,3 +100,29 @@
     justify-self: center;
   }
 }
+
+/* Resultado del pago en línea (usa la misma cabecera y datos que Yape). */
+@layer components {
+  .payment-result {
+    inline-size: min(100vw - 1.5rem, 26rem);
+  }
+
+  .payment-result__body,
+  .payment-result__content {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .payment-result__body {
+    padding: var(--space-m);
+  }
+
+  /* El color del título dice el resultado; el texto también lo dice, así que no depende solo del color. */
+  .payment-result[data-tone="ok"] .yape__title {
+    color: var(--color-accent);
+  }
+
+  .payment-result[data-tone="bad"] .yape__title {
+    color: var(--color-sale);
+  }
+}

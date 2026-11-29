@@ -30,6 +30,7 @@ import { initProductGrid } from "./ui/product-grid.js";
 import { initPagination } from "./ui/pagination.js";
 import { initProductDialog } from "./ui/product-dialog.js";
 import { initCartDrawer } from "./ui/cart-drawer.js";
+import { initPaymentResult } from "./ui/payment-result.js";
 import { initRecentList } from "./ui/recent-list.js";
 import { createCartCommands } from "./ui/cart-commands.js";
 import { initDepartmentNav } from "./ui/department-nav.js";
@@ -107,6 +108,8 @@ void main();
   initRecentList(ctx);
 
   initConnectionStatus(ctx);
+  // Si se vuelve de Mercado Pago, confirma el pago y muestra el resultado.
+  initPaymentResult(ctx, cartDrawer.open);
 
   document.documentElement.dataset.ready = "true";
 }

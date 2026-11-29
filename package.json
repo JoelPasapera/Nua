@@ -7,6 +7,7 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node --test \"tests/**/*.test.js\"",
-    "typecheck": "npx -y -p typescript@5 tsc -p jsconfig.json"
+    "typecheck": "npx -y -p typescript@5 tsc -p jsconfig.json",
+    "dev:pagos": "npx -y wrangler@4 pages dev . --port 8788"
   }
 }

@@ -1,0 +1,5 @@
+# Claves locales de Cloudflare (wrangler pages dev): NUNCA subirlas al repositorio.
+.dev.vars
+.wrangler/
+node_modules/
+tools/estudio-3d/node_modules/

@@ -18,9 +18,15 @@
  */
 
 /**
+ * @typedef {Object} PaymentSettings
+ * @property {boolean} mercadoPago  Muestra «Pagar en línea» (requiere MP_ACCESS_TOKEN en Cloudflare).
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
+ * @property {PaymentSettings} pagos
  */
 
 /** Valores por defecto de Núa. */
@@ -28,6 +34,8 @@
 export const DEFAULT_SETTINGS = Object.freeze({
   whatsapp: "51916669004",
   yape: Object.freeze({ number: "916669004", holder: "Joel Pasapera", qr: null }),
+  // Apagado hasta que la cuenta de Mercado Pago y la clave en Cloudflare estén listas.
+  pagos: Object.freeze({ mercadoPago: false }),
 });
 
 /** Código de país de Perú: se añade si el número tiene solo 9 dígitos. */
@@ -106,13 +114,14 @@ export function validateSettings(settings) {
 export function parseSettings(data) {
   const record = typeof data === "object" && data !== null ? /** @type {Record<string, unknown>} */ (data) : {};
   const yape = typeof record.yape === "object" && record.yape !== null ? /** @type {Record<string, unknown>} */ (record.yape) : {};
+  const pagos = typeof record.pagos === "object" && record.pagos !== null ? /** @type {Record<string, unknown>} */ (record.pagos) : {};
 
   const whatsapp = typeof record.whatsapp === "string" ? normalizeWhatsApp(record.whatsapp) : DEFAULT_SETTINGS.whatsapp;
   const number = typeof yape.number === "string" ? normalizeYapeNumber(yape.number) : DEFAULT_SETTINGS.yape.number;
   const holder = typeof yape.holder === "string" && yape.holder.trim() !== "" ? yape.holder.trim() : DEFAULT_SETTINGS.yape.holder;
   const qr = typeof yape.qr === "string" && yape.qr.trim() !== "" ? yape.qr.trim() : null;
 
-  return { whatsapp, yape: { number, holder, qr } };
+  return { whatsapp, yape: { number, holder, qr }, pagos: { mercadoPago: pagos.mercadoPago === true } };
 }
 
 /**

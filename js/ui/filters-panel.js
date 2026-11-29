@@ -10,6 +10,7 @@
  * En pantallas estrechas el panel es una hoja a pantalla completa.
  */
 
+import { createPriceRangeSlider } from "./components/price-range-slider.js";
 import { el, findElement, requireElement } from "../lib/dom.js";
 import { debounce } from "../lib/debounce.js";
 import { pluralize } from "../lib/format.js";
@@ -60,10 +61,12 @@ function createGroup(legend, children) {
 }
 
 /**
+ * Contenido del formulario y el deslizador de precio (que se sincroniza aparte).
  * @param {AppContext} ctx
- * @returns {HTMLElement[]}
+ * @param {(min: number | null, max: number | null) => void} onSlide
+ * @returns {{ elements: HTMLElement[], slider: import("./components/price-range-slider.js").PriceRangeSlider }}
  */
-function buildFormContent(ctx) {
+function buildFormContent(ctx, onSlide) {
   const { repository } = ctx;
   const minSoles = repository.priceBounds.min / 100;
   const maxSoles = repository.priceBounds.max / 100;
@@ -88,7 +91,10 @@ function buildFormContent(ctx) {
     ),
   );
 
+  const slider = createPriceRangeSlider({ prices: repository.products.map((product) => product.price), onInput: onSlide });
+
   const price = createGroup("Precio (S/)", [
+    slider.element,
     el("div", { className: "price-range" }, [
       el("label", { className: "field field--compact" }, [
         el("span", { className: "field__label", text: "Desde" }),
@@ -126,7 +132,7 @@ function buildFormContent(ctx) {
     dataset: { filtersClose: "" },
   });
 
-  return [categories, brands, price, rating, availability, mobileApply];
+  return { elements: [categories, brands, price, rating, availability, mobileApply], slider };
 }
 
 /* ---------------------------- Lectura de campos ---------------------------- */
@@ -146,6 +152,20 @@ function readPriceField(form, name) {
     return null;
   }
   return Math.round(soles * 100);
+}
+
+/**
+ * Escribe un precio (céntimos, o null para vaciar) en una casilla de soles.
+ * @param {HTMLFormElement} form
+ * @param {string} name
+ * @param {number | null} cents
+ * @returns {void}
+ */
+function setPriceField(form, name, cents) {
+  const field = form.elements.namedItem(name);
+  if (field instanceof HTMLInputElement) {
+    field.value = cents === null ? "" : String(cents / 100);
+  }
 }
 
 /* ---------------------------- Sincronización ---------------------------- */
@@ -221,14 +241,27 @@ export function initFiltersPanel(ctx) {
   const openButton = findElement("[data-filters-open]", HTMLButtonElement);
   const activeCount = findElement("[data-filters-active-count]", HTMLElement);
 
-  form.replaceChildren(...buildFormContent(ctx));
-  const applyButton = requireElement("[data-filters-close]", HTMLButtonElement, form);
-
-  /* ---- Formulario → acciones ---- */
-
   const applyPrice = debounce(() => {
     ctx.actions.setPriceRange(readPriceField(form, "priceMin"), readPriceField(form, "priceMax"));
   }, 450);
+
+  /**
+   * El deslizador escribe en las casillas «Desde» y «Hasta» (que siguen siendo
+   * la fuente del filtro) y aplica con el mismo retardo que al escribir.
+   * @param {number | null} min
+   * @param {number | null} max
+   */
+  function onSlide(min, max) {
+    setPriceField(form, "priceMin", min);
+    setPriceField(form, "priceMax", max);
+    applyPrice();
+  }
+
+  const { elements, slider } = buildFormContent(ctx, onSlide);
+  form.replaceChildren(...elements);
+  const applyButton = requireElement("[data-filters-close]", HTMLButtonElement, form);
+
+  /* ---- Formulario → acciones ---- */
 
   form.addEventListener("change", (event) => {
     const target = event.target;
@@ -261,10 +294,11 @@ export function initFiltersPanel(ctx) {
     }
   });
 
-  // Los precios se aplican también mientras se escribe, con retardo.
+  // Los precios se aplican también mientras se escribe, con retardo; el deslizador sigue a las casillas.
   form.addEventListener("input", (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.type === "number") {
+      slider.setValue(readPriceField(form, "priceMin"), readPriceField(form, "priceMax"));
       applyPrice();
     }
   });
@@ -305,6 +339,11 @@ export function initFiltersPanel(ctx) {
     (state) => state.query,
     (query) => {
       syncFormWithQuery(form, query);
+      // Mientras se arrastra un tirador no se le mueve desde fuera.
+      const dragging = document.activeElement instanceof HTMLInputElement && document.activeElement.type === "range" && form.contains(document.activeElement);
+      if (!dragging) {
+        slider.setValue(query.priceMin, query.priceMax);
+      }
       const active = countActiveFilters(query);
       if (activeCount !== null) {
         activeCount.textContent = active > 0 ? `(${active})` : "";

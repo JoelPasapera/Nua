@@ -4,5 +4,8 @@
     "number": "916669004",
     "holder": "Joel Pasapera",
     "qr": null
+  },
+  "pagos": {
+    "mercadoPago": false
   }
 }

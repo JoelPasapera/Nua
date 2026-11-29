@@ -33,6 +33,120 @@
     color: var(--color-text-muted);
   }
 
+  /* ---- Deslizador de precio con histograma ---- */
+  .price-slider {
+    --thumb: 1.25rem;
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block-end: var(--space-2xs);
+  }
+
+  .price-slider__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 2.5rem;
+    padding-inline: calc(var(--thumb) / 2);
+  }
+
+  .price-slider__bar {
+    flex: 1;
+    block-size: max(3px, calc(var(--h) * 100%));
+    border-radius: 2px 2px 0 0;
+    background: var(--color-border);
+  }
+
+  .price-slider__bar[data-in] {
+    background: color-mix(in oklch, var(--color-accent) 55%, transparent);
+  }
+
+  .price-slider__track {
+    position: relative;
+    block-size: var(--thumb);
+  }
+
+  /* Riel y tramo elegido (entre --from y --to, de 0 a 1). */
+  .price-slider__track::before,
+  .price-slider__fill {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    block-size: 4px;
+    border-radius: 2px;
+    translate: 0 -50%;
+  }
+
+  .price-slider__track::before {
+    inset-inline: calc(var(--thumb) / 2);
+    background: var(--color-border);
+  }
+
+  .price-slider__fill {
+    inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--from, 0));
+    inline-size: calc((100% - var(--thumb)) * (var(--to, 1) - var(--from, 0)));
+    background: var(--color-accent);
+  }
+
+  /* Dos rangos nativos superpuestos: solo los tiradores reciben el puntero. */
+  .price-slider__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    margin: 0;
+    background: none;
+    pointer-events: none;
+    appearance: none;
+  }
+
+  .price-slider__input::-webkit-slider-runnable-track {
+    background: none;
+  }
+
+  .price-slider__input::-webkit-slider-thumb {
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+    pointer-events: auto;
+    cursor: grab;
+    appearance: none;
+  }
+
+  .price-slider__input::-moz-range-thumb {
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+    pointer-events: auto;
+    cursor: grab;
+  }
+
+  .price-slider__input::-moz-range-track {
+    background: none;
+  }
+
+  /* El foco se marca en el tirador, no en toda la barra. */
+  .price-slider__input:focus-visible {
+    outline: none;
+  }
+
+  .price-slider__input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .price-slider__input:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .price-slider__readout {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
   .price-range {
     display: grid;
     grid-template-columns: 1fr 1fr;
