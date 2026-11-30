@@ -39,6 +39,16 @@ La primera vez que pulses **Publicar en la tienda**, el panel te pedirá tu clav
 5. **Generate token**, cópialo y pégalo en el panel. El repositorio es fijo (`JoelPasapera/Nua`):
    el panel solo pide la clave.
 
+**Si publicas con otra cuenta de GitHub** (por ejemplo, la cuenta del negocio invitada como
+colaboradora del repositorio), los pasos son otros. La clave nueva («fine-grained») solo llega a
+repositorios cuyo dueño es la propia cuenta, así que con una cuenta colaboradora no funciona:
+
+1. Con la cuenta colaboradora, acepta la invitación en <https://github.com/JoelPasapera/Nua/invitations>
+   (o desde el correo de GitHub). Hasta aceptarla, esa cuenta no tiene acceso.
+2. Crea una **clave clásica** en <https://github.com/settings/tokens/new?scopes=repo&description=Panel%20N%C3%BAa>
+   (ya trae marcado el permiso **repo**), elige la duración y pulsa **Generate token**.
+3. Pégala en el panel. Empieza con `ghp_`.
+
 La clave solo sirve para ese repositorio y se guarda únicamente en el navegador de esa computadora.
 Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar clave**, debajo del botón
 «Publicar en la tienda». **Quitar clave** la borra de ese dispositivo.
@@ -131,7 +141,11 @@ pegarlo en WhatsApp, Facebook o Instagram aparece una **tarjeta con la foto, el 
 oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
 
 - Las tarjetas (JPEG de 1200×630, unos 45 KB) las dibuja el panel **al publicar**, con el nombre y el
-  precio de ese momento; se guardan junto a las fotos como `compartir-<id>.jpg`.
+  precio de ese momento; se guardan junto a las fotos como `compartir-<id>-<huella>.jpg`. La huella
+  resume lo que muestra la tarjeta (nombre, precio, oferta, stock y foto): si nada de eso cambió,
+  la tarjeta ya está en GitHub y **no se vuelve a dibujar ni a subir**. Solo se dibujan las de
+  productos nuevos o modificados, cuatro a la vez, y los archivos se suben también de cuatro en
+  cuatro. Cuando una tarjeta se reemplaza, la vieja se borra sola.
 - La página `/p/…` la sirve una función de Cloudflare (`functions/p/[slug].js`) leyendo el catálogo
   publicado: un cambio de precio se refleja en unos minutos. Es la tienda completa con la ficha abierta.
 - WhatsApp guarda la vista previa de un enlace por un tiempo: si cambias el precio y vuelves a compartir
@@ -348,8 +362,8 @@ En el menú **Otras formas de guardar**:
 - La tienda y el panel tienen una política de seguridad (`_headers`): el navegador solo ejecuta
   scripts del propio sitio y solo se conecta con el propio servidor y con GitHub. Aunque se colara
   un script, no podría enviar la clave a ningún otro sitio.
-- **Colaboradores:** invítalos a Nua en *Settings → Collaborators*. Cada uno pega **su propia**
-  clave; nunca compartas la tuya. Para quitarle el acceso a alguien, sácalo de los colaboradores.
+- **Colaboradores:** invítalos a Nua en *Settings → Collaborators*. Cada uno acepta la invitación
+  y pega **su propia** clave clásica (ver «Tu clave de GitHub»); nunca compartas la tuya. Para quitarle el acceso a alguien, sácalo de los colaboradores.
 - Buenas costumbres: claves con vencimiento (90 días), pulsar «Quitar clave» en computadoras
   ajenas, pocas extensiones en el navegador donde publicas, y revisar los cambios a
   `data/tienda.json`, `functions/` y `server/` que no hayas hecho tú.

@@ -56,6 +56,15 @@ export function displayUrl(path) {
 }
 
 /**
+ * Foto nueva aún sin guardar, o undefined si ya está publicada.
+ * @param {string} path
+ * @returns {Blob | undefined}
+ */
+export function pendingBlob(path) {
+  return files.get(path);
+}
+
+/**
  * Fotos pendientes que sigue usando el catálogo (las descartadas no se guardan).
  * @param {ReadonlySet<string>} referenced  Rutas grandes y miniaturas en uso.
  * @returns {Array<[string, Blob]>}

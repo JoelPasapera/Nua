@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/CSS-capas_y_oklch-1572b6?logo=css&logoColor=white" alt="CSS con capas y oklch">
   <img src="https://img.shields.io/badge/frameworks-0-2f6f1f" alt="0 frameworks">
   <img src="https://img.shields.io/badge/dependencias-0-2f6f1f" alt="0 dependencias">
-  <img src="https://img.shields.io/badge/pruebas-134_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="134 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-137_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="137 pruebas">
   <img src="https://img.shields.io/badge/tipos-JSDoc_%2B_tsc_estricto-3178c6?logo=typescript&logoColor=white" alt="Tipos con JSDoc y tsc estricto">
   <img src="https://img.shields.io/badge/PWA-sin_conexi%C3%B3n-5a0fc8?logo=pwa&logoColor=white" alt="PWA sin conexión">
   <img src="https://img.shields.io/badge/Cloudflare-Pages_%2B_Functions-f38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages y Functions">
@@ -127,7 +127,7 @@ pagar una plataforma de comercio electrónico.
 **Para el dueño (panel `/admin`)**
 
 - Productos, fotos (convertidas a WebP de 800 y 360 px en un Web Worker), variantes, stock y categorías.
-- **Publica en GitHub con un clic**: un solo commit atómico por publicación, que sube solo lo que cambió y reintenta si otra persona publicó al mismo tiempo.
+- **Publica en GitHub con un clic**: un solo commit atómico por publicación, que sube solo lo que cambió (en paralelo) y reintenta si otra persona publicó al mismo tiempo. Las tarjetas para compartir llevan en el nombre una huella de su contenido: solo se redibujan las de productos que cambiaron.
 - **Precios en bloque**: subir o bajar, poner en oferta hasta una fecha o quitar ofertas, con redondeo a .90 y opción de deshacer.
 - **Excel**: descarga el catálogo en `.xlsx` e importa listas de proveedores (.xlsx o .csv), con columnas detectadas y vista previa.
 - **Catálogo en PDF** con enlaces, o en imágenes para los estados de WhatsApp.
@@ -216,7 +216,7 @@ functions/           Cloudflare Pages Functions (/, /c, /p, /api/pago, /api/pedi
 server/              lógica de las funciones (precios, Mercado Pago, pedidos, páginas SEO, reclamos, correo)
 data/                catalogo.json y tienda.json
 assets/              logotipo, íconos y fotos de producto en WebP
-tests/               134 pruebas con node:test
+tests/               137 pruebas con node:test
 tools/estudio-3d/    estudio de renders del catálogo
 docs/                guía del panel y capturas
 ```
@@ -225,7 +225,7 @@ docs/                guía del panel y capturas
 
 ## Calidad
 
-- **134 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación), el servidor de pagos con Mercado Pago simulado, las páginas para buscadores, los pedidos y la conciliación de pagos (con un *webhook* simulado), el Libro de Reclamaciones (con SQLite en lugar de D1 y un servidor SMTP falso) y los días hábiles de Perú. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
+- **137 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación), el servidor de pagos con Mercado Pago simulado, las páginas para buscadores, los pedidos y la conciliación de pagos (con un *webhook* simulado), el Libro de Reclamaciones (con SQLite en lugar de D1 y un servidor SMTP falso) y los días hábiles de Perú. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
 - **Tipos estrictos sin compilar**: JSDoc con `// @ts-check` en todos los archivos, revisado con `tsc --strict`.
 - **Pruebas de punta a punta** con Playwright durante el desarrollo: compras, publicación contra una API de GitHub simulada, cobro en línea con el motor real de Cloudflare (`wrangler`) y la política de seguridad activa.
 - **Accesibilidad**: HTML semántico, `<dialog>` nativo, foco visible, contraste WCAG AA, `prefers-reduced-motion` y uso completo con el teclado.
@@ -252,7 +252,7 @@ Requiere Node 22 o superior (solo para las pruebas y los tipos). La tienda no ne
 
 ```bash
 npm start            # sirve la tienda en http://localhost:8080 (y el panel en /admin.html)
-npm test             # 134 pruebas con node:test
+npm test             # 137 pruebas con node:test
 npm run typecheck    # verificación estricta de tipos sobre el JSDoc
 npm run dev:pagos    # tienda + Functions de Cloudflare en local (wrangler), para probar el cobro
 ```

@@ -15,6 +15,7 @@
 import { GitHubError, createGitHubClient } from "./github-client.js";
 import { base64ToText, bytesToBase64, gitBlobSha } from "./git-blob.js";
 import { planPublish } from "./publish-plan.js";
+import { mapWithConcurrency } from "../../lib/task-pool.js";
 
 /** @typedef {import("./github-client.js").GitHubClient} GitHubClient */
 /** @typedef {import("./github-config.js").GitHubConfig} GitHubConfig */
@@ -58,6 +59,12 @@ import { planPublish } from "./publish-plan.js";
 
 /** Veces que se reintenta si la rama avanzó mientras se publicaba. */
 const MAX_ATTEMPTS = 3;
+
+/**
+ * Subidas simultáneas a GitHub. Cuatro acelera mucho la primera publicación
+ * sin rozar los límites de GitHub para peticiones en paralelo.
+ */
+const UPLOAD_CONCURRENCY = 4;
 
 /**
  * Comprueba que el repositorio existe y que la clave puede escribir en él.
@@ -165,11 +172,10 @@ export async function publishToGitHub(client, request) {
 
   progress("Preparando archivos…");
   /** @type {Array<{ path: string, sha: string, bytes: Uint8Array }>} */
-  const local = [];
-  for (const file of request.files) {
+  const local = await Promise.all(request.files.map(async (file) => {
     const bytes = new Uint8Array(await file.data.arrayBuffer());
-    local.push({ path: file.path, sha: await gitBlobSha(bytes), bytes });
-  }
+    return { path: file.path, sha: await gitBlobSha(bytes), bytes };
+  }));
   const bytesBySha = new Map(local.map((file) => [file.sha, file.bytes]));
 
   /** Blobs ya subidos en un intento anterior: no se repiten. */
@@ -186,15 +192,18 @@ export async function publishToGitHub(client, request) {
     }
 
     const pending = plan.uploads.filter((file) => !uploadedShas.has(file.sha));
-    for (let i = 0; i < pending.length; i += 1) {
-      progress(`Subiendo ${i + 1} de ${pending.length}…`);
-      const bytes = bytesBySha.get(pending[i].sha);
-      if (bytes === undefined) {
-        throw new Error(`Falta el contenido de ${pending[i].path}.`);
-      }
-      await uploadBlob(client, bytes, pending[i].sha);
-      uploadedShas.add(pending[i].sha);
+    if (pending.length > 0) {
+      progress(`Subiendo 0 de ${pending.length}…`);
     }
+    // Varias subidas a la vez: casi todo el tiempo de cada una es espera de red.
+    await mapWithConcurrency(pending, UPLOAD_CONCURRENCY, async (file) => {
+      const bytes = bytesBySha.get(file.sha);
+      if (bytes === undefined) {
+        throw new Error(`Falta el contenido de ${file.path}.`);
+      }
+      await uploadBlob(client, bytes, file.sha);
+      uploadedShas.add(file.sha);
+    }, (done, total) => progress(`Subiendo ${done} de ${total}…`));
 
     progress("Guardando la versión…");
     /** @type {{ sha: string }} */

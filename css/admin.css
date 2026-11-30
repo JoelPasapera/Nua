@@ -197,6 +197,11 @@
     inline-size: min(48rem, calc(100vw - 2rem));
   }
 
+  .github-steps__case {
+    margin-block-start: var(--space-2xs);
+    font-weight: 700;
+  }
+
   .github-steps {
     padding: var(--space-2xs) var(--space-xs);
     background: var(--color-surface-sunken);

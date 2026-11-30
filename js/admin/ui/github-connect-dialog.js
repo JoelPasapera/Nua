@@ -13,8 +13,15 @@ import { openRepository } from "../github/github-publisher.js";
 
 /** @typedef {import("../github/github-config.js").GitHubConfig} GitHubConfig */
 
-/** Página de GitHub para crear una clave limitada a un repositorio. */
+/** Página de GitHub para crear una clave limitada a un repositorio (para la cuenta dueña). */
 const NEW_TOKEN_URL = "https://github.com/settings/personal-access-tokens/new";
+
+/**
+ * Página para crear una clave clásica, ya con el permiso «repo» marcado.
+ * Es la que sirve para una cuenta colaboradora: la clave nueva («fine-grained»)
+ * solo llega a repositorios cuyo dueño es la propia cuenta.
+ */
+const CLASSIC_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=repo&description=Panel%20N%C3%BAa";
 
 /**
  * Crea un campo con su etiqueta.
@@ -51,6 +58,7 @@ function textInput(name, value, extra = {}) {
 function tokenSteps() {
   return el("details", { className: "github-steps" }, [
     el("summary", { text: "¿No tienes tu clave? Así se crea" }),
+    el("p", { className: "github-steps__case", text: "Si entras con la cuenta dueña de la tienda (JoelPasapera):" }),
     el("ol", {}, [
       el("li", {}, [
         "Abre ",
@@ -60,9 +68,19 @@ function tokenSteps() {
       el("li", {}, ["En ", el("strong", { text: "Token name" }), " escribe «Panel Núa». En ", el("strong", { text: "Expiration" }), " elige la fecha más lejana que te deje."]),
       el("li", {}, ["En ", el("strong", { text: "Repository access" }), " elige ", el("strong", { text: "Only select repositories" }), " y marca ", el("strong", { text: "Nua" }), "."]),
       el("li", {}, ["En ", el("strong", { text: "Permissions → Repository permissions → Contents" }), " elige ", el("strong", { text: "Read and write" }), "."]),
-      el("li", {}, ["Pulsa ", el("strong", { text: "Generate token" }), ", cópialo y pégalo aquí abajo. GitHub no te lo volverá a mostrar."]),
+      el("li", {}, ["Pulsa ", el("strong", { text: "Generate token" }), ", cópialo y pégalo arriba. GitHub no te lo volverá a mostrar."]),
     ]),
-    el("p", { className: "github-steps__note", text: "La clave solo sirve para tu tienda y se guarda únicamente en este navegador. Si un día pierdes la computadora, bórrala desde esa misma página de GitHub." }),
+    el("p", { className: "github-steps__case", text: "Si entras con otra cuenta invitada como colaboradora (por ejemplo, la cuenta del negocio):" }),
+    el("ol", {}, [
+      el("li", {}, ["Acepta primero la invitación: con esa cuenta abre ", el("a", { text: "github.com/JoelPasapera/Nua/invitations", attrs: { href: "https://github.com/JoelPasapera/Nua/invitations", target: "_blank", rel: "noopener" } }), " y pulsa ", el("strong", { text: "Accept invitation" }), "."]),
+      el("li", {}, [
+        "Abre ",
+        el("a", { text: "esta página para una clave clásica", attrs: { href: CLASSIC_TOKEN_URL, target: "_blank", rel: "noopener" } }),
+        " (ya trae marcado ", el("strong", { text: "repo" }), "). La clave nueva («fine-grained») no sirve para colaboradores.",
+      ]),
+      el("li", {}, ["Elige la duración en ", el("strong", { text: "Expiration" }), ", pulsa ", el("strong", { text: "Generate token" }), " y pega aquí la clave (empieza con ghp_)."]),
+    ]),
+    el("p", { className: "github-steps__note", text: "La clave solo se guarda en este navegador. Si un día pierdes el dispositivo, bórrala desde GitHub (Settings → Developer settings)." }),
   ]);
 }
 
@@ -75,8 +93,12 @@ function friendlyError(problem) {
   if (!navigator.onLine) {
     return "No hay conexión a internet. Revísala e inténtalo de nuevo.";
   }
-  if (problem instanceof Error && problem.message.startsWith("Esta clave no tiene permiso")) {
-    return problem.message;
+  // La clave funciona pero no llega a la tienda: casi siempre es una cuenta colaboradora
+  // con una clave «fine-grained», o una invitación aún sin aceptar.
+  const noAccess = problem instanceof Error
+    && (problem.message.startsWith("Esta clave no tiene permiso") || ("status" in problem && (problem.status === 403 || problem.status === 404)));
+  if (noAccess) {
+    return "Esta clave no tiene permiso para cambiar la tienda. Si es de una cuenta colaboradora, acepta la invitación y crea una clave clásica (pasos abajo, segundo caso).";
   }
   return "No pudimos usar esa clave. Revisa que la hayas copiado completa, o crea una nueva con los pasos de abajo.";
 }
@@ -138,7 +160,7 @@ export function openGitHubConnectDialog() {
       try {
         const { info } = await openRepository(draft);
         if (!info.canPush) {
-          throw new Error("Esta clave no tiene permiso para cambiar la tienda. Crea una nueva siguiendo los pasos de abajo.");
+          throw new Error("Esta clave no tiene permiso para cambiar la tienda.");
         }
         saveGitHubToken(draft.token);
         result = draft;

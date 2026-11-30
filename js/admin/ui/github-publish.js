@@ -144,21 +144,22 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     }
 
     const state = admin.store.getState();
-    status.start("Preparando las tarjetas para compartir…");
+    status.start("Conectando con GitHub…");
     try {
-      const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
-      const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
-      const catalogText = serializeCatalog(state.products, state.categories, cards.paths);
-      const catalogBlob = new Blob([catalogText], { type: "application/json" });
-      const photos = pendingFilesIn(referenced);
-
-      status.progress("Conectando con GitHub…");
+      // Primero se lee el repositorio: así se sabe qué tarjetas ya están al día y no se redibujan.
       const { client } = await openRepository(config);
       const snapshot = await readSnapshot(client);
       if (!(await confirmOverwriteIfChanged(snapshot.files))) {
         status.finish();
         return;
       }
+
+      status.progress("Revisando las tarjetas para compartir…");
+      const cards = await buildShareCards(state.products, snapshot.files, (done, total) => status.progress(`Tarjetas nuevas para compartir: ${done} de ${total}…`));
+      const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
+      const catalogText = serializeCatalog(state.products, state.categories, cards.paths);
+      const catalogBlob = new Blob([catalogText], { type: "application/json" });
+      const photos = pendingFilesIn(referenced);
 
       /** Fotos borradas en esta publicación, para contarlas en el aviso. */
       let orphanCount = 0;

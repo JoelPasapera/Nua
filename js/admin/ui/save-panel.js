@@ -97,7 +97,7 @@ export function initSavePanel(admin, toast, status) {
 
     const state = admin.store.getState();
     status.start("Preparando las tarjetas para compartir…");
-    const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+    const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
     const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
     const toWrite = pendingFilesIn(referenced).filter(([path]) => !written.has(path));
 
@@ -173,7 +173,7 @@ export function initSavePanel(admin, toast, status) {
     }
     status.start("Preparando ZIP…");
     const state = admin.store.getState();
-    const cards = await buildShareCards(state.products, (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+    const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
     const files = pendingFilesIn(referencedFiles(state.products, state.settings, cards.paths.values()));
     const zip = await createZip([
       ...files.map(([path, data]) => ({ path, data })),
