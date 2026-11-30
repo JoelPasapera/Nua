@@ -24,7 +24,7 @@ export function lineKey(productId, variantId) {
 }
 
 /**
- * Cantidad máxima que se puede tener de un producto en una línea.
+ * Cantidad máxima de un producto en una línea, con la lista vacía.
  * @param {Product} product
  * @returns {number}
  */
@@ -33,7 +33,41 @@ export function maxQtyFor(product) {
 }
 
 /**
- * Añade unidades; si la línea ya existe, suma. Respeta el máximo.
+ * Unidades de un producto que ya hay en la lista, sumando todas sus variantes.
+ * @param {readonly CartLine[]} lines
+ * @param {string} productId
+ * @param {string} [exceptKey]  Línea que no se cuenta (la que se está cambiando).
+ * @returns {number}
+ */
+export function unitsOfProduct(lines, productId, exceptKey = "") {
+  let units = 0;
+  for (const line of lines) {
+    if (line.productId === productId && lineKey(line.productId, line.variantId) !== exceptKey) {
+      units += line.qty;
+    }
+  }
+  return units;
+}
+
+/**
+ * Cantidad máxima que puede tener una línea concreta de la lista.
+ *
+ * El stock es del producto, no de cada variante: 5 unidades de un jabón son 5
+ * entre todos sus aromas. Lo que ya ocupan las otras variantes se descuenta
+ * (el servidor aplica la misma regla al cobrar, server/checkout.js).
+ * @param {readonly CartLine[]} lines
+ * @param {Product} product
+ * @param {string} variantId
+ * @returns {number}
+ */
+export function maxQtyForLine(lines, product, variantId) {
+  const inOtherVariants = unitsOfProduct(lines, product.id, lineKey(product.id, variantId));
+  return Math.max(0, Math.min(MAX_QTY_PER_LINE, product.stock - inOtherVariants));
+}
+
+/**
+ * Añade unidades; si la línea ya existe, suma. Respeta el máximo de la línea
+ * y nunca reduce lo que ya había.
  * @param {readonly CartLine[]} lines
  * @param {Product} product
  * @param {string} variantId
@@ -41,7 +75,7 @@ export function maxQtyFor(product) {
  * @returns {CartLine[]}
  */
 export function addToCart(lines, product, variantId, qty) {
-  const max = maxQtyFor(product);
+  const max = maxQtyForLine(lines, product, variantId);
   const key = lineKey(product.id, variantId);
   const existing = lines.find((line) => lineKey(line.productId, line.variantId) === key);
 
@@ -57,12 +91,14 @@ export function addToCart(lines, product, variantId, qty) {
     if (line !== existing) {
       return line;
     }
-    return { ...line, qty: Math.min(line.qty + qty, max) };
+    return { ...line, qty: Math.max(line.qty, Math.min(line.qty + qty, max)) };
   });
 }
 
 /**
- * Fija la cantidad de una línea. Con 0 o menos, la elimina.
+ * Fija la cantidad de una línea, sin pasar del máximo. Si el resultado es 0 o
+ * menos (se pidió 0, o ya no cabe ninguna unidad), la línea se elimina: una
+ * lista nunca guarda líneas vacías.
  * @param {readonly CartLine[]} lines
  * @param {string} key
  * @param {number} qty
@@ -70,7 +106,8 @@ export function addToCart(lines, product, variantId, qty) {
  * @returns {CartLine[]}
  */
 export function setLineQty(lines, key, qty, max) {
-  if (qty <= 0) {
+  const allowed = Math.min(qty, max);
+  if (allowed <= 0) {
     return removeLine(lines, key);
   }
 
@@ -78,7 +115,7 @@ export function setLineQty(lines, key, qty, max) {
     if (lineKey(line.productId, line.variantId) !== key) {
       return line;
     }
-    return { ...line, qty: Math.min(qty, max) };
+    return { ...line, qty: allowed };
   });
 }
 
@@ -89,6 +126,57 @@ export function setLineQty(lines, key, qty, max) {
  */
 export function removeLine(lines, key) {
   return lines.filter((line) => lineKey(line.productId, line.variantId) !== key);
+}
+
+/**
+ * Deja una lista coherente con el catálogo actual:
+ *   - quita los productos que ya no existen o están agotados;
+ *   - una variante que ya no existe pasa a la primera del producto;
+ *   - une las líneas repetidas (mismo producto y variante);
+ *   - recorta las cantidades al stock del producto (entre todas sus variantes)
+ *     y al máximo por línea.
+ * Se usa al cargar la lista guardada y al deshacer un borrado, que podría
+ * devolver una línea que mientras tanto se volvió a añadir.
+ * @param {readonly CartLine[]} lines
+ * @param {CatalogRepository} repository
+ * @returns {CartLine[]}
+ */
+export function normalizeCart(lines, repository) {
+  /** @type {CartLine[]} */
+  const clean = [];
+  /** Posición en `clean` de cada línea ya vista. */
+  /** @type {Map<string, number>} */
+  const indexByKey = new Map();
+  /** @type {Map<string, number>} */
+  const unitsByProduct = new Map();
+
+  for (const line of lines) {
+    const product = repository.byId.get(line.productId);
+    if (product === undefined || product.stock <= 0) {
+      continue;
+    }
+    const variant = repository.variantOf(product, line.variantId);
+    const key = lineKey(product.id, variant.id);
+    const existingIndex = indexByKey.get(key);
+    const alreadyInLine = existingIndex === undefined ? 0 : clean[existingIndex].qty;
+    const usedByProduct = unitsByProduct.get(product.id) ?? 0;
+
+    const room = Math.min(product.stock - usedByProduct, MAX_QTY_PER_LINE - alreadyInLine);
+    const qty = Math.min(line.qty, room);
+    if (qty <= 0) {
+      continue;
+    }
+
+    unitsByProduct.set(product.id, usedByProduct + qty);
+    if (existingIndex === undefined) {
+      indexByKey.set(key, clean.length);
+      clean.push({ productId: product.id, variantId: variant.id, qty });
+    } else {
+      clean[existingIndex] = { ...clean[existingIndex], qty: alreadyInLine + qty };
+    }
+  }
+
+  return clean;
 }
 
 /**

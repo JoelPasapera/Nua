@@ -1,69 +1,40 @@
 // @ts-check
 
 /**
- * @file Escaparate «Compra por departamento».
+ * @file Escaparate «Compra por categoría».
  * Responsabilidad única: mostrar una tarjeta por departamento con sus productos
  * más populares y llevar al catálogo filtrado al pulsarla.
  *
  * Solo se muestra en la portada "limpia" (sin búsqueda ni filtros): cuando la
  * persona ya está filtrando, el escaparate estorbaría.
+ * El servidor ya lo trae dibujado (server/store-markup.js); aquí se rehace con
+ * el catálogo recién cargado, con el mismo contenido (js/domain/storefront.js).
  */
 
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
-import { pluralize } from "../lib/format.js";
 import { countActiveFilters } from "../domain/catalog-query.js";
+import { showcaseTiles } from "../domain/storefront.js";
 import { createProductImage } from "./components/product-image.js";
 
-/** @typedef {import("../types.js").Product} Product */
-/** @typedef {import("../types.js").Category} Category */
 /** @typedef {import("../state/context.js").AppContext} AppContext */
-
-/** Productos que forman el collage de cada tarjeta. */
-const COLLAGE_SIZE = 3;
+/** @typedef {import("../domain/storefront.js").ShowcaseTile} ShowcaseTile */
 
 /**
- * Productos con stock más populares de un departamento.
- * @param {AppContext} ctx
- * @param {Category} department
- * @returns {{ featured: Product[], total: number }}
+ * @param {ShowcaseTile} tile
+ * @returns {HTMLLIElement}
  */
-function departmentHighlights(ctx, department) {
-  const members = ctx.repository.products.filter((product) => ctx.repository.matchesCategory(product, department.id));
-
-  const featured = members
-    .filter((product) => product.stock > 0)
-    .sort((a, b) => b.rating * Math.log10(b.reviews + 10) - a.rating * Math.log10(a.reviews + 10))
-    .slice(0, COLLAGE_SIZE);
-
-  return { featured, total: members.length };
-}
-
-/**
- * @param {AppContext} ctx
- * @param {Category} department
- * @returns {HTMLLIElement | null}
- */
-function createTile(ctx, department) {
-  const { featured, total } = departmentHighlights(ctx, department);
-  if (total === 0) {
-    return null;
-  }
-
-  // Las subcategorías orientan; sin ellas basta el conteo.
-  const subcategories = (ctx.repository.childrenOf.get(department.id) ?? []).map((child) => child.name);
-  const detail = subcategories.join(", ");
-
+function createTile(tile) {
   return el("li", {}, [
     el("button", {
       className: "showcase__tile",
-      attrs: { type: "button", "aria-label": `${department.name}: ${pluralize(total, "producto", "productos")}` },
-      dataset: { department: department.id },
+      attrs: { type: "button", "aria-label": `${tile.name}: ${tile.countLabel}` },
+      dataset: { department: tile.id },
     }, [
       el("span", { className: "showcase__collage", attrs: { "aria-hidden": "true" } },
-        featured.map((product) => createProductImage(product.thumbnail, { size: 120 }))),
-      el("span", { className: "showcase__name", text: department.name }),
-      detail === "" ? null : el("span", { className: "showcase__detail", text: detail }),
-      el("span", { className: "showcase__count mono", text: pluralize(total, "producto", "productos") }),
+        tile.thumbnails.map((thumbnail) => createProductImage(thumbnail, { size: 120 }))),
+      el("span", { className: "showcase__name", text: tile.name }),
+      tile.detail === "" ? null : el("span", { className: "showcase__detail", text: tile.detail }),
+      el("span", { className: "showcase__count mono", text: tile.countLabel }),
     ]),
   ]);
 }
@@ -76,7 +47,7 @@ export function initDepartmentShowcase(ctx) {
   const section = requireElement("[data-showcase]", HTMLElement);
   const list = requireElement("[data-showcase-list]", HTMLUListElement);
 
-  replaceChildren(list, ctx.repository.departments.map((department) => createTile(ctx, department)));
+  replaceChildren(list, showcaseTiles(ctx.repository).map(createTile));
 
   list.addEventListener("click", (event) => {
     const target = event.target;

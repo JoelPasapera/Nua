@@ -8,7 +8,8 @@
 
 import { readStored } from "../core/storage.js";
 import { DEFAULT_QUERY } from "../domain/catalog-query.js";
-import { MAX_QTY_PER_LINE, RECENT_LIMIT } from "../data/commerce-rules.js";
+import { RECENT_LIMIT } from "../data/commerce-rules.js";
+import { normalizeCart } from "../domain/cart.js";
 
 /** @typedef {import("../types.js").AppState} AppState */
 /** @typedef {import("../types.js").CartLine} CartLine */
@@ -76,29 +77,6 @@ function isTheme(value) {
 /* ---------------------------- Saneado contra el catálogo ---------------------------- */
 
 /**
- * Quita líneas de productos que ya no existen y ajusta cantidades al stock actual.
- * @param {CartLine[]} lines
- * @param {CatalogRepository} repository
- * @returns {CartLine[]}
- */
-function sanitizeCart(lines, repository) {
-  /** @type {CartLine[]} */
-  const clean = [];
-
-  for (const line of lines) {
-    const product = repository.byId.get(line.productId);
-    if (product === undefined || product.stock <= 0) {
-      continue;
-    }
-    const variant = repository.variantOf(product, line.variantId);
-    const qty = Math.min(line.qty, product.stock, MAX_QTY_PER_LINE);
-    clean.push({ productId: product.id, variantId: variant.id, qty });
-  }
-
-  return clean;
-}
-
-/**
  * @param {string[]} ids
  * @param {CatalogRepository} repository
  * @returns {string[]}
@@ -130,7 +108,8 @@ export function createInitialState(repository) {
 
   return {
     query: { ...DEFAULT_QUERY },
-    cart: sanitizeCart(cart, repository),
+    // La lista guardada puede ser de antes de un cambio de catálogo: se ajusta a lo que hay ahora.
+    cart: normalizeCart(cart, repository),
     favorites: keepKnownIds(favorites, repository),
     recent: keepKnownIds(recent, repository).slice(0, RECENT_LIMIT),
     view: readStored(STORAGE_KEYS.view, /** @type {CatalogView} */ ("grid"), isView),

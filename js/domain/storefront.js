@@ -1,0 +1,188 @@
+// @ts-check
+
+/**
+ * @file Lo que muestra la tienda al abrirse, antes de que nadie filtre.
+ * Responsabilidad única: calcular, a partir del catálogo, el contenido de las
+ * piezas visibles al entrar (barra de departamentos, escaparate, etiquetas y
+ * variantes de cada tarjeta, primera página del catálogo), sin dibujar nada.
+ *
+ * Lo usan las dos mitades de la tienda:
+ *   - el navegador, que crea los elementos (js/ui/…), y
+ *   - el servidor, que escribe ese mismo HTML en la página (server/store-markup.js).
+ * Al salir de una sola función, las dos muestran exactamente lo mismo y la
+ * página no «salta» cuando termina de cargar el JavaScript.
+ * Funciones puras: se prueban en Node.
+ */
+
+import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
+import { discountPercent, pluralize } from "../lib/format.js";
+import { DEFAULT_QUERY, runQuery } from "./catalog-query.js";
+
+/** @typedef {import("../types.js").Product} Product */
+/** @typedef {import("../types.js").CatalogResult} CatalogResult */
+/** @typedef {import("./catalog-repository.js").CatalogRepository} CatalogRepository */
+
+/** Productos que forman el collage de cada tarjeta del escaparate. */
+const COLLAGE_SIZE = 3;
+
+/* ---------------------------- Departamentos ---------------------------- */
+
+/**
+ * Departamentos con al menos un producto, en el orden del catálogo.
+ * Los vacíos (recién creados, o que se quedaron sin productos) no se ofrecen
+ * para navegar: llevarían a una página sin nada.
+ * @param {CatalogRepository} repository
+ * @returns {import("../types.js").Category[]}
+ */
+export function visibleDepartments(repository) {
+  /** @type {Set<string | null>} */
+  const withProducts = new Set(repository.products.map((product) => repository.departmentOf(product.category)));
+  return repository.departments.filter((department) => withProducts.has(department.id));
+}
+
+/* ---------------------------- Barra de departamentos ---------------------------- */
+
+/**
+ * Un botón de la barra.
+ * @typedef {{ kind: "all", label: string }
+ *   | { kind: "department", label: string, department: string }
+ *   | { kind: "offers", label: string }} DepartmentNavItem
+ */
+
+/**
+ * Botones de la barra, en orden: «Todo», cada departamento con productos y «Ofertas».
+ * @param {CatalogRepository} repository
+ * @returns {DepartmentNavItem[]}
+ */
+export function departmentNavItems(repository) {
+  return [
+    { kind: "all", label: "Todo" },
+    ...visibleDepartments(repository).map((department) => /** @type {DepartmentNavItem} */ ({
+      kind: "department",
+      label: department.name,
+      department: department.id,
+    })),
+    { kind: "offers", label: "Ofertas" },
+  ];
+}
+
+/* ---------------------------- Escaparate ---------------------------- */
+
+/**
+ * Una tarjeta del escaparate «Compra por categoría».
+ * @typedef {Object} ShowcaseTile
+ * @property {string} id            Id del departamento.
+ * @property {string} name
+ * @property {string} countLabel    "6 productos".
+ * @property {string} detail        Sus subcategorías, "Jabón en barra, Gel de ducha"; "" si no tiene.
+ * @property {string[]} thumbnails  Fotos pequeñas de sus productos más populares con stock (hasta 3).
+ */
+
+/**
+ * Tarjetas del escaparate: una por departamento con productos.
+ * @param {CatalogRepository} repository
+ * @returns {ShowcaseTile[]}
+ */
+export function showcaseTiles(repository) {
+  /** @type {ShowcaseTile[]} */
+  const tiles = [];
+
+  for (const department of visibleDepartments(repository)) {
+    const members = repository.products.filter((product) => repository.matchesCategory(product, department.id));
+    const featured = members
+      .filter((product) => product.stock > 0)
+      .sort((a, b) => b.rating * Math.log10(b.reviews + 10) - a.rating * Math.log10(a.reviews + 10))
+      .slice(0, COLLAGE_SIZE);
+
+    tiles.push({
+      id: department.id,
+      name: department.name,
+      countLabel: pluralize(members.length, "producto", "productos"),
+      // Las subcategorías orientan; sin ellas basta el conteo.
+      detail: (repository.childrenOf.get(department.id) ?? []).map((child) => child.name).join(", "),
+      thumbnails: featured.map((product) => product.thumbnail),
+    });
+  }
+
+  return tiles;
+}
+
+/* ---------------------------- Tarjeta de producto ---------------------------- */
+
+/**
+ * Etiqueta de estado de una tarjeta.
+ * @typedef {Object} CardBadge
+ * @property {"sale" | "muted" | "warning"} tone
+ * @property {string} text
+ */
+
+/**
+ * Etiquetas de un producto: rebaja, agotado o últimas unidades.
+ * @param {Product} product
+ * @returns {CardBadge[]}
+ */
+export function cardBadges(product) {
+  /** @type {CardBadge[]} */
+  const badges = [];
+
+  if (product.compareAt !== undefined) {
+    const percent = discountPercent(product.price, product.compareAt);
+    // Una rebaja de menos de medio punto se redondea a 0: se anuncia sin cifra, nunca «−0 %».
+    badges.push({ tone: "sale", text: percent > 0 ? `Rebaja −${percent} %` : "Rebaja" });
+  }
+
+  if (product.stock <= 0) {
+    badges.push({ tone: "muted", text: "Agotado" });
+  } else if (product.stock <= LOW_STOCK_THRESHOLD) {
+    badges.push({ tone: "warning", text: product.stock === 1 ? "Queda 1" : `Quedan ${product.stock}` });
+  }
+
+  return badges;
+}
+
+/**
+ * Resumen de las opciones de un producto en su tarjeta.
+ * @typedef {{ kind: "text", text: string }
+ *   | { kind: "dots", label: string, dots: { title: string, color: string }[] }} VariantSummary
+ *   text: "Aroma: Lavanda, Coco"; dots: un punto de color por variante.
+ */
+
+/**
+ * @param {Product} product
+ * @returns {VariantSummary | null} null si el producto no tiene opciones que elegir.
+ */
+export function variantSummary(product) {
+  if (product.variants.length < 2) {
+    return null;
+  }
+  const labels = product.variants.map((variant) => variant.label);
+  const allHaveColor = product.variants.every((variant) => variant.color !== undefined);
+
+  if (!allHaveColor) {
+    return { kind: "text", text: `${product.variantName}: ${labels.join(", ")}` };
+  }
+  return {
+    kind: "dots",
+    label: `${labels.length} colores: ${labels.join(", ")}`,
+    dots: product.variants.map((variant) => ({ title: variant.label, color: variant.color ?? "transparent" })),
+  };
+}
+
+/* ---------------------------- Primera página del catálogo ---------------------------- */
+
+/** Buscador que nunca filtra: la primera página no depende de ningún texto. */
+const NO_SEARCH = Object.freeze({ search: () => null });
+
+/** @type {ReadonlySet<string>} */
+const NO_FAVORITES = new Set();
+
+/**
+ * La primera página del catálogo tal como la abre la tienda: todo el catálogo
+ * (o una categoría) en el orden por defecto, sin búsqueda ni otros filtros.
+ * @param {CatalogRepository} repository
+ * @param {string} [categoryId]  "" para la portada.
+ * @returns {CatalogResult}
+ */
+export function firstPage(repository, categoryId = "") {
+  return runQuery({ ...DEFAULT_QUERY, category: categoryId }, { repository, searchIndex: NO_SEARCH, favorites: NO_FAVORITES });
+}

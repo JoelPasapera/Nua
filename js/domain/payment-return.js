@@ -10,10 +10,16 @@
  * siempre al servidor (/api/pago/estado).
  */
 
+import { isOrderReference } from "./order-reference.js";
+
 /**
  * @typedef {Object} PaymentReturn
  * @property {string | null} paymentId  null si el cliente volvió sin pagar.
  * @property {"aprobado" | "pendiente" | "rechazado"} hint
+ * @property {string | null} reference
+ *   Código del pedido que Mercado Pago devuelve en la dirección (external_reference);
+ *   null si no viene o no tiene forma de código. El servidor solo entrega el
+ *   detalle del pedido a quien le presenta su código.
  */
 
 /** Parámetros que añade Mercado Pago (y el nuestro), para quitarlos después. */
@@ -37,7 +43,9 @@ export function readPaymentReturn(search) {
   // Mercado Pago usa payment_id y, en algunos flujos, collection_id. "null" aparece si se canceló.
   const raw = params.get("payment_id") ?? params.get("collection_id") ?? "";
   const paymentId = /^\d{1,20}$/.test(raw) ? raw : null;
-  return { paymentId, hint: /** @type {PaymentReturn["hint"]} */ (hint) };
+  const externalReference = params.get("external_reference");
+  const reference = isOrderReference(externalReference) ? externalReference : null;
+  return { paymentId, hint: /** @type {PaymentReturn["hint"]} */ (hint), reference };
 }
 
 /**

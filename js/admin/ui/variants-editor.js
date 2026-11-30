@@ -7,6 +7,7 @@
  */
 
 import { el, replaceChildren } from "../../lib/dom.js";
+import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
 import { displayUrl, thumbOf } from "../image-store.js";
 import { slugify, uniqueSlug } from "../slug.js";
 
@@ -116,6 +117,8 @@ export function createVariantsEditor(options) {
     });
 
     const preview = el("img", { className: "variant-row__preview", attrs: { alt: "", width: 48, height: 48 } });
+    // Una foto con fondo propio llena su cuadro, como en la tienda (admin.css).
+    watchPhotoBackdrop(preview);
     const updatePreview = () => {
       preview.hidden = row.image === undefined;
       if (row.image !== undefined) {

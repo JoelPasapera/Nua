@@ -2,13 +2,8 @@
 
 /**
  * @file Formato de importes para los textos del servidor.
- * Responsabilidad única: escribir céntimos como "S/ 39.90".
+ * Responsabilidad única: escribir céntimos como "S/ 39.90", con la misma
+ * función que usa la tienda.
  */
 
-/**
- * @param {number} cents
- * @returns {string}
- */
-export function formatMoneyCents(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
-}
+export { soles as formatMoneyCents } from "../../js/lib/format.js";

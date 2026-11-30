@@ -63,8 +63,7 @@ async function main() {
     catalog = await loadCatalog(CATALOG_URL);
   } catch (error) {
     showCatalogError(error, () => {
-      registerServiceWorker();
-void main();
+      void main();
     });
     return;
   }

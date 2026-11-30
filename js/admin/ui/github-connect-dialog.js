@@ -8,6 +8,7 @@
  */
 
 import { el } from "../../lib/dom.js";
+import { GitHubError } from "../github/github-client.js";
 import { STORE_REPO, readGitHubConfig, saveGitHubToken } from "../github/github-config.js";
 import { openRepository } from "../github/github-publisher.js";
 
@@ -85,21 +86,40 @@ function tokenSteps() {
 }
 
 /**
+ * La clave funciona pero no llega a la tienda: casi siempre es una cuenta
+ * colaboradora con una clave «fine-grained», o una invitación aún sin aceptar.
+ */
+const NO_ACCESS_MESSAGE = "Esta clave no tiene permiso para cambiar la tienda. Si es de una cuenta colaboradora, acepta la invitación y crea una clave clásica (pasos abajo, segundo caso).";
+
+/**
  * Mensaje sencillo para quien edita la tienda, sin detalles técnicos.
+ *
+ * Solo culpa a la clave cuando el fallo es de la clave: un corte de red, una
+ * caída de GitHub o una pausa por demasiadas peticiones se explican como lo
+ * que son, para que nadie cree una clave nueva sin necesidad.
  * @param {unknown} problem
  * @returns {string}
  */
-function friendlyError(problem) {
-  if (!navigator.onLine) {
+export function friendlyError(problem) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return "No hay conexión a internet. Revísala e inténtalo de nuevo.";
   }
-  // La clave funciona pero no llega a la tienda: casi siempre es una cuenta colaboradora
-  // con una clave «fine-grained», o una invitación aún sin aceptar.
-  const noAccess = problem instanceof Error
-    && (problem.message.startsWith("Esta clave no tiene permiso") || ("status" in problem && (problem.status === 403 || problem.status === 404)));
-  if (noAccess) {
-    return "Esta clave no tiene permiso para cambiar la tienda. Si es de una cuenta colaboradora, acepta la invitación y crea una clave clásica (pasos abajo, segundo caso).";
+
+  if (problem instanceof GitHubError) {
+    const isPause = problem.retryAfterMs !== null;
+    const noAnswer = problem.status === 0;
+    if (isPause || noAnswer) {
+      // El cliente ya lo explica: «GitHub pide una pausa…» o «No hay conexión con GitHub…».
+      return problem.message;
+    }
+    if (problem.status >= 500) {
+      return "GitHub no está respondiendo ahora mismo. Inténtalo de nuevo en unos minutos.";
+    }
+    if (problem.status === 403 || problem.status === 404) {
+      return NO_ACCESS_MESSAGE;
+    }
   }
+
   return "No pudimos usar esa clave. Revisa que la hayas copiado completa, o crea una nueva con los pasos de abajo.";
 }
 
@@ -160,7 +180,9 @@ export function openGitHubConnectDialog() {
       try {
         const { info } = await openRepository(draft);
         if (!info.canPush) {
-          throw new Error("Esta clave no tiene permiso para cambiar la tienda.");
+          // La clave ve la tienda pero no puede guardar en ella.
+          error.textContent = NO_ACCESS_MESSAGE;
+          return;
         }
         saveGitHubToken(draft.token);
         result = draft;

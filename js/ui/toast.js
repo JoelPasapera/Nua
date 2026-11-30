@@ -104,6 +104,8 @@ export function initToaster() {
     let timer = setTimeout(() => dismiss(toast), options.durationMs ?? DEFAULT_DURATION_MS);
     const pause = () => clearTimeout(timer);
     const resume = () => {
+      // Se cancela el anterior: el cursor y el foco pueden «reanudar» a la vez y dejar dos temporizadores.
+      clearTimeout(timer);
       timer = setTimeout(() => dismiss(toast), 1800);
     };
     toast.addEventListener("pointerenter", pause);

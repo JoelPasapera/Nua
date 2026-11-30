@@ -63,7 +63,7 @@ export function initProductGrid(ctx, cartCommands) {
       return;
     }
     media.dataset.hoverReady = "true";
-    media.appendChild(createProductImage(media.dataset.hoverSrc ?? "", { className: "product-img product-img--hover", eager: true }));
+    media.appendChild(createProductImage(media.dataset.hoverSrc ?? "", { className: "product-img product-img--hover", eager: true, secondary: true }));
   });
 
   grid.addEventListener("click", (event) => {

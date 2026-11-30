@@ -6,11 +6,15 @@
  * ofertas) y marcar el que está activo.
  *
  * En móvil la barra se desplaza horizontalmente con scroll-snap, sin JavaScript.
+ * El servidor ya la trae dibujada (server/store-markup.js); aquí se rehace con
+ * el catálogo recién cargado, con los mismos botones (js/domain/storefront.js).
  */
 
-import { el, requireElement, replaceChildren } from "../lib/dom.js";
+import { el, requireElement } from "../lib/dom.js";
+import { departmentNavItems } from "../domain/storefront.js";
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
+/** @typedef {import("../domain/storefront.js").DepartmentNavItem} DepartmentNavItem */
 
 /**
  * @param {AppContext} ctx
@@ -18,7 +22,6 @@ import { el, requireElement, replaceChildren } from "../lib/dom.js";
  */
 export function initDepartmentNav(ctx) {
   const nav = requireElement("[data-department-nav]", HTMLElement);
-  const list = el("ul", { className: "departments__list" });
 
   /**
    * Aplica el filtro y lleva la vista al catálogo.
@@ -33,37 +36,47 @@ export function initDepartmentNav(ctx) {
   }
 
   /**
-   * @param {string} label
-   * @param {Record<string, string>} dataset
-   * @param {() => void} onClick
-   * @returns {HTMLLIElement}
+   * Lo que hace cada botón y cómo se reconoce en el DOM.
+   * @param {DepartmentNavItem} entry
+   * @returns {{ dataset: Record<string, string>, onClick: () => void }}
    */
-  function item(label, dataset, onClick) {
+  function behaviorOf(entry) {
+    if (entry.kind === "all") {
+      return {
+        dataset: { department: "" },
+        onClick: () => {
+          ctx.actions.setCategory("");
+          ctx.actions.setFlag("onSale", false);
+        },
+      };
+    }
+    if (entry.kind === "offers") {
+      return {
+        dataset: { offers: "" },
+        onClick: () => {
+          const active = ctx.store.getState().query.onSale;
+          ctx.actions.setFlag("onSale", !active);
+        },
+      };
+    }
+    const department = entry.department;
+    return { dataset: { department }, onClick: () => ctx.actions.setCategory(department) };
+  }
+
+  const list = el("ul", { className: "departments__list" }, departmentNavItems(ctx.repository).map((entry) => {
+    const { dataset, onClick } = behaviorOf(entry);
     return el("li", {}, [
       el("button", {
         className: "departments__btn",
-        text: label,
+        text: entry.label,
         attrs: { type: "button", "aria-pressed": "false" },
         dataset,
         on: { click: () => go(onClick) },
       }),
     ]);
-  }
-
-  replaceChildren(list, [
-    item("Todo", { department: "" }, () => {
-      ctx.actions.setCategory("");
-      ctx.actions.setFlag("onSale", false);
-    }),
-    ...ctx.repository.departments.map((department) =>
-      item(department.name, { department: department.id }, () => ctx.actions.setCategory(department.id)),
-    ),
-    item("Ofertas", { offers: "" }, () => {
-      const active = ctx.store.getState().query.onSale;
-      ctx.actions.setFlag("onSale", !active);
-    }),
-  ]);
-  nav.appendChild(list);
+  }));
+  // Sustituye la barra que dibujó el servidor (si la hay) por la que ya responde a los clics.
+  nav.replaceChildren(list);
 
   // Marca el departamento activo, también cuando se eligió una subcategoría.
   ctx.store.select(

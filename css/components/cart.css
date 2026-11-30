@@ -45,8 +45,10 @@
     border-block-end: 1px dashed var(--color-border);
   }
 
+  /* Cuadrada y arriba: no se estira aunque la línea sea más alta que la foto. */
   .cart-line__media {
     display: block;
+    align-self: start;
     padding: 0.2rem;
     border: var(--border-hairline);
     border-radius: var(--radius-s);

@@ -12,6 +12,7 @@ import { formatMoney } from "../lib/format.js";
 import { cleanReturnUrl, readPaymentReturn } from "../domain/payment-return.js";
 import { formatListText, formatPaidOrderText, formatPaymentOnlyText, summarizeList } from "../domain/order-list.js";
 import { checkPayment } from "../domain/payment-check.js";
+import { STORE_NAME } from "../domain/seo-text.js";
 import { forgetCheckout, readCheckout } from "../data/order-session.js";
 import { buildWhatsAppUrl } from "../domain/whatsapp.js";
 import { PaymentApiError, fetchPaymentStatus } from "../data/payments-api.js";
@@ -19,8 +20,6 @@ import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
 /** @typedef {import("../data/payments-api.js").PaymentStatus} PaymentStatus */
-
-const STORE_NAME = "Núa";
 
 /**
  * @typedef {Object} ResultView
@@ -98,7 +97,10 @@ export function initPaymentResult(ctx, openList) {
   }
 
   const saved = readCheckout();
-  void fetchPaymentStatus(back.paymentId, saved?.reference ?? "")
+  // El código del pedido: el que trae la dirección de regreso (sirve también si el
+  // pago terminó en otro navegador) o, si falta, el del cobro abierto en este.
+  const claimedReference = back.reference ?? saved?.reference ?? "";
+  void fetchPaymentStatus(back.paymentId, claimedReference)
     .then((payment) => {
       const view = describe(payment);
       const lines = ctx.selectors.resolvedCart(ctx.store.getState());
@@ -146,7 +148,10 @@ export function initPaymentResult(ctx, openList) {
       if (verified) {
         forgetCheckout();
       }
-      const clear = verified && lines.length > 0
+      // «Vaciar mi lista» solo tiene sentido si lo pagado es la lista de este navegador
+      // (el pago pudo abrirse en otro dispositivo y terminar aquí).
+      const paidThisList = saved !== null && saved.reference === payment.reference;
+      const clear = verified && paidThisList && lines.length > 0
         ? el("button", {
           className: "link-button",
           text: "Ya lo envié: vaciar mi lista",

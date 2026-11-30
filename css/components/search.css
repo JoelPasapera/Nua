@@ -58,6 +58,13 @@
     block-size: 2.6rem;
   }
 
+  /* Foto con fondo propio: a este tamaño es una estampa cuadrada; va entera,
+     con sus bordes prolongados como fondo (ver showcase.css). */
+  .search__option-art .product-img[data-photo-bleed="true"] {
+    border-radius: var(--radius-s);
+    background: var(--photo-bg, var(--color-surface)) var(--photo-ext, none) center / var(--photo-ext-size, auto) no-repeat;
+  }
+
   .search__option-text {
     display: grid;
     min-inline-size: 0;

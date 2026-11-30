@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <!-- seo:base -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Las funciones de Cloudflare reemplazan este bloque en /, /c/ y /p/ (server/store-page.js). -->
+  <!-- Las funciones de Cloudflare reemplazan este bloque en /, /c/ y /p/, y rellenan las marcas
+       «ssr:» del cuerpo con lo primero que se ve (server/store-page.js). -->
   <!-- seo:start -->
   <title>Núa · Aseo personal en Lima: jabones, shampoo y más</title>
   <meta name="description" content="Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas en Lima. Arma tu lista y pide por WhatsApp o paga con Yape.">
@@ -31,6 +32,8 @@
   <script src="js/theme-boot.js"></script>
   <!-- En /p/<producto> y /c/<categoría>, pasa la dirección a la ruta interna de la tienda. -->
   <script src="js/path-boot.js"></script>
+  <!-- Si la tienda se actualiza mientras está abierta, recarga una vez para no mezclar versiones. -->
+  <script src="js/update-boot.js"></script>
 
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -45,6 +48,7 @@
   <link rel="stylesheet" href="css/components/forms.css">
   <link rel="stylesheet" href="css/components/header.css">
   <link rel="stylesheet" href="css/components/departments.css">
+  <link rel="stylesheet" href="css/components/photo-frame.css">
   <link rel="stylesheet" href="css/components/showcase.css">
   <link rel="stylesheet" href="css/components/search.css">
   <link rel="stylesheet" href="css/components/filters.css">
@@ -103,7 +107,7 @@
         </button>
       </nav>
     </div>
-    <nav class="departments" aria-label="Departamentos" data-department-nav></nav>
+    <nav class="departments" aria-label="Departamentos" data-department-nav><!--ssr:departments--></nav>
   </header>
 
   <main id="contenido">
@@ -123,7 +127,7 @@
     <!-- ========================= Escaparate ========================= -->
     <section class="showcase container" aria-labelledby="showcase-title" data-showcase>
       <h2 id="showcase-title" class="showcase__title">Compra por categoría</h2>
-      <ul class="showcase__list" data-showcase-list></ul>
+      <ul class="showcase__list" data-showcase-list><!--ssr:showcase--></ul>
     </section>
 
     <!-- ========================= Tienda ========================= -->
@@ -143,9 +147,9 @@
 
         <div class="catalog__toolbar">
           <button class="button button--ghost catalog__filters-btn" type="button" aria-expanded="false" data-filters-open>
-            Filtros <span class="mono" data-filters-active-count></span>
+            Filtros <span class="mono" data-filters-active-count><!--ssr:filters-count--></span>
           </button>
-          <p class="catalog__count mono" aria-live="polite" data-result-count></p>
+          <p class="catalog__count mono" aria-live="polite" data-result-count><!--ssr:count--></p>
           <div class="catalog__controls">
             <label class="catalog__sort">
               <span class="visually-hidden">Ordenar por</span>
@@ -171,7 +175,8 @@
           </div>
         </div>
 
-        <ul class="chips" aria-label="Filtros activos" data-active-chips></ul>
+        <!-- Oculta hasta que haya un filtro: vacía ocuparía su margen y la cuadrícula saltaría al esconderla. -->
+        <ul class="chips" aria-label="Filtros activos" data-active-chips hidden><!--ssr:chips--></ul>
 
         <ul class="product-grid" data-view="grid" aria-busy="true" data-product-grid><!--ssr:grid--></ul>
 
@@ -208,7 +213,8 @@
   </footer>
 
   <!-- ========================= Diálogos ========================= -->
-  <dialog class="dialog dialog--product" aria-labelledby="product-dialog-title" data-product-dialog></dialog>
+  <!-- data-reopens-from-url: la tienda la abre sola desde la dirección (/p/…); lo usa js/update-boot.js. -->
+  <dialog class="dialog dialog--product" aria-labelledby="product-dialog-title" data-product-dialog data-reopens-from-url></dialog>
 
   <dialog class="dialog dialog--drawer" aria-labelledby="cart-title" data-cart-dialog>
     <div class="cart">

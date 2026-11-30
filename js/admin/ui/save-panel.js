@@ -97,12 +97,17 @@ export function initSavePanel(admin, toast, status) {
 
     const state = admin.store.getState();
     status.start("Preparando las tarjetas para compartir…");
-    const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
-    const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
-    const toWrite = pendingFilesIn(referenced).filter(([path]) => !written.has(path));
-
-    status.progress("Guardando…");
+    /** @type {Set<string>} */
+    let referenced;
+    /** @type {Array<[string, Blob]>} */
+    let toWrite;
+    // Todo dentro del try: si algo falla, el panel no puede quedarse bloqueado en «Guardando…».
     try {
+      const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+      referenced = referencedFiles(state.products, state.settings, cards.paths.values());
+      toWrite = pendingFilesIn(referenced).filter(([path]) => !written.has(path));
+
+      status.progress("Guardando…");
       for (const card of cards.files) {
         await writeFile(root, card.path, card.data);
       }
@@ -121,9 +126,10 @@ export function initSavePanel(admin, toast, status) {
       return;
     }
 
-    admin.markSaved();
+    const everythingSaved = admin.markSaved(state);
     status.finish();
-    toast.show(`Guardado en la carpeta: ${pluralize(state.products.length, "producto", "productos")} y ${pluralize(toWrite.length, "foto nueva", "fotos nuevas")}.`, {
+    const pendingNote = everythingSaved ? "" : " Cambiaste algo mientras se guardaba: guarda otra vez.";
+    toast.show(`Guardado en la carpeta: ${pluralize(state.products.length, "producto", "productos")} y ${pluralize(toWrite.length, "foto nueva", "fotos nuevas")}.${pendingNote}`, {
       tone: "success",
       durationMs: 7000,
     });
@@ -173,14 +179,22 @@ export function initSavePanel(admin, toast, status) {
     }
     status.start("Preparando ZIP…");
     const state = admin.store.getState();
-    const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
-    const files = pendingFilesIn(referencedFiles(state.products, state.settings, cards.paths.values()));
-    const zip = await createZip([
-      ...files.map(([path, data]) => ({ path, data })),
-      ...cards.files,
-      { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)]) },
-      { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories, cards.paths)]) },
-    ]);
+    /** @type {Blob} */
+    let zip;
+    try {
+      const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
+      const files = pendingFilesIn(referencedFiles(state.products, state.settings, cards.paths.values()));
+      zip = await createZip([
+        ...files.map(([path, data]) => ({ path, data })),
+        ...cards.files,
+        { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)]) },
+        { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories, cards.paths)]) },
+      ]);
+    } catch (error) {
+      status.finish();
+      toast.show(`No se pudo preparar el ZIP: ${error instanceof Error ? error.message : String(error)}`, { tone: "warning", durationMs: 9000 });
+      return;
+    }
 
     const url = URL.createObjectURL(zip);
     const link = el("a", { attrs: { href: url, download: `nua-catalogo-${new Date().toISOString().slice(0, 10)}.zip` } });
@@ -189,7 +203,7 @@ export function initSavePanel(admin, toast, status) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-    admin.markSaved();
+    admin.markSaved(state);
     status.finish();
     toast.show("ZIP descargado. Descomprímelo dentro de la carpeta de la tienda y acepta reemplazar los archivos.", { tone: "success", durationMs: 9000 });
   }

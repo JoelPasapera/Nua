@@ -48,6 +48,14 @@
     background-size: 12px 12px;
   }
 
+  /* La altura del collage no depende de lo que lleve dentro: un puntal invisible
+     mide lo mismo que un producto recortado (42 % del ancho). Así el nombre de
+     todos los departamentos queda a la misma altura, lleven recortes o estampas. */
+  .showcase__collage::before {
+    content: "";
+    padding-block-start: 42%;
+  }
+
   .showcase__collage .product-img {
     inline-size: 42%;
     margin-inline: -4%;
@@ -57,6 +65,29 @@
     position: relative;
     z-index: 1;
     transform: translateY(-6%) scale(1.12);
+  }
+
+  /* Una foto con fondo propio no es un objeto recortado: en el collage es una
+     estampa (cuadrada, con borde fino) y no se solapa con sus vecinas, porque
+     taparía parte de la foto: tres estampas caben justas, una al lado de otra.
+     Va entera; lo que le falte para ser cuadrada lo pinta la prolongación de sus
+     bordes, que aquí es el fondo de la propia foto (su caja es cuadrada; ver
+     photo-backdrop.js). `align-self: center` impide que la fila la estire, y va
+     por encima de un recorte vecino: si se rozan, es el recorte el que queda detrás. */
+  .showcase__collage .product-img[data-photo-bleed="true"] {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    inline-size: 31%;
+    margin-inline: 1%;
+    border-radius: var(--radius-s);
+    background: var(--photo-bg, var(--color-surface)) var(--photo-ext, none) center / var(--photo-ext-size, auto) no-repeat;
+    box-shadow: 0 0 0 1px var(--color-border-strong);
+  }
+
+  /* La estampa del centro no se agranda: quedaría encima de las otras dos. */
+  .showcase__collage .product-img[data-photo-bleed="true"]:nth-child(2) {
+    transform: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {

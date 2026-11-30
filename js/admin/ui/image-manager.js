@@ -7,12 +7,22 @@
  *
  * La primera foto es la principal: se usa en las tarjetas del catálogo. La
  * segunda aparece al pasar el cursor por la tarjeta.
+ *
+ * Cada foto se enseña como la verá el cliente (un afiche o una foto con fondo
+ * llenan su recuadro), y al subirlas se avisa si alguna quedará borrosa o no
+ * es cuadrada (media/photo-advice.js).
  */
 
+import { photoFileName } from "../../domain/photo-name.js";
 import { el, replaceChildren } from "../../lib/dom.js";
+import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
 import { processImage } from "../image-processor.js";
 import { addPendingImage, displayUrl, thumbOf } from "../image-store.js";
+import { IDEAL_SIDE, uploadNotices } from "../media/photo-advice.js";
 import { randomSuffix } from "../slug.js";
+
+/** @typedef {import("../media/photo-advice.js").UploadedPhoto} UploadedPhoto */
+/** @typedef {import("../media/photo-advice.js").UploadNotice} UploadNotice */
 
 /**
  * @typedef {Object} ImageManagerOptions
@@ -20,6 +30,7 @@ import { randomSuffix } from "../slug.js";
  * @property {() => string} folderName       Carpeta donde guardar las fotos nuevas.
  * @property {(images: string[]) => void} onChange
  * @property {(message: string) => void} onError
+ * @property {(notice: UploadNotice) => void} onNotice  Consejo sobre las fotos recién subidas (no es un error).
  */
 
 /**
@@ -43,7 +54,7 @@ export function createImageManager(options) {
   const dropzone = el("label", { className: "image-manager__drop", attrs: { for: "image-input" } }, [
     el("span", { className: "image-manager__drop-icon", text: "+", attrs: { "aria-hidden": "true" } }),
     el("span", { className: "image-manager__drop-title", text: "Subir fotos" }),
-    el("span", { className: "image-manager__drop-hint", text: "Arrastra aquí o haz clic. JPG, PNG o WebP." }),
+    el("span", { className: "image-manager__drop-hint", text: `Arrastra aquí o haz clic. JPG, PNG o WebP. Ideal: cuadrada, ${IDEAL_SIDE} × ${IDEAL_SIDE} px.` }),
   ]);
 
   /** @param {string[]} next */
@@ -77,8 +88,12 @@ export function createImageManager(options) {
     const isMain = index === 0;
     const label = isMain ? "Foto principal" : `Foto ${index + 1}`;
 
+    const photo = el("img", { className: "product-img", attrs: { src: displayUrl(thumbOf(path)), alt: label, width: 180, height: 180, loading: "lazy" } });
+    // Se ve como en la tienda: un afiche o una foto con fondo llenan el recuadro; un recorte queda sobre el papel.
+    watchPhotoBackdrop(photo);
+
     return el("li", { className: isMain ? "image-tile image-tile--main" : "image-tile" }, [
-      el("img", { className: "image-tile__img", attrs: { src: displayUrl(thumbOf(path)), alt: label, width: 180, height: 180, loading: "lazy" } }),
+      el("span", { className: "image-tile__frame", dataset: { photoFrame: "" } }, [photo]),
       el("span", { className: "image-tile__badge mono", text: isMain ? "Principal" : String(index + 1) }),
       el("div", { className: "image-tile__actions" }, [
         el("button", {
@@ -132,19 +147,29 @@ export function createImageManager(options) {
     processing += files.length;
     render();
 
+    /** @type {UploadedPhoto[]} */
+    const uploaded = [];
     for (const file of files) {
       try {
         const result = await processImage(file);
-        const path = `assets/productos/${options.folderName()}/${randomSuffix()}.${result.extension}`;
+        // El nombre guarda si la foto trae fondo propio: la tienda la pinta a sangre sin tener que mirarla antes.
+        const fileName = photoFileName(randomSuffix(), result.extension, result.source.opaque);
+        const path = `assets/productos/${options.folderName()}/${fileName}`;
         addPendingImage(path, result.full, result.thumb);
         images = [...images, path];
         options.onChange([...images]);
+        uploaded.push({ name: file.name, facts: result.source });
       } catch (error) {
         options.onError(error instanceof Error ? error.message : String(error));
       } finally {
         processing -= 1;
         render();
       }
+    }
+
+    // Al terminar el grupo: como mucho un aviso por motivo, aunque se suban muchas fotos.
+    for (const notice of uploadNotices(uploaded)) {
+      options.onNotice(notice);
     }
   }
 

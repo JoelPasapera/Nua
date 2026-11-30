@@ -113,12 +113,15 @@ function buildFormContent(ctx, onSlide) {
     ]),
   ]);
 
-  const rating = createGroup(
-    "Valoración",
-    RATING_OPTIONS.map((option) =>
-      createOption({ type: "radio", name: "minRating", value: String(option.value), label: option.label }),
-    ),
-  );
+  // Sin reseñas en el catálogo, «4 estrellas o más» dejaría la tienda vacía: el filtro no se ofrece.
+  const rating = repository.hasReviews
+    ? createGroup(
+      "Valoración",
+      RATING_OPTIONS.map((option) =>
+        createOption({ type: "radio", name: "minRating", value: String(option.value), label: option.label }),
+      ),
+    )
+    : null;
 
   const availability = createGroup("Disponibilidad", [
     createOption({ type: "checkbox", name: "inStock", value: "1", label: "Solo con stock" }),
@@ -132,7 +135,13 @@ function buildFormContent(ctx, onSlide) {
     dataset: { filtersClose: "" },
   });
 
-  return { elements: [categories, brands, price, rating, availability, mobileApply], slider };
+  /** @type {HTMLElement[]} */
+  const elements = [categories, brands, price];
+  if (rating !== null) {
+    elements.push(rating);
+  }
+  elements.push(availability, mobileApply);
+  return { elements, slider };
 }
 
 /* ---------------------------- Lectura de campos ---------------------------- */

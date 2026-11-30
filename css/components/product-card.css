@@ -34,7 +34,9 @@
     border-block-end: var(--border-hairline);
   }
 
-  .product-card__media .product-img {
+  /* El bloque que da su tamaño al recuadro (photo-frame.css): un
+     cuadrado que no pasa de 13rem, para que en una tarjeta ancha la foto no crezca sin medida. */
+  .product-card__media::after {
     max-inline-size: 13rem;
     margin-inline: auto;
   }
@@ -49,15 +51,15 @@
     }
   }
 
-  /* Segunda foto superpuesta; aparece al pasar el cursor. */
+  /* Segunda foto, superpuesta a la primera (las dos cubren el recuadro); aparece al pasar el cursor. */
   .product-card__media .product-img--hover {
-    position: absolute;
-    inset: var(--space-xs);
-    inline-size: calc(100% - 2 * var(--space-xs));
-    block-size: calc(100% - 2 * var(--space-xs));
-    max-inline-size: none;
     opacity: 0;
     transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  /* Si la segunda foto trae fondo propio, tapa el recuadro entero con su color. */
+  .product-card__media .product-img--hover[data-photo-bleed="true"] {
+    background-color: var(--photo-bg, var(--color-surface));
   }
 
   @media (hover: hover) {
@@ -87,6 +89,11 @@
     inset-inline-end: 0.35rem;
     background: color-mix(in oklch, var(--color-surface) 85%, transparent);
     color: var(--color-text-muted);
+  }
+
+  /* Sobre una foto a sangre (un afiche oscuro, un blanco de estudio) el botón va opaco: se lee siempre. */
+  .product-card__media:is([data-photo-backing="true"], :has(> .product-img[data-photo-bleed="true"]:first-child)) + .product-card__fav {
+    background: var(--color-surface);
   }
 
   .product-card__fav svg {

@@ -15,7 +15,8 @@ import { nextProductId, slugify, uniqueSlug } from "../js/admin/slug.js";
 import { crc32, createZip } from "../js/admin/zip-writer.js";
 import { referencedImages, serializeCatalog, validateCatalog } from "../js/admin/catalog-serializer.js";
 import { thumbOf } from "../js/admin/image-store.js";
-import { blankProduct } from "../js/admin/admin-state.js";
+import { blankProduct, createAdminState } from "../js/admin/admin-state.js";
+import { DEFAULT_SETTINGS } from "../js/data/store-settings.js";
 import { CATEGORIES, makeProduct } from "./fixtures.js";
 
 /* ---------------------------- Slugs ---------------------------- */
@@ -128,4 +129,93 @@ test("al editar, las fotos de las variantes se suman a la galería sin cambiar e
   const normalized = normalizeForEditing(product);
   assert.deepEqual(normalized.images, ["a/coco.webp", "a/grupo.webp", "a/menta.webp"]);
   assert.deepEqual(validateCatalog([{ ...normalized, slug: "x", category: "cocina" }], CATEGORIES), []);
+});
+
+/* ---------------------------- Estado del panel ---------------------------- */
+
+test("el enlace de un producto nuevo sigue al nombre completo, no a la primera letra", () => {
+  const published = makeProduct({ id: "p001", slug: "jabon-de-avena", name: "Jabón de avena" });
+  const admin = createAdminState({ categories: CATEGORIES, products: [published] }, DEFAULT_SETTINGS);
+  const draft = admin.addProduct();
+  assert.equal(admin.isDraft(draft.id), true);
+
+  // Se escribe el nombre letra a letra, como en el formulario.
+  let typed = "";
+  for (const char of "Jabón de coco 100 g") {
+    typed += char;
+    admin.updateProduct(draft.id, (product) => ({ ...product, name: typed }));
+  }
+  assert.equal(admin.selected()?.slug, "jabon-de-coco-100-g");
+
+  // Un nombre igual al de otro producto no repite el enlace; borrarlo lo deja vacío.
+  admin.updateProduct(draft.id, (product) => ({ ...product, name: "Jabón de avena" }));
+  assert.equal(admin.selected()?.slug, "jabon-de-avena-2");
+  admin.updateProduct(draft.id, (product) => ({ ...product, name: "  " }));
+  assert.equal(admin.selected()?.slug, "");
+});
+
+test("el enlace de un producto ya publicado no cambia al renombrarlo", () => {
+  const published = makeProduct({ id: "p001", slug: "jabon-de-avena", name: "Jabón de avena" });
+  const admin = createAdminState({ categories: CATEGORIES, products: [published] }, DEFAULT_SETTINGS);
+  admin.updateProduct("p001", (product) => ({ ...product, name: "Jabón de avena y miel 120 g" }));
+  assert.equal(admin.store.getState().products[0].slug, "jabon-de-avena");
+  assert.equal(admin.isDraft("p001"), false);
+
+  // Un borrador queda fijo en cuanto se publica.
+  const draft = admin.addProduct();
+  admin.updateProduct(draft.id, (product) => ({ ...product, name: "Peine de madera" }));
+  admin.markSaved(admin.store.getState());
+  admin.updateProduct(draft.id, (product) => ({ ...product, name: "Peine" }));
+  assert.equal(admin.selected()?.slug, "peine-de-madera");
+});
+
+test("lo que se cambia mientras se publica sigue pendiente", () => {
+  const admin = createAdminState({ categories: CATEGORIES, products: [makeProduct({ id: "p001" })] }, DEFAULT_SETTINGS);
+  admin.updateProduct("p001", (product) => ({ ...product, price: 1500 }));
+  const publishing = admin.store.getState();
+
+  // Sin cambios entre medias: todo quedó guardado.
+  assert.equal(admin.markSaved(publishing), true);
+  assert.equal(admin.store.getState().dirty, false);
+
+  // Con un cambio durante la publicación: no se da por guardado.
+  admin.updateProduct("p001", (product) => ({ ...product, price: 1600 }));
+  const second = admin.store.getState();
+  admin.updateProduct("p001", (product) => ({ ...product, price: 1700 }));
+  assert.equal(admin.markSaved(second), false);
+  assert.equal(admin.store.getState().dirty, true);
+});
+
+test("el enlace de un producto publicado solo cambia cuando se pide rehacerlo con su nombre", () => {
+  // Como los que quedaron con una sola letra: «p» en lugar de «prestobarba».
+  const razor = makeProduct({ id: "p039", slug: "p", name: "Prestobarba" });
+  const shampoo = makeProduct({ id: "p040", slug: "h", name: "H y S" });
+  const other = makeProduct({ id: "p041", slug: "prestobarba-2", name: "Otra cosa" });
+  const admin = createAdminState({ categories: CATEGORIES, products: [razor, shampoo, other] }, DEFAULT_SETTINGS);
+
+  // El panel sabe qué enlace le tocaría, sin cambiar nada todavía.
+  assert.equal(admin.slugFromName("p039"), "prestobarba");
+  assert.equal(admin.store.getState().products[0].slug, "p");
+  assert.equal(admin.store.getState().dirty, false);
+
+  // Al pedirlo, el enlace sigue al nombre y el cambio queda pendiente de publicar.
+  assert.equal(admin.regenerateSlug("p039"), true);
+  assert.equal(admin.store.getState().products[0].slug, "prestobarba");
+  assert.equal(admin.store.getState().dirty, true);
+  assert.equal(admin.regenerateSlug("p040"), true);
+  assert.equal(admin.store.getState().products[1].slug, "h-y-s");
+
+  // Si ya coincide con el nombre no hay nada que rehacer, y nunca repite el enlace de otro producto.
+  assert.equal(admin.regenerateSlug("p039"), false);
+  admin.updateProduct("p041", (product) => ({ ...product, name: "Prestobarba" }));
+  assert.equal(admin.store.getState().products[2].slug, "prestobarba-2");
+  assert.equal(admin.slugFromName("p041"), "prestobarba-2");
+  assert.equal(admin.regenerateSlug("p041"), false);
+
+  // Sin nombre, o con un producto que no existe, no se toca nada.
+  admin.updateProduct("p040", (product) => ({ ...product, name: " " }));
+  assert.equal(admin.slugFromName("p040"), "");
+  assert.equal(admin.regenerateSlug("p040"), false);
+  assert.equal(admin.store.getState().products[1].slug, "h-y-s");
+  assert.equal(admin.regenerateSlug("no-existe"), false);
 });

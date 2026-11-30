@@ -8,7 +8,7 @@
  * funciones de functions/api/pedidos y functions/api/pago solo llaman aquí.
  */
 
-import { OrderError, priceOrder, readRequestedLines } from "../checkout.js";
+import { OrderError, newOrderReference, priceOrder, readRequestedLines } from "../checkout.js";
 import { getPayment } from "../mercadopago.js";
 import { fail, json, readSmallJson } from "../http.js";
 import { clientKey } from "../db.js";
@@ -36,22 +36,88 @@ import { canTransition, isOrderStatus } from "../../js/domain/order-status.js";
 const MAX_ORDERS_PER_HOUR = 30;
 
 /** Tamaño máximo del cuerpo. */
-const MAX_BODY_BYTES = 32 * 1024;
+export const MAX_BODY_BYTES = 32 * 1024;
+
+/** Longitud máxima del aviso que se guarda con un pedido. */
+const MAX_PROBLEM_LENGTH = 500;
 
 /**
  * Pone precio a una lista con el catálogo publicado (la única fuente de precios).
  * @param {OrderEnv} env
  * @param {string} origin
  * @param {unknown} body  { lines: [...] }
+ * @param {import("../checkout.js").PriceOptions} [options]
  * @returns {Promise<PricedOrder>}
  */
-export async function priceFromCatalog(env, origin, body) {
+export async function priceFromCatalog(env, origin, body, options) {
   const lines = readRequestedLines(body);
   const catalogResponse = await env.ASSETS.fetch(new URL("/data/catalogo.json", origin));
   if (!catalogResponse.ok) {
     throw new Error("No se pudo leer el catálogo publicado.");
   }
-  return priceOrder(await catalogResponse.json(), lines);
+  return priceOrder(await catalogResponse.json(), lines, new Date(), options);
+}
+
+/**
+ * ¿Los mismos productos, en las mismas cantidades y a los mismos precios? (sin importar el orden)
+ * @param {readonly import("../checkout.js").ChargeItem[]} a
+ * @param {readonly import("../checkout.js").ChargeItem[]} b
+ * @returns {boolean}
+ */
+export function sameItems(a, b) {
+  if (a.length !== b.length) {
+    return false;
+  }
+  const byId = new Map(a.map((item) => [item.id, item]));
+  return b.every((item) => {
+    const other = byId.get(item.id);
+    return other !== undefined && other.quantity === item.quantity && other.unitCents === item.unitCents;
+  });
+}
+
+/**
+ * ¿Puede este cliente abrir otro pedido ahora? (límite por persona y hora)
+ * Sin base de datos no hay registro que contar: se permite.
+ * @param {Request} request
+ * @param {OrderEnv} env
+ * @param {Date} now
+ * @returns {Promise<boolean>}
+ */
+export async function withinOrderLimit(request, env, now) {
+  const db = env.TIENDA_DB;
+  if (db === undefined) {
+    return true;
+  }
+  const key = await clientKey(request, now, "pedidos");
+  return await countRecentOrders(db, key, new Date(now.getTime() - 60 * 60 * 1000)) < MAX_ORDERS_PER_HOUR;
+}
+
+/**
+ * Código con el que se cobra una lista en línea.
+ *
+ * La tienda propone el código de la lista (el mismo que va en el mensaje de
+ * WhatsApp). Se usa si aún no hay pedido con él, o si lo hay sin pagar y con
+ * los mismos productos y precios: así el pedido enviado por WhatsApp y su
+ * cobro en línea son uno solo en el panel. Si ese código ya es de un pedido
+ * pagado, entregado, cancelado o distinto, el cobro abre un pedido nuevo.
+ * @param {OrderEnv} env
+ * @param {unknown} proposed  Lo que envió la tienda (puede no ser un código).
+ * @param {PricedOrder} priced
+ * @returns {Promise<string>}
+ */
+export async function chooseCheckoutReference(env, proposed, priced) {
+  if (!isOrderReference(proposed)) {
+    return newOrderReference();
+  }
+  if (env.TIENDA_DB === undefined) {
+    return proposed;
+  }
+  const existing = await getOrder(env.TIENDA_DB, proposed);
+  if (existing === null) {
+    return proposed;
+  }
+  const open = existing.status === "nuevo" || existing.status === "esperando_pago";
+  return open && sameItems(existing.items, priced.items) ? proposed : newOrderReference();
 }
 
 /**
@@ -75,14 +141,21 @@ export async function registerOrder(request, env) {
   const payerName = typeof record.payerName === "string" ? record.payerName.trim().replace(/\s+/g, " ").slice(0, 80) : "";
 
   const now = new Date();
-  const key = await clientKey(request, now, "pedidos");
-  if (await countRecentOrders(db, key, new Date(now.getTime() - 60 * 60 * 1000)) >= MAX_ORDERS_PER_HOUR) {
+  if (!(await withinOrderLimit(request, env, now))) {
     return fail("Demasiados pedidos seguidos. Inténtalo más tarde.", 429);
   }
 
   try {
     const origin = new URL(request.url).origin;
-    const priced = await priceFromCatalog(env, origin, body);
+    // Tolerante: el mensaje de WhatsApp ya salió, así que el pedido se anota aunque
+    // la lista no cuadre del todo con el catálogo de hoy, con un aviso para el dueño.
+    const priced = await priceFromCatalog(env, origin, body, { lenient: true });
+    if (priced.items.length === 0) {
+      return fail("Ningún producto de la lista está en el catálogo.", 422);
+    }
+    const problem = priced.issues.length === 0
+      ? null
+      : `Revísalo con el cliente. ${priced.issues.join(" ")}`.slice(0, MAX_PROBLEM_LENGTH);
     const order = await insertOrder(db, {
       reference: record.reference,
       channel,
@@ -90,7 +163,8 @@ export async function registerOrder(request, env) {
       items: priced.items,
       totalCents: priced.totalCents,
       payerName: channel === "yape" ? payerName : "",
-    }, key, now);
+      problem,
+    }, await clientKey(request, now, "pedidos"), now);
     return json({ reference: order.reference, totalCents: order.totalCents }, 201);
   } catch (error) {
     if (error instanceof OrderError) {
@@ -103,7 +177,8 @@ export async function registerOrder(request, env) {
 
 /**
  * Registra el pedido de un cobro en línea recién abierto (lo llama /api/pago/crear).
- * Sin base de datos no hace nada: el cobro funciona igual.
+ * Si el código ya es de un pedido abierto (ver chooseCheckoutReference), ese
+ * pedido se deja como está. Sin base de datos no hace nada: el cobro funciona igual.
  * @param {Request} request
  * @param {OrderEnv} env
  * @param {string} reference
@@ -126,6 +201,17 @@ export async function openCheckoutOrder(request, env, reference, priced) {
 }
 
 /**
+ * Consulta un pago en Mercado Pago.
+ * @param {OrderEnv} env
+ * @param {string} paymentId
+ * @returns {Promise<PaymentSummary>}
+ * @throws {Error} si Mercado Pago no responde o no conoce ese pago (con `status` HTTP).
+ */
+export function fetchPayment(env, paymentId) {
+  return getPayment(/** @type {string} */ (env.MP_ACCESS_TOKEN), paymentId, env.MP_API_URL);
+}
+
+/**
  * Consulta un pago en Mercado Pago y lo concilia con su pedido (si hay base de datos).
  * Lo usan el aviso de Mercado Pago (webhook) y la tienda al volver del pago,
  * así el pedido queda al día aunque uno de los dos falle.
@@ -134,7 +220,17 @@ export async function openCheckoutOrder(request, env, reference, priced) {
  * @returns {Promise<{ payment: PaymentSummary, order: StoredOrder | null, matches: boolean }>}
  */
 export async function applyPayment(env, paymentId) {
-  const payment = await getPayment(/** @type {string} */ (env.MP_ACCESS_TOKEN), paymentId, env.MP_API_URL);
+  return reconcilePayment(env, await fetchPayment(env, paymentId));
+}
+
+/**
+ * Concilia un pago ya consultado con su pedido: lo marca pagado, a revisar, etc.
+ * @param {OrderEnv} env
+ * @param {PaymentSummary} payment
+ * @returns {Promise<{ payment: PaymentSummary, order: StoredOrder | null, matches: boolean }>}
+ * @throws {Error} si la base de datos falla.
+ */
+export async function reconcilePayment(env, payment) {
   const db = env.TIENDA_DB;
   if (db === undefined || !isOrderReference(payment.reference)) {
     return { payment, order: null, matches: false };
@@ -144,13 +240,24 @@ export async function applyPayment(env, paymentId) {
     return { payment, order: null, matches: false };
   }
   const result = reconcile(order, payment);
+  const nothingChanges = !result.record && result.status === order.status && result.problem === order.problem;
+  if (nothingChanges) {
+    // Aviso repetido, o intento fallido que llega después del pago aprobado.
+    return { payment, order, matches: result.matches };
+  }
+  const now = new Date();
+  if (!result.record) {
+    // Cambia el estado (p. ej. cobro doble) pero el pago registrado sigue siendo el primero.
+    const flagged = await updateStatus(db, order.reference, result.status, result.problem, now);
+    return { payment, order: flagged, matches: result.matches };
+  }
   const updated = await recordPayment(db, order.reference, {
     id: payment.id,
     status: payment.status,
     amountCents: payment.amountCents,
     method: payment.method,
     approvedAt: payment.approvedAt,
-  }, result.status, result.problem, new Date());
+  }, result.status, result.problem, now);
   return { payment, order: updated, matches: result.matches };
 }
 

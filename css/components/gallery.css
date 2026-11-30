@@ -5,9 +5,34 @@
     gap: var(--space-xs);
   }
 
+  /* El escenario va de lado a lado del recuadro de la ficha y trae su propio
+     margen: un recorte queda con aire alrededor y una foto a sangre llega a los
+     bordes, sin que el escenario cambie de tamaño (photo-frame.css). */
   .gallery__stage {
-    border-radius: var(--radius-s);
+    padding: var(--space-m);
     touch-action: pan-y;
+  }
+
+  /* Con miniaturas debajo, la separación de la galería hace de margen inferior. */
+  .gallery__stage:not(:only-child) {
+    padding-block-end: 0;
+  }
+
+  /* El escenario toca los bordes del recuadro de la ficha, que recorta lo que
+     sobresale, y la foto lo cubre entero: el contorno del foco lo dibuja la foto,
+     por dentro, para que se vea completo también sobre un afiche. */
+  .gallery__stage:focus-visible {
+    outline: none;
+  }
+
+  .gallery__stage:focus-visible > .product-img {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+
+  .gallery__counter,
+  .gallery__thumbs {
+    margin-inline: var(--space-m);
   }
 
   .gallery__counter {
@@ -25,6 +50,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2xs);
+    margin-block-end: var(--space-m);
   }
 
   .gallery__thumb {

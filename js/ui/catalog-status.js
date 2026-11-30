@@ -4,6 +4,10 @@
  * @file Estados de carga y de error del catálogo.
  * Responsabilidad única: mostrar un esqueleto mientras llega el catálogo y un
  * mensaje con reintento si falla la descarga.
+ *
+ * Si el servidor ya trajo pintada la primera página de productos, no hay nada
+ * que esperar a la vista: se deja tal cual hasta que la tienda la sustituya por
+ * la suya (idéntica). Cambiarla por un esqueleto haría parpadear la página.
  */
 
 import { el, findElement, replaceChildren } from "../lib/dom.js";
@@ -21,6 +25,11 @@ export function showCatalogLoading() {
   }
 
   grid.setAttribute("aria-busy", "true");
+  const paintedByServer = grid.querySelector(".product-card") !== null;
+  if (paintedByServer) {
+    return;
+  }
+
   const cards = Array.from({ length: SKELETON_CARDS }, () =>
     el("li", { className: "skeleton-card", attrs: { "aria-hidden": "true" } }, [
       el("span", { className: "skeleton-card__media" }),

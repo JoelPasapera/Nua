@@ -7,6 +7,7 @@
  */
 
 import { createComplaint, listForAdmin } from "../../../server/complaints/complaint-api.js";
+import { guarded } from "../../../server/http.js";
 
 /** @typedef {{ request: Request, env: import("../../../server/complaints/complaint-api.js").ComplaintEnv }} Context */
 
@@ -15,7 +16,7 @@ import { createComplaint, listForAdmin } from "../../../server/complaints/compla
  * @returns {Promise<Response>}
  */
 export function onRequestPost(context) {
-  return createComplaint(context.request, context.env);
+  return guarded("reclamos", "No se pudo registrar la hoja. Inténtalo de nuevo en un momento.", () => createComplaint(context.request, context.env));
 }
 
 /**
@@ -23,5 +24,5 @@ export function onRequestPost(context) {
  * @returns {Promise<Response>}
  */
 export function onRequestGet(context) {
-  return listForAdmin(context.request, context.env);
+  return guarded("reclamos", "No se pudieron leer las hojas. Inténtalo de nuevo en un momento.", () => listForAdmin(context.request, context.env));
 }

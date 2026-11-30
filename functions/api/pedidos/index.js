@@ -8,6 +8,7 @@
  */
 
 import { listOrdersForAdmin, registerOrder } from "../../../server/orders/order-api.js";
+import { guarded } from "../../../server/http.js";
 
 /** @typedef {{ request: Request, env: import("../../../server/orders/order-api.js").OrderEnv }} Context */
 
@@ -16,7 +17,7 @@ import { listOrdersForAdmin, registerOrder } from "../../../server/orders/order-
  * @returns {Promise<Response>}
  */
 export function onRequestPost(context) {
-  return registerOrder(context.request, context.env);
+  return guarded("pedidos", "No se pudo registrar el pedido.", () => registerOrder(context.request, context.env));
 }
 
 /**
@@ -24,5 +25,5 @@ export function onRequestPost(context) {
  * @returns {Promise<Response>}
  */
 export function onRequestGet(context) {
-  return listOrdersForAdmin(context.request, context.env);
+  return guarded("pedidos", "No se pudieron leer los pedidos. Inténtalo de nuevo en un momento.", () => listOrdersForAdmin(context.request, context.env));
 }

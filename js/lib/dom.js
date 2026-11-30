@@ -138,6 +138,17 @@ export function findElement(selector, type, root = document) {
 }
 
 /**
+ * ¿Es un clic corriente (botón principal, sin teclas)? Los demás —Ctrl o Cmd
+ * para abrir en otra pestaña, Shift, botón central— son del navegador: un
+ * enlace que los intercepta deja de comportarse como un enlace.
+ * @param {MouseEvent} event
+ * @returns {boolean}
+ */
+export function isPlainClick(event) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/**
  * Sustituye todos los hijos de un nodo.
  * @param {Element} parent
  * @param {Child[]} children

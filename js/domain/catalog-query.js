@@ -51,7 +51,8 @@ export function isSortKey(value) {
  * Dependencias que necesita la consulta además de la propia query.
  * @typedef {Object} QueryContext
  * @property {CatalogRepository} repository
- * @property {SearchIndex} searchIndex
+ * @property {Pick<SearchIndex, "search">} searchIndex
+ *   Solo se usa su método search(); el servidor, que nunca busca, pasa uno que devuelve null.
  * @property {ReadonlySet<string>} favorites
  */
 

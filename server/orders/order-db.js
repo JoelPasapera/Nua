@@ -44,6 +44,7 @@
  * @property {ChargeItem[]} items
  * @property {number} totalCents
  * @property {string} payerName
+ * @property {string | null} [problem]  Aviso para el dueño desde el primer momento (la lista no cuadra con el catálogo).
  */
 
 const SCHEMA = [
@@ -102,8 +103,14 @@ function rowToOrder(row) {
 
 /**
  * Guarda un pedido. Si el código ya existe no se duplica ni cambian sus
- * productos; solo si era un pedido «nuevo» por WhatsApp y ahora llega como
- * Yape (el cliente envió primero la lista y luego yapeó), se anota el Yape.
+ * productos ni su pago; solo se actualiza cómo llegó, en dos casos:
+ *   - era «nuevo» por WhatsApp y ahora llega como Yape (el cliente envió
+ *     primero la lista y luego yapeó): se anota el Yape;
+ *   - estaba «esperando pago» en línea y ahora llega por WhatsApp o Yape (abrió
+ *     el cobro, no pagó y terminó enviando la lista): pasa a «nuevo», que es
+ *     un pedido por atender.
+ * Un cobro en línea que se abre sobre un pedido existente no lo cambia: si se
+ * paga, la conciliación lo marca «pagado».
  * @param {D1Database} db
  * @param {NewOrder} order
  * @param {string} clientKey
@@ -114,14 +121,19 @@ export async function insertOrder(db, order, clientKey, now) {
   await ensureSchema(db);
   const stamp = now.toISOString();
   await db
-    .prepare(`INSERT INTO pedidos (reference, created_at, updated_at, channel, status, items, total_cents, payer_name, client_key)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    .prepare(`INSERT INTO pedidos (reference, created_at, updated_at, channel, status, items, total_cents, payer_name, problem, client_key)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (reference) DO UPDATE SET
         channel = excluded.channel,
+        status = 'nuevo',
         payer_name = excluded.payer_name,
         updated_at = excluded.updated_at
-      WHERE pedidos.status = 'nuevo' AND pedidos.channel = 'whatsapp' AND excluded.channel = 'yape'`)
-    .bind(order.reference, stamp, stamp, order.channel, order.status, JSON.stringify(order.items), order.totalCents, order.payerName, clientKey)
+      WHERE excluded.channel IN ('whatsapp', 'yape')
+        AND (
+          (pedidos.status = 'nuevo' AND pedidos.channel = 'whatsapp' AND excluded.channel = 'yape')
+          OR pedidos.status = 'esperando_pago'
+        )`)
+    .bind(order.reference, stamp, stamp, order.channel, order.status, JSON.stringify(order.items), order.totalCents, order.payerName, order.problem ?? null, clientKey)
     .run();
   return /** @type {StoredOrder} */ (await getOrder(db, order.reference));
 }

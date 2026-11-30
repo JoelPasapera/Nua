@@ -10,6 +10,7 @@
 
 import { isValidDate } from "../../domain/sale-window.js";
 import { normalizeText } from "../../lib/text.js";
+import { soles as money } from "../../lib/format.js";
 import { blankProduct } from "../admin-state.js";
 import { nextProductId, slugify, uniqueSlug } from "../slug.js";
 
@@ -260,14 +261,6 @@ export function resolveCategory(text, categories) {
  * @property {boolean} createNew          Crear productos para las filas que no existan.
  * @property {string} fallbackCategory    Categoría para filas nuevas sin categoría reconocida.
  */
-
-/**
- * @param {number} cents
- * @returns {string}
- */
-function money(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
-}
 
 /**
  * Arma el plan sin tocar nada.

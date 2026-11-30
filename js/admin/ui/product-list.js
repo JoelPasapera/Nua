@@ -9,6 +9,7 @@
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { formatMoney, pluralize } from "../../lib/format.js";
 import { normalizeText } from "../../lib/text.js";
+import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
 import { displayUrl, thumbOf } from "../image-store.js";
 import { validateCatalog } from "../catalog-serializer.js";
 import { confirmAction } from "./confirm-dialog.js";
@@ -41,6 +42,10 @@ export function initProductList(admin, toast) {
     const media = image === undefined
       ? el("span", { className: "admin-item__noimg", text: "Sin foto" })
       : el("img", { className: "admin-item__img", attrs: { src: displayUrl(thumbOf(image)), alt: "", width: 56, height: 56, loading: "lazy" } });
+    if (media instanceof HTMLImageElement) {
+      // Una foto con fondo propio llena su cuadro, como en la tienda (admin.css).
+      watchPhotoBackdrop(media);
+    }
 
     /** @type {string[]} */
     const notes = [];

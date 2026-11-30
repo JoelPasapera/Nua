@@ -10,6 +10,7 @@
 
 import { el, findElement } from "../lib/dom.js";
 import { categoryPagePath } from "../core/router.js";
+import { visibleDepartments } from "../domain/storefront.js";
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
 
@@ -22,6 +23,7 @@ export function initFooterCategories(ctx) {
   if (nav === null) {
     return;
   }
-  nav.replaceChildren(...ctx.repository.departments.map((department) =>
+  // Solo los departamentos con productos: la página de uno vacío no existe (el servidor lleva a la portada).
+  nav.replaceChildren(...visibleDepartments(ctx.repository).map((department) =>
     el("a", { text: department.name, attrs: { href: categoryPagePath(department.id) } })));
 }

@@ -7,7 +7,8 @@
  * descubran y aparezcan también en Google Imágenes.
  */
 
-import { escapeHtml, absoluteUrl } from "./product-page.js";
+import { escapeHtml } from "./html.js";
+import { absoluteUrl } from "./product-page.js";
 import { indexableCategories } from "./catalog-view.js";
 
 /** @typedef {import("./catalog-view.js").CatalogView} CatalogView */
@@ -28,7 +29,7 @@ export function buildSitemap(view, origin) {
   }
 
   for (const product of view.products) {
-    const images = (product.images ?? [])
+    const images = product.images
       .map((image) => `<image:image><image:loc>${e(absoluteUrl(origin, image))}</image:loc></image:image>`)
       .join("");
     entries.push(`  <url><loc>${e(`${origin}/p/${encodeURIComponent(product.slug)}`)}</loc><priority>0.6</priority>${images}</url>`);

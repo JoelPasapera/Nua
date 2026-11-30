@@ -9,15 +9,7 @@
  */
 
 import { pathToHash } from "../core/router.js";
-
-/**
- * ¿Es un clic que el navegador debe atender por su cuenta (pestaña nueva, etc.)?
- * @param {MouseEvent} event
- * @returns {boolean}
- */
-function isSpecialClick(event) {
-  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented;
-}
+import { isPlainClick } from "../lib/dom.js";
 
 /**
  * Activa la captura de clics en todo el documento.
@@ -25,7 +17,8 @@ function isSpecialClick(event) {
  */
 export function initInternalLinks() {
   document.addEventListener("click", (event) => {
-    if (isSpecialClick(event) || !(event.target instanceof Element)) {
+    // Los clics «abrir en otra pestaña» y los que otro módulo ya atendió se dejan pasar.
+    if (!isPlainClick(event) || event.defaultPrevented || !(event.target instanceof Element)) {
       return;
     }
     const anchor = event.target.closest("a[href]");

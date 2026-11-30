@@ -2,33 +2,67 @@
 
 /**
  * @file Formato de cifras y textos para la interfaz.
- * Responsabilidad única: presentar importes, valoraciones y plurales en es-PE.
+ * Responsabilidad única: presentar importes, valoraciones y plurales como se
+ * escriben en Perú.
+ *
+ * Los importes se escriben a mano y no con Intl.NumberFormat: las mismas
+ * tarjetas se dibujan en el navegador y en el servidor (Cloudflare Workers),
+ * y el servidor solo trae los datos de idioma del inglés, así que Intl daría
+ * allí otro texto. Una prueba comprueba que el resultado coincide con el de
+ * Intl para es-PE.
  */
 
-/** Se crea una vez: construir un Intl.NumberFormat es caro. */
-const MONEY = new Intl.NumberFormat("es-PE", {
-  style: "currency",
-  currency: "PEN",
-  minimumFractionDigits: 2,
-});
-
-const DECIMAL = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+/**
+ * Espacio que no se parte: "S/" y la cifra nunca quedan en líneas distintas.
+ * Se escribe con su código (U+00A0) y no como carácter: en el editor no se
+ * distingue de un espacio normal, y sustituirlo sin querer cambiaría el texto.
+ */
+const NO_BREAK_SPACE = "\u00a0";
 
 /**
- * Formatea céntimos como soles: 4590 → "S/ 45.90".
+ * Importe en soles con dos decimales, sin separador de miles: "S/ 45.90".
+ * Para títulos, descripciones y mensajes (texto corrido).
+ * @param {number} cents
+ * @returns {string}
+ */
+export function soles(cents) {
+  return `S/ ${(cents / 100).toFixed(2)}`;
+}
+
+/**
+ * Formatea céntimos como soles para la interfaz: 4590 → "S/ 45.90",
+ * 123456 → "S/ 1,234.56" (miles con coma y espacio que no se parte).
  * @param {number} cents
  * @returns {string}
  */
 export function formatMoney(cents) {
-  return MONEY.format(cents / 100);
+  const rounded = Math.round(cents);
+  const sign = rounded < 0 ? "-" : "";
+  const absolute = Math.abs(rounded);
+  const whole = String(Math.floor(absolute / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fraction = String(absolute % 100).padStart(2, "0");
+  return `${sign}S/${NO_BREAK_SPACE}${whole}.${fraction}`;
 }
 
 /**
+ * Valoración con un decimal y punto, como se escribe en Perú. Igual que los
+ * importes, sin Intl: el navegador y el servidor deben escribir lo mismo.
  * @param {number} rating
- * @returns {string} Por ejemplo, "4,7".
+ * @returns {string} Por ejemplo, "4.7".
  */
 export function formatRating(rating) {
-  return DECIMAL.format(rating);
+  return rating.toFixed(1);
+}
+
+/**
+ * Texto que lee un lector de pantalla en lugar de las estrellas.
+ * @param {number} rating
+ * @param {number} [reviews]  Si se omite, no se menciona cuántas reseñas hay.
+ * @returns {string} Por ejemplo, "Valoración 4.7 de 5, 12 reseñas".
+ */
+export function ratingLabel(rating, reviews) {
+  const value = `Valoración ${formatRating(rating)} de 5`;
+  return reviews === undefined ? value : `${value}, ${pluralize(reviews, "reseña", "reseñas")}`;
 }
 
 /**

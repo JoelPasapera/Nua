@@ -19,6 +19,7 @@ const API = "https://api.mercadopago.com";
  * @property {string} method        "yape", "visa", "pagoefectivo_atm"…
  * @property {string} reference     Código del pedido (NUA-…).
  * @property {string | null} approvedAt
+ * @property {string} [currency]    "PEN"; vacío si Mercado Pago no lo informa.
  */
 
 /** Error de Mercado Pago con su código HTTP. */
@@ -96,5 +97,6 @@ export async function getPayment(token, paymentId, base = API) {
     method: typeof payment.payment_method_id === "string" ? payment.payment_method_id : "",
     reference: typeof payment.external_reference === "string" ? payment.external_reference : "",
     approvedAt: typeof payment.date_approved === "string" ? payment.date_approved : null,
+    currency: typeof payment.currency_id === "string" ? payment.currency_id : "",
   };
 }

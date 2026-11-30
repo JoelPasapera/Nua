@@ -5,12 +5,13 @@
  * Responsabilidad única: al pulsar el botón, pedir al servidor la dirección de
  * pago con la lista actual y llevar al cliente a Mercado Pago.
  *
- * Se recuerda el código y el total del pedido: al volver, la tienda comprueba
- * que el pago corresponde a ese pedido (payment-result.js).
+ * El cobro usa el mismo código de pedido que la lista (el que va en el mensaje
+ * de WhatsApp y en la cotización), y se recuerda con su total: al volver, la
+ * tienda comprueba que el pago corresponde a ese pedido (payment-result.js).
  */
 
 import { PaymentApiError, createCheckout } from "../data/payments-api.js";
-import { rememberCheckout } from "../data/order-session.js";
+import { adoptReference, referenceForList, rememberCheckout } from "../data/order-session.js";
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
 
@@ -26,7 +27,11 @@ export async function startOnlineCheckout(ctx, button) {
   button.textContent = "Abriendo Mercado Pago…";
 
   try {
-    const { checkoutUrl, reference, totalCents } = await createCheckout(ctx.store.getState().cart);
+    const cart = ctx.store.getState().cart;
+    // Se propone el código de la lista: si ya se envió por WhatsApp, el cobro es de ese mismo pedido.
+    const { checkoutUrl, reference, totalCents } = await createCheckout(cart, referenceForList(cart));
+    // El servidor decide el código definitivo (otro, si aquel ya era de un pedido cerrado).
+    adoptReference(cart, reference);
     // Al volver se comprueba que el pago sea de este pedido y por este total.
     rememberCheckout({ reference, totalCents });
     // assign (y no replace): con «Atrás» el cliente vuelve a su lista.

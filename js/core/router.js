@@ -13,12 +13,14 @@
  *   #/producto/cuaderno-cosido  → ficha de producto
  */
 
+import { decodeUriPart } from "../lib/uri.js";
+
 /** @typedef {import("../types.js").Route} Route */
 
 const PRODUCT_PREFIX = "/producto/";
 
 /**
- * Convierte un hash en una Route. Cualquier cosa desconocida es el catálogo.
+ * Convierte un hash en una Route. Cualquier cosa desconocida o mal formada es el catálogo.
  * @param {string} hash  Por ejemplo, "#/producto/x?y=1".
  * @returns {Route}
  */
@@ -31,8 +33,9 @@ export function parseHash(hash) {
   const params = new URLSearchParams(search);
 
   if (path.startsWith(PRODUCT_PREFIX)) {
-    const slug = decodeURIComponent(path.slice(PRODUCT_PREFIX.length));
-    if (slug.length > 0) {
+    // Un enlace cortado ("%E0%A4") no se puede decodificar: se trata como el catálogo.
+    const slug = decodeUriPart(path.slice(PRODUCT_PREFIX.length));
+    if (slug !== null && slug.length > 0) {
       return { name: "product", slug, params };
     }
   }

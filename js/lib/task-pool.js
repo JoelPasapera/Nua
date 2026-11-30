@@ -15,19 +15,27 @@
  * @param {number} limit  Tareas simultáneas (1 o más).
  * @param {(item: T, index: number) => Promise<R>} task
  * @param {(done: number, total: number) => void} [onProgress]  Tras cada tarea terminada.
- * @returns {Promise<R[]>}  En el mismo orden que `items`. Si una tarea falla, falla todo.
+ * @returns {Promise<R[]>}  En el mismo orden que `items`. Si una tarea falla, falla todo
+ *   y no se empieza ninguna más (las que ya estaban en marcha terminan solas).
  */
 export async function mapWithConcurrency(items, limit, task, onProgress) {
   /** @type {R[]} */
   const results = new Array(items.length);
   let next = 0;
   let done = 0;
+  /** Una tarea falló: quien llamó ya recibió el error, así que no tiene sentido seguir empezando otras. */
+  let failed = false;
 
   async function worker() {
-    while (next < items.length) {
+    while (next < items.length && !failed) {
       const index = next;
       next += 1;
-      results[index] = await task(items[index], index);
+      try {
+        results[index] = await task(items[index], index);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
       done += 1;
       onProgress?.(done, items.length);
     }

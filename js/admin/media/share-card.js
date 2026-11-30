@@ -10,10 +10,11 @@
  * previas, y a esta calidad pesa unos 60–120 KB (WhatsApp descarta las de más de 600 KB).
  */
 
-import { solidBorderColor } from "../../lib/border-color.js";
 import { ensureStoreFonts, wrapText } from "./canvas-text.js";
 import { loadBitmap, loadSvg } from "./image-loader.js";
+import { drawProductPhoto } from "./photo-draw.js";
 import { formatSaleEnd } from "../../domain/sale-window.js";
+import { soles } from "../../lib/format.js";
 
 /** @typedef {import("../../types.js").Product} Product */
 
@@ -46,32 +47,6 @@ function loadLogo() {
 }
 
 /**
- * "S/ 12.90"
- * @param {number} cents
- * @returns {string}
- */
-function soles(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
-}
-
-/**
- * Dibuja una imagen dentro de una caja, sin deformarla y centrada.
- * @param {CanvasRenderingContext2D} ctx
- * @param {ImageBitmap} image
- * @param {number} x
- * @param {number} y
- * @param {number} width
- * @param {number} height
- * @returns {void}
- */
-function drawContained(ctx, image, x, y, width, height) {
-  const scale = Math.min(width / image.width, height / image.height);
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-  ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
-}
-
-/**
  * Etiqueta redondeada con texto ("−16 %", "Agotado").
  * @param {CanvasRenderingContext2D} ctx
  * @param {string} text
@@ -95,24 +70,6 @@ function drawBadge(ctx, text, x, y, color) {
 }
 
 /**
- * Color liso del borde de la foto, o null (fondo transparente o variado).
- * @param {ImageBitmap} photo
- * @returns {string | null}
- */
-function photoBackground(photo) {
-  const size = 24;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (context === null) {
-    return null;
-  }
-  context.drawImage(photo, 0, 0, size, size);
-  return solidBorderColor(context.getImageData(0, 0, size, size).data, size, size);
-}
-
-/**
  * Dibuja la tarjeta de un producto y la devuelve en JPEG.
  * @param {Product} product
  * @returns {Promise<Blob>}
@@ -129,13 +86,11 @@ export async function renderShareCard(product) {
     throw new Error("El navegador no pudo dibujar la tarjeta.");
   }
 
-  // Fondo y foto: un cuadrado a la izquierda, del alto de la tarjeta.
+  // Fondo y foto: un cuadrado a la izquierda, del alto de la tarjeta, con el
+  // mismo tratamiento que en la tienda (un afiche o una foto de estudio lo llenan).
   ctx.fillStyle = COLORS.paper;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  // Si la foto trae fondo liso (blanco de estudio), el cuadro de la foto toma ese color.
-  ctx.fillStyle = photoBackground(photo) ?? COLORS.photoBg;
-  ctx.fillRect(0, 0, CARD_HEIGHT, CARD_HEIGHT);
-  drawContained(ctx, photo, 35, 35, CARD_HEIGHT - 70, CARD_HEIGHT - 70);
+  drawProductPhoto(ctx, photo, { x: 0, y: 0, width: CARD_HEIGHT, height: CARD_HEIGHT, radius: 0, padding: 35, paper: COLORS.photoBg });
 
   // Columna de texto.
   const left = CARD_HEIGHT + 60;
@@ -166,11 +121,14 @@ export async function renderShareCard(product) {
   } else if (product.compareAt !== undefined && product.compareAt > product.price) {
     ctx.fillStyle = COLORS.muted;
     ctx.font = '400 32px "Space Mono", monospace';
-    const before = `antes ${soles(product.compareAt)}`;
+    const label = "antes ";
+    const before = `${label}${soles(product.compareAt)}`;
     ctx.fillText(before, left, y + 34);
     const beforeWidth = ctx.measureText(before).width;
-    // Tachado a mano: canvas no tiene text-decoration.
-    ctx.fillRect(left + 106, y + 23, beforeWidth - 106, 3);
+    // Tachado a mano (canvas no tiene text-decoration), solo sobre la cifra: se mide
+    // el ancho de «antes » con la fuente que realmente se cargó.
+    const labelWidth = ctx.measureText(label).width;
+    ctx.fillRect(left + labelWidth, y + 23, beforeWidth - labelWidth, 3);
     const off = Math.round((1 - product.price / product.compareAt) * 100);
     drawBadge(ctx, `−${off} %`, left + beforeWidth + 18, y + 2, COLORS.sale);
     if (product.saleEndsAt !== undefined) {

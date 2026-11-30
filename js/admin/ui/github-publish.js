@@ -148,7 +148,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     try {
       // Primero se lee el repositorio: así se sabe qué tarjetas ya están al día y no se redibujan.
       const { client } = await openRepository(config);
-      const snapshot = await readSnapshot(client);
+      const snapshot = await readSnapshot(client, (seconds) => status.progress(`GitHub pide una pausa: se reanuda en ${seconds} s…`));
       if (!(await confirmOverwriteIfChanged(snapshot.files))) {
         status.finish();
         return;
@@ -181,15 +181,17 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       });
 
       knownCatalogSha = await gitBlobSha(new TextEncoder().encode(catalogText));
-      admin.markSaved();
+      // Si se editó algo mientras se publicaba, eso no se subió: sigue pendiente.
+      const everythingPublished = admin.markSaved(state);
       status.finish();
+      const pendingNote = everythingPublished ? "" : " Cambiaste algo mientras se publicaba: publica otra vez para subirlo.";
 
       if (result.commitSha === null) {
-        toast.show("No había cambios: la tienda ya está al día.", { tone: "success" });
+        toast.show(`No había cambios: la tienda ya está al día.${pendingNote}`, { tone: "success" });
         return;
       }
       const cleanup = orphanCount > 0 ? ` Se quitaron ${pluralize(orphanCount, "foto", "fotos")} que ya no se usaban.` : "";
-      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}`, {
+      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}${pendingNote}`, {
         tone: "success",
         durationMs: 9000,
         action: { label: "Abrir tienda", onClick: () => window.open(storeUrl(), "_blank", "noopener") },

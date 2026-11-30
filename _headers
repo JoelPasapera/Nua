@@ -1,5 +1,6 @@
 # Cabeceras de seguridad para Cloudflare Pages (se aplican a los archivos estáticos).
-# Las páginas /p/<producto> las genera una función y llevan su propia política (functions/p/[slug].js).
+# La portada y las páginas /c/<categoría> y /p/<producto> las generan funciones, que envían estas
+# mismas cabeceras (server/security-headers.js). Una prueba comprueba que la política coincida.
 #
 # Content-Security-Policy, línea por línea:
 #   script-src 'self'          solo se ejecutan scripts de este sitio: ni en línea ni de otros dominios.

@@ -53,17 +53,29 @@ export function pendingCount(orders) {
 
 /**
  * Línea que resume el pago de un pedido.
+ *
+ * Un mismo pedido puede traer las dos cosas: el cliente dijo que yapeó y,
+ * además, hay un pago en Mercado Pago (envió la lista con Yape y luego la
+ * pagó en línea). Se cuentan las dos, porque si llegaron ambos pagos sobra uno.
  * @param {OrderView} order
  * @returns {string}
  */
 export function paymentSummary(order) {
+  const payer = order.payerName === "" ? "" : ` a nombre de ${order.payerName}`;
+  const yapeClaim = order.channel === "yape" ? `yapeó ${formatMoney(order.totalCents)}${payer}` : null;
+
   if (order.payment !== null) {
     const state = PAYMENT_STATUS[/** @type {keyof typeof PAYMENT_STATUS} */ (order.payment.status)] ?? order.payment.status;
-    return `Mercado Pago: ${state}, ${formatMoney(order.payment.amountCents)} (operación ${order.payment.id}, ${order.payment.method})`;
+    const online = `Mercado Pago: ${state}, ${formatMoney(order.payment.amountCents)} (operación ${order.payment.id}, ${order.payment.method})`;
+    if (yapeClaim === null) {
+      return online;
+    }
+    return order.payment.status === "approved"
+      ? `${online}. Antes dijo que ${yapeClaim}: si ese Yape también llegó, hay un pago de más y toca devolver uno.`
+      : `${online}. Además dice que ${yapeClaim}: compruébalo en tu app de Yape antes de marcarlo pagado.`;
   }
-  if (order.channel === "yape") {
-    const payer = order.payerName === "" ? "" : ` a nombre de ${order.payerName}`;
-    return `Dice que yapeó ${formatMoney(order.totalCents)}${payer}. Compruébalo en tu app de Yape antes de marcarlo pagado.`;
+  if (yapeClaim !== null) {
+    return `Dice que ${yapeClaim}. Compruébalo en tu app de Yape antes de marcarlo pagado.`;
   }
   if (order.channel === "mercadopago") {
     return "Aún no llega el pago de Mercado Pago.";

@@ -5,15 +5,20 @@
  * Responsabilidad única: construir el elemento de un producto. No escucha el
  * estado: quien la crea (js/ui/product-grid.js) decide cuándo volver a pintarla
  * y delega los clics con data-action.
+ *
+ * El servidor escribe esta misma tarjeta en el HTML de la página
+ * (server/store-markup.js → productCardHtml). Si se cambia la estructura o las
+ * clases aquí, hay que cambiarlas allí: una diferencia hace que la portada
+ * «salte» al cargar. tests/seo.test.js compara las piezas compartidas.
  */
 
 import { el } from "../../lib/dom.js";
-import { discountPercent } from "../../lib/format.js";
+import { HEART_PATH } from "../../lib/icons.js";
 import { productPath } from "../../core/router.js";
+import { cardBadges, variantSummary } from "../../domain/storefront.js";
 import { createProductImage } from "./product-image.js";
 import { createRating } from "./rating.js";
 import { createPrice } from "./price.js";
-import { LOW_STOCK_THRESHOLD } from "../../data/commerce-rules.js";
 
 /** @typedef {import("../../types.js").Product} Product */
 
@@ -33,7 +38,7 @@ export function createHeartIcon() {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z");
+  path.setAttribute("d", HEART_PATH);
   svg.appendChild(path);
   return svg;
 }
@@ -44,21 +49,7 @@ export function createHeartIcon() {
  * @returns {HTMLElement[]}
  */
 function createBadges(product) {
-  /** @type {HTMLElement[]} */
-  const badges = [];
-
-  if (product.compareAt !== undefined) {
-    const percent = discountPercent(product.price, product.compareAt);
-    badges.push(el("span", { className: "badge badge--sale mono", text: `Rebaja −${percent} %` }));
-  }
-
-  if (product.stock <= 0) {
-    badges.push(el("span", { className: "badge badge--muted mono", text: "Agotado" }));
-  } else if (product.stock <= LOW_STOCK_THRESHOLD) {
-    badges.push(el("span", { className: "badge badge--warning mono", text: `Quedan ${product.stock}` }));
-  }
-
-  return badges;
+  return cardBadges(product).map((badge) => el("span", { className: `badge badge--${badge.tone} mono`, text: badge.text }));
 }
 
 /**
@@ -67,23 +58,17 @@ function createBadges(product) {
  * @returns {HTMLElement | null}
  */
 function createVariantSummary(product) {
-  if (product.variants.length < 2) {
+  const summary = variantSummary(product);
+  if (summary === null) {
     return null;
   }
-
-  const labels = product.variants.map((variant) => variant.label);
-  const allHaveColor = product.variants.every((variant) => variant.color !== undefined);
-
-  if (!allHaveColor) {
-    return el("p", { className: "product-card__variants mono", text: `${product.variantName}: ${labels.join(", ")}` });
+  if (summary.kind === "text") {
+    return el("p", { className: "product-card__variants mono", text: summary.text });
   }
-
   return el(
     "ul",
-    { className: "swatch-dots", attrs: { "aria-label": `${labels.length} colores: ${labels.join(", ")}` } },
-    product.variants.map((variant) =>
-      el("li", { className: "swatch-dots__dot", attrs: { title: variant.label }, styles: { "--swatch": variant.color ?? "transparent" } }),
-    ),
+    { className: "swatch-dots", attrs: { "aria-label": summary.label } },
+    summary.dots.map((dot) => el("li", { className: "swatch-dots__dot", attrs: { title: dot.title }, styles: { "--swatch": dot.color } })),
   );
 }
 

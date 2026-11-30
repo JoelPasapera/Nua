@@ -31,9 +31,12 @@
     color: var(--color-text);
   }
 
+  /* Sin relleno propio: la galería trae el suyo, y así su foto puede llegar a
+     los bordes cuando va a sangre (gallery.css). Lo que asome por las esquinas
+     redondeadas se recorta. */
   .product-detail__media {
     align-self: start;
-    padding: var(--space-m);
+    overflow: hidden;
     border: var(--border-hairline);
     border-radius: var(--radius-m);
     background-color: var(--color-surface-sunken);

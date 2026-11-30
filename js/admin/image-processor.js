@@ -18,11 +18,14 @@ const QUALITY = 0.82;
 /** Fotos más grandes se rechazan para no colgar el teléfono al decodificarlas. */
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
+/** @typedef {import("./media/photo-advice.js").PhotoFacts} PhotoFacts */
+
 /**
  * @typedef {Object} ProcessedImage
  * @property {Blob} full
  * @property {Blob} thumb
  * @property {string} extension  "webp" o, si el navegador no codifica WebP, "png".
+ * @property {PhotoFacts} source  Cómo era la foto original (medidas y si trae fondo propio).
  */
 
 /** @type {Worker | null} */
@@ -41,7 +44,7 @@ function getWorker() {
   }
   worker = new Worker(new URL("./image-worker.js", import.meta.url), { type: "module" });
   worker.addEventListener("message", (event) => {
-    const { id, ok, outputs, message } = event.data;
+    const { id, ok, outputs, source, message } = event.data;
     const request = pending.get(id);
     if (request === undefined) {
       return;
@@ -62,7 +65,7 @@ function getWorker() {
     }
     // Safari no codifica WebP y devuelve PNG: la extensión sigue al formato real.
     const extension = full.blob.type === "image/webp" ? "webp" : "png";
-    request.resolve({ full: full.blob, thumb: thumb.blob, extension });
+    request.resolve({ full: full.blob, thumb: thumb.blob, extension, source });
   });
   return worker;
 }

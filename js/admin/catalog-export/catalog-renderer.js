@@ -9,6 +9,8 @@
 
 import { ensureStoreFonts, wrapText } from "../media/canvas-text.js";
 import { loadBitmap, loadSvg } from "../media/image-loader.js";
+import { drawProductPhoto } from "../media/photo-draw.js";
+import { soles } from "../../lib/format.js";
 
 /** @typedef {import("../../types.js").Product} Product */
 /** @typedef {import("./catalog-layout.js").PageSpec} PageSpec */
@@ -51,14 +53,6 @@ function loadLogo() {
 }
 
 /**
- * @param {number} cents
- * @returns {string}
- */
-function soles(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
-}
-
-/**
  * "+51 916 669 004"
  * @param {string} digits
  * @returns {string}
@@ -66,21 +60,6 @@ function soles(cents) {
 function prettyPhone(digits) {
   const local = digits.slice(-9);
   return `+${digits.slice(0, -9)} ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
-}
-
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {ImageBitmap} image
- * @param {number} x
- * @param {number} y
- * @param {number} width
- * @param {number} height
- */
-function drawContained(ctx, image, x, y, width, height) {
-  const scale = Math.min(width / image.width, height / image.height);
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-  ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
 /**
@@ -148,14 +127,17 @@ async function drawProduct(ctx, product, box, spec) {
   const s = spec.fontScale;
   const { x, y, width } = box;
 
-  ctx.fillStyle = COLORS.photoBg;
-  ctx.beginPath();
-  ctx.roundRect(x, y, width, spec.photo, 14);
-  ctx.fill();
+  /** @type {import("../media/photo-draw.js").PhotoBox} */
+  const photoBox = { x, y, width, height: spec.photo, radius: 14, padding: 12, paper: COLORS.photoBg };
   try {
-    drawContained(ctx, await loadBitmap(product.images[0]), x + 12, y + 12, width - 24, spec.photo - 24);
+    // Mismo tratamiento que en la tienda: un afiche o una foto de estudio llenan su cuadro.
+    drawProductPhoto(ctx, await loadBitmap(product.images[0]), photoBox);
   } catch {
     // Sin foto disponible: la tarjeta queda con el fondo y el texto.
+    ctx.fillStyle = photoBox.paper;
+    ctx.beginPath();
+    ctx.roundRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height, photoBox.radius);
+    ctx.fill();
   }
 
   if (product.stock <= 0) {

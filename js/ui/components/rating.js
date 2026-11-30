@@ -7,7 +7,7 @@
  */
 
 import { el } from "../../lib/dom.js";
-import { formatRating } from "../../lib/format.js";
+import { formatRating, ratingLabel } from "../../lib/format.js";
 
 /**
  * @param {number} rating
@@ -16,9 +16,7 @@ import { formatRating } from "../../lib/format.js";
  */
 export function createRating(rating, reviews) {
   const percent = Math.max(0, Math.min(100, (rating / 5) * 100));
-  const label = reviews === undefined
-    ? `Valoración ${formatRating(rating)} de 5`
-    : `Valoración ${formatRating(rating)} de 5, ${reviews} reseñas`;
+  const label = ratingLabel(rating, reviews);
 
   const stars = el("span", { className: "rating__stars", attrs: { "aria-hidden": "true" } }, [
     el("span", { className: "rating__fill", styles: { "inline-size": `${percent.toFixed(1)}%` } }),

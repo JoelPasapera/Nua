@@ -74,6 +74,14 @@ export function initCatalogToolbar(ctx) {
   );
   const grid = findElement("[data-product-grid]", HTMLElement);
 
+  // «Mejor valorados» solo tiene sentido si hay reseñas: sin ninguna, todos empatan.
+  if (!ctx.repository.hasReviews) {
+    sortSelect.querySelector('option[value="rating"]')?.remove();
+    if (ctx.store.getState().query.sort === "rating") {
+      ctx.actions.setSort("relevance");
+    }
+  }
+
   sortSelect.addEventListener("change", () => {
     if (isSortKey(sortSelect.value)) {
       ctx.actions.setSort(sortSelect.value);

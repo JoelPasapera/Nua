@@ -5,7 +5,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { addToCart, countItems, lineKey, removeLine, resolveCart, setLineQty } from "../js/domain/cart.js";
+import { addToCart, countItems, lineKey, maxQtyForLine, normalizeCart, removeLine, resolveCart, setLineQty } from "../js/domain/cart.js";
+import { createStore } from "../js/core/store.js";
+import { createActions } from "../js/state/actions.js";
 import { formatListDate, formatListText, summarizeList } from "../js/domain/order-list.js";
 import { createCatalogRepository } from "../js/domain/catalog-repository.js";
 import { MAX_QTY_PER_LINE } from "../js/data/commerce-rules.js";
@@ -43,6 +45,62 @@ test("la cantidad nunca supera el stock ni el máximo por línea", () => {
   assert.equal(addToCart([], plenty, "unica", 999)[0].qty, MAX_QTY_PER_LINE);
 });
 
+test("el stock es del producto: se reparte entre sus variantes", () => {
+  const soap = makeProduct({ id: "jabon", stock: 5, variantName: "Aroma", variants: [{ id: "coco", label: "Coco" }, { id: "lavanda", label: "Lavanda" }] });
+  let cart = addToCart([], soap, "coco", 3);
+  assert.equal(maxQtyForLine(cart, soap, "lavanda"), 2, "quedan 2 para el otro aroma");
+  cart = addToCart(cart, soap, "lavanda", 4);
+  assert.deepEqual(cart.map((line) => line.qty), [3, 2]);
+  // Ya no cabe ninguna más, en ninguna variante.
+  assert.equal(countItems(addToCart(cart, soap, "coco", 1)), 5);
+  assert.equal(countItems(addToCart(cart, soap, "lavanda", 1)), 5);
+  // Al subir la cantidad de una línea tampoco se pasa del stock total.
+  assert.equal(maxQtyForLine(cart, soap, "coco"), 3);
+});
+
+test("normalizeCart une repetidos, quita lo que no existe y recorta al stock", () => {
+  const soap = makeProduct({ id: "jabon", stock: 5, variantName: "Aroma", variants: [{ id: "coco", label: "Coco" }, { id: "lavanda", label: "Lavanda" }] });
+  const repo = createCatalogRepository([soap, makeProduct({ id: "agotado", stock: 0 })], CATEGORIES);
+  const clean = normalizeCart([
+    { productId: "jabon", variantId: "coco", qty: 2 },
+    { productId: "fantasma", variantId: "x", qty: 1 },
+    { productId: "jabon", variantId: "ya-no-existe", qty: 1 },
+    { productId: "agotado", variantId: "unica", qty: 1 },
+    { productId: "jabon", variantId: "lavanda", qty: 9 },
+  ], repo);
+  // La variante desaparecida cae en la primera (coco) y se une a su línea; lavanda recibe lo que queda.
+  assert.deepEqual(clean, [
+    { productId: "jabon", variantId: "coco", qty: 3 },
+    { productId: "jabon", variantId: "lavanda", qty: 2 },
+  ]);
+});
+
+test("acciones: añadir dice cuántas entraron y «Deshacer» no duplica ni pierde líneas", () => {
+  const soap = makeProduct({ id: "jabon", stock: 4 });
+  const comb = makeProduct({ id: "peine", stock: 9 });
+  const repo = createCatalogRepository([soap, comb], CATEGORIES);
+  const store = createStore(/** @type {any} */ ({ cart: [] }));
+  const actions = createActions(store, repo);
+
+  assert.equal(actions.addToCart(soap, "unica", 3), 3);
+  assert.equal(actions.addToCart(soap, "unica", 3), 1, "solo cabía una más");
+  assert.equal(actions.addToCart(soap, "unica", 1), 0);
+
+  // Se quita la línea, se vuelve a añadir el producto y luego se pulsa «Deshacer».
+  const removed = store.getState().cart[0];
+  actions.removeLine(lineKey("jabon", "unica"));
+  actions.addToCart(soap, "unica", 2);
+  actions.restoreLine(removed, 0);
+  assert.deepEqual(store.getState().cart, [{ productId: "jabon", variantId: "unica", qty: 4 }], "una sola línea, sin pasar del stock");
+
+  // Se vacía la lista, se añade otra cosa y se deshace: vuelve lo anterior y se conserva lo nuevo.
+  const before = store.getState().cart;
+  actions.clearCart();
+  actions.addToCart(comb, "unica", 1);
+  actions.restoreCart(before);
+  assert.deepEqual(store.getState().cart.map((line) => line.productId), ["jabon", "peine"]);
+});
+
 test("un producto agotado no entra al carrito", () => {
   assert.deepEqual(addToCart([], product("microondas"), "unica", 1), []);
 });
@@ -52,6 +110,9 @@ test("cantidad 0 elimina la línea; removeLine también", () => {
   const key = lineKey("olla", "unica");
   assert.deepEqual(setLineQty(cart, key, 0, 10), []);
   assert.deepEqual(removeLine(cart, key), []);
+  // Sin cupo (máximo 0), la línea también se quita: nunca queda una línea con 0 unidades.
+  assert.deepEqual(setLineQty(cart, key, 3, 0), []);
+  assert.deepEqual(setLineQty(cart, key, 5, 3), [{ productId: "olla", variantId: "unica", qty: 3 }]);
 });
 
 test("las operaciones no modifican el carrito original (inmutabilidad)", () => {

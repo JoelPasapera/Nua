@@ -102,6 +102,16 @@ export function createAdminState(catalog, settings) {
   }));
 
   /**
+   * Productos que ya están publicados: los que vinieron del catálogo y los que
+   * se guardaron en esta sesión. Su enlace (slug) no cambia nunca, porque ya
+   * puede estar compartido en WhatsApp o indexado por Google.
+   * Un producto que no está aquí es un borrador: su enlace sigue al nombre
+   * mientras se escribe, y queda fijo al publicarlo por primera vez.
+   * @type {Set<string>}
+   */
+  let publishedIds = new Set(catalog.products.map((product) => product.id));
+
+  /**
    * Slugs ocupados por otros productos.
    * @param {string} exceptId
    * @returns {Set<string>}
@@ -110,8 +120,28 @@ export function createAdminState(catalog, settings) {
     return new Set(store.getState().products.filter((product) => product.id !== exceptId).map((product) => product.slug));
   }
 
+  /**
+   * Enlace que le tocaría a un producto si se hiciera hoy a partir de su nombre.
+   * @param {string} id
+   * @returns {string} "" si el producto no existe o no tiene nombre.
+   */
+  function slugFromName(id) {
+    const product = store.getState().products.find((item) => item.id === id);
+    const name = product === undefined ? "" : product.name.trim();
+    return name === "" ? "" : uniqueSlug(slugify(name), takenSlugs(id));
+  }
+
   return {
     store,
+
+    /**
+     * ¿El producto aún no se ha publicado? (su enlace todavía puede cambiar)
+     * @param {string} id
+     * @returns {boolean}
+     */
+    isDraft(id) {
+      return !publishedIds.has(id);
+    },
 
     /** @returns {Product | null} */
     selected() {
@@ -160,8 +190,12 @@ export function createAdminState(catalog, settings) {
     },
 
     /**
-     * Aplica un cambio a un producto. Si cambia el nombre de un producto que aún
-     * no tiene enlace propio, el enlace (slug) se genera a partir del nombre.
+     * Aplica un cambio a un producto.
+     *
+     * El enlace (slug) de un borrador se recalcula con cada cambio de nombre:
+     * así termina siendo el nombre completo ("jabon-de-coco-100-g") y no lo
+     * que había escrito en la primera pulsación ("j"). El de un producto ya
+     * publicado no se toca aunque se le cambie el nombre.
      * @param {string} id
      * @param {(product: Product) => Product} change
      */
@@ -172,13 +206,51 @@ export function createAdminState(catalog, settings) {
             return product;
           }
           const next = change(product);
-          if (next.slug === "" && next.name.trim() !== "") {
-            return { ...next, slug: uniqueSlug(slugify(next.name), takenSlugs(id)) };
+          const name = next.name.trim();
+          const followsName = !publishedIds.has(id) || next.slug === "";
+          if (!followsName) {
+            return next;
           }
-          return next;
+          const slug = name === "" ? "" : uniqueSlug(slugify(name), takenSlugs(id));
+          return next.slug === slug ? next : { ...next, slug };
         });
         return { ...state, products, dirty: true };
       });
+    },
+
+    /**
+     * Enlace que tendría el producto si siguiera a su nombre actual. Sirve para
+     * ofrecer «rehacer el enlace» solo cuando cambiaría algo.
+     * @param {string} id
+     * @returns {string} "" si el producto no existe o no tiene nombre.
+     */
+    slugFromName(id) {
+      return slugFromName(id);
+    },
+
+    /**
+     * Rehace el enlace de un producto a partir de su nombre, aunque ya esté
+     * publicado.
+     *
+     * Es la única manera de cambiar un enlace publicado y hay que pedirla a
+     * propósito (el formulario la confirma antes): el enlace anterior deja de
+     * abrir el producto. Existe para arreglar un enlace que quedó mal, por
+     * ejemplo de una sola letra.
+     * @param {string} id
+     * @returns {boolean} true si el enlace cambió.
+     */
+    regenerateSlug(id) {
+      const slug = slugFromName(id);
+      const product = store.getState().products.find((item) => item.id === id);
+      if (product === undefined || slug === "" || slug === product.slug) {
+        return false;
+      }
+      store.update((state) => ({
+        ...state,
+        products: state.products.map((item) => (item.id === id ? { ...item, slug } : item)),
+        dirty: true,
+      }));
+      return true;
     },
 
     /** @param {string} id */
@@ -274,8 +346,24 @@ export function createAdminState(catalog, settings) {
       return previous;
     },
 
-    markSaved() {
-      store.update((state) => ({ ...state, dirty: false, savedAt: new Date().toISOString() }));
+    /**
+     * Da por guardado lo que se acaba de publicar o guardar.
+     *
+     * Publicar tarda unos segundos y el formulario sigue abierto: si en ese
+     * rato se cambió algo más, eso no se subió y sigue pendiente. Como el
+     * estado es inmutable, «mismas listas» equivale a «mismo contenido».
+     * @param {Pick<AdminState, "products" | "categories" | "settings">} published  El estado que se guardó.
+     * @returns {boolean} true si no quedó nada pendiente.
+     */
+    markSaved(published) {
+      publishedIds = new Set(published.products.map((product) => product.id));
+      store.update((state) => {
+        const nothingNewer = state.products === published.products
+          && state.categories === published.categories
+          && state.settings === published.settings;
+        return { ...state, dirty: !nothingNewer, savedAt: new Date().toISOString() };
+      });
+      return !store.getState().dirty;
     },
   };
 }

@@ -50,6 +50,14 @@ export class OrderError extends Error {
  * @typedef {Object} PricedOrder
  * @property {ChargeItem[]} items
  * @property {number} totalCents
+ * @property {string[]} issues  Solo en modo tolerante: lo que no cuadra con el catálogo, en palabras del dueño.
+ */
+
+/**
+ * @typedef {Object} PriceOptions
+ * @property {boolean} [lenient]
+ *   false (cobro en línea): cualquier diferencia con el catálogo detiene el pedido con un mensaje para el cliente.
+ *   true (registro de un pedido ya enviado por WhatsApp): se anota lo que se pueda y las diferencias van en `issues`.
  */
 
 /**
@@ -84,15 +92,38 @@ export function readRequestedLines(body) {
 /**
  * Pone precio a cada línea con el catálogo publicado y comprueba cantidades y stock.
  * Las líneas repetidas (mismo producto y variante) se suman.
+ *
+ * Para cobrar, el pedido debe cuadrar exactamente con el catálogo. Para
+ * registrar un pedido que el cliente ya envió por WhatsApp (modo tolerante) no
+ * tendría sentido rechazarlo: el mensaje ya llegó. Se anota con lo que se
+ * reconozca y se avisa al dueño de lo que no cuadra (un producto retirado, más
+ * unidades de las que quedan), para que el código del mensaje exista en el panel.
  * @param {unknown} catalog  Contenido de data/catalogo.json.
  * @param {readonly RequestedLine[]} lines
  * @param {Date} [now]  Para saber si cada oferta sigue vigente.
+ * @param {PriceOptions} [options]
  * @returns {PricedOrder}
  * @throws {OrderError}
  */
-export function priceOrder(catalog, lines, now = new Date()) {
+export function priceOrder(catalog, lines, now = new Date(), options = {}) {
   if (!isRecord(catalog) || !Array.isArray(catalog.products)) {
     throw new Error("El catálogo publicado no tiene productos.");
+  }
+  const lenient = options.lenient === true;
+  /** @type {string[]} */
+  const issues = [];
+
+  /**
+   * Una diferencia con el catálogo: detiene el cobro, o se anota para el dueño.
+   * @param {string} forCustomer
+   * @param {string} forOwner
+   * @returns {void}
+   */
+  function mismatch(forCustomer, forOwner) {
+    if (!lenient) {
+      throw new OrderError(forCustomer);
+    }
+    issues.push(forOwner);
   }
 
   /** @type {Map<string, Record<string, unknown>>} */
@@ -108,11 +139,18 @@ export function priceOrder(catalog, lines, now = new Date()) {
   /** Unidades pedidas por producto (el stock es del producto, no de cada variante). */
   /** @type {Map<string, number>} */
   const unitsByProduct = new Map();
+  /** Productos sin stock suficiente ya anotados (uno por producto, no por línea). */
+  /** @type {Set<string>} */
+  const shortOfStock = new Set();
 
   for (const line of lines) {
     const product = products.get(line.productId);
     if (product === undefined || typeof product.name !== "string" || !Number.isInteger(product.price)) {
-      throw new OrderError("Un producto de tu lista ya no está en el catálogo. Actualiza la página.");
+      mismatch(
+        "Un producto de tu lista ya no está en el catálogo. Actualiza la página.",
+        "Un producto de la lista ya no está en el catálogo y no se pudo anotar: míralo en el mensaje de WhatsApp.",
+      );
+      continue;
     }
     const name = product.name;
     // Mismo precio que muestra la tienda: si la oferta venció, se cobra el normal.
@@ -127,16 +165,24 @@ export function priceOrder(catalog, lines, now = new Date()) {
     const variant = variants.find((item) => item.id === line.variantId);
     const isSingle = variants.length === 0 && line.variantId === SINGLE_VARIANT_ID;
     if (variant === undefined && !isSingle) {
-      throw new OrderError(`La opción elegida de «${name}» ya no existe. Vuelve a elegirla.`);
+      mismatch(
+        `La opción elegida de «${name}» ya no existe. Vuelve a elegirla.`,
+        `«${name}»: la opción que eligió el cliente ya no existe.`,
+      );
     }
+    // Una cantidad fuera de rango no es un catálogo desactualizado, es una petición inválida: se rechaza siempre.
     if (line.qty < 1 || line.qty > MAX_QTY_PER_LINE) {
       throw new OrderError(`La cantidad de «${name}» debe estar entre 1 y ${MAX_QTY_PER_LINE}.`);
     }
 
     const units = (unitsByProduct.get(line.productId) ?? 0) + line.qty;
     unitsByProduct.set(line.productId, units);
-    if (units > stock) {
-      throw new OrderError(stock === 0 ? `«${name}» está agotado.` : `De «${name}» solo quedan ${stock} unidades.`);
+    if (units > stock && !shortOfStock.has(line.productId)) {
+      shortOfStock.add(line.productId);
+      mismatch(
+        stock === 0 ? `«${name}» está agotado.` : `De «${name}» solo quedan ${stock} unidades.`,
+        stock === 0 ? `«${name}» figura agotado.` : `De «${name}» se pidieron más unidades de las que quedan (${stock}).`,
+      );
     }
 
     const showVariant = variants.length > 1 && variant !== undefined && typeof variant.label === "string";
@@ -160,7 +206,7 @@ export function priceOrder(catalog, lines, now = new Date()) {
 
   const items = [...merged.values()];
   const totalCents = items.reduce((sum, item) => sum + item.unitCents * item.quantity, 0);
-  return { items, totalCents };
+  return { items, totalCents, issues };
 }
 
 /** El código de pedido lo comparten la tienda y el servidor (js/domain/order-reference.js). */

@@ -66,6 +66,11 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
   necesitas (en el repositorio: *Commits* → el commit → *Browse files*).
 - Si alguien cambió el catálogo en GitHub desde que abriste el panel (otra computadora, una edición
   a mano), te pregunta antes de reemplazarlo.
+- **Si la conexión falla un momento, o GitHub pide una pausa** (pasa al subir muchas fotos seguidas),
+  el panel espera y reintenta solo, y te dice cuántos segundos faltan. Si la pausa es larga, te
+  avisa para que publiques más tarde: lo que ya se subió no se vuelve a subir.
+- **Si cambias algo mientras se está publicando**, ese cambio no entra en esa publicación: el panel
+  te lo dice («Cambiaste algo mientras se publicaba») y deja el aviso de cambios sin publicar.
 - Para **deshacer** una publicación: en GitHub abre el commit y usa *Revert*, o edita y vuelve a publicar.
 
 ### Añadir o editar un producto
@@ -74,17 +79,37 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
 - **Fotos:** arrástralas a la zona «Subir fotos» o haz clic para elegirlas (sirven las del celular).
   El panel las reduce a 800 px, crea la miniatura y las convierte a WebP, así la tienda carga rápido.
   La primera es la principal; cambia el orden con las flechas o con «Hacer principal».
-  **Medida ideal:** cuadrada (1:1), de 800 × 800 px o más, con el producto centrado y algo de
-  margen. Nunca se recorta: una foto vertical u horizontal se muestra entera dentro del cuadro.
-  **Fondo:** si la foto tiene fondo liso (blanco de estudio, por ejemplo), la tienda pinta todo el
-  recuadro de ese color, en la tarjeta, la ficha y «Mi lista». Con fondo transparente (PNG), el
-  producto queda sobre el papel cuadriculado de la tienda, como los productos de ejemplo.
+  **Medida ideal:** cuadrada (1:1), de **1080 × 1080 px** (mínimo 800 × 800). El recuadro de la
+  tienda es cuadrado en todas partes: tarjeta, ficha, «Mi lista» y relacionados.
+  **Qué fotos sirven:** las tres, y se pueden mezclar.
+  - *Afiche o publicidad de la marca* y *foto con fondo blanco*: ocupan el recuadro entero, de borde
+    a borde. Nunca se recortan (un afiche trae texto). Si la foto no es cuadrada se muestra entera y
+    lo que falte para completar el cuadrado se pinta prolongando el fondo de la propia foto: un
+    afiche apaisado queda con su mismo fondo arriba y abajo, no con papel cuadriculado.
+  - *Recorte con fondo transparente (PNG)*: el producto queda sobre el papel cuadriculado de la
+    tienda, como los productos de ejemplo.
+
+  La tienda lo decide sola al mirar el borde de cada foto; no hay que marcar nada. En el panel la
+  foto ya se ve como la verá el cliente. **Al subirla, el panel avisa** (sin rechazarla) si mide
+  menos de 800 px —se verá borrosa— o si no es cuadrada. Para que un afiche llene el recuadro por sí
+  solo, prepáralo cuadrado.
+  Las fotos con fondo se guardan con la palabra `fondo` en el nombre del archivo
+  (`k3x9.fondo.webp`): así la tienda sabe cómo mostrarlas antes de descargarlas y aparecen llenando
+  su recuadro desde el primer instante. No cambies ese nombre a mano.
 - **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
   **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
 - **Unidades disponibles:** con 0 aparece como agotado.
 - **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
-  cada uno, marca un color de muestra si quieres y elige su foto.
+  cada uno, marca un color de muestra si quieres y elige su foto. Las unidades disponibles son del
+  producto entero: 5 unidades son 5 entre todos sus aromas, y la tienda no deja pedir más.
 - **Categoría:** elige una o crea otra con «Nueva categoría».
+- **Enlace del producto:** se crea solo a partir del nombre (`/p/jabon-de-avena-100-g`). Mientras el
+  producto no se haya publicado, el enlace sigue al nombre si lo corriges. Al publicarlo por primera
+  vez queda fijo, aunque después le cambies el nombre: así no se rompen los enlaces que ya
+  compartiste ni los que Google tiene guardados. «Ver en la tienda» aparece cuando ya está publicado.
+  El enlace se ve bajo el nombre. Si quedó mal (una sola letra, un nombre antiguo), pulsa **Usar el
+  nombre actual en el enlace**: el panel te muestra el cambio y lo confirma contigo, porque el
+  enlace anterior deja de abrir el producto. Publica y vuelve a compartir el nuevo.
 
 ### Ofertas con fecha de fin
 
@@ -187,8 +212,12 @@ Cómo funciona por dentro (Cloudflare Pages Functions, carpeta `functions/`):
 - `POST /api/pago/crear` recibe solo productos, aromas y cantidades; **los precios y el stock los toma
   del catálogo publicado**, así que nadie puede pagar menos editando la página. Crea el cobro en
   Mercado Pago y devuelve su dirección de pago.
-- `GET /api/pago/estado?id=…` consulta el estado real del pago. Escribir `?pago=aprobado` en la
-  dirección no sirve de nada: la tienda siempre pregunta aquí.
+- `GET /api/pago/estado?id=…&ref=…` consulta el estado real del pago. Escribir `?pago=aprobado` en la
+  dirección no sirve de nada: la tienda siempre pregunta aquí. El código del pedido y sus productos
+  solo se entregan a quien presenta ese código (viene en la dirección con la que Mercado Pago
+  devuelve al cliente): quien adivine un número de pago no ve qué compró otra persona.
+- Cada persona puede abrir como mucho 30 cobros o pedidos por hora, para que nadie llene el
+  registro ni la cuenta de Mercado Pago con pedidos falsos.
 - La clave secreta vive solo en Cloudflare. El código compartido está en `server/`.
 
 **Para activarlo (una vez):**
@@ -219,8 +248,14 @@ La tienda está preparada para aparecer en Google con páginas propias para cada
 
 - **Páginas generadas en el servidor.** La portada (`/`), cada categoría (`/c/jabones`) y cada producto
   (`/p/jabon-de-cafe`) llegan con su título, descripción, enlace canónico, imagen para compartir y
-  las primeras tarjetas de productos ya escritas en el HTML (`functions/` y `server/store-page.js`).
-  Google las entiende aunque no ejecute el JavaScript; el cliente ve la misma tienda de siempre.
+  lo primero que se ve (barra de departamentos, escaparate y primera página de productos) ya
+  escrito en el HTML (`functions/` y `server/store-page.js`). Google las entiende aunque no ejecute
+  el JavaScript, y el cliente ve la tienda al instante: lo que escribe el servidor es idéntico a lo
+  que luego dibuja la tienda, así que la página no «salta» al terminar de cargar (Google mide ese
+  salto y lo penaliza).
+- **Solo lo que la tienda muestra.** Un producto que la tienda descartaría (sin foto, con una
+  categoría que ya no existe) tampoco tiene página ni aparece en el mapa del sitio, y un
+  departamento sin productos no sale en el menú ni en el pie.
 - **Datos estructurados (schema.org):** tienda (`OnlineStore`), producto con precio, disponibilidad,
   oferta y fecha de fin (`Product`/`Offer`), migas de pan (`BreadcrumbList`) y listas de productos.
   Las valoraciones de ejemplo **no** se envían: Google castiga las reseñas que no son reales.
@@ -271,15 +306,28 @@ imprime nítido) y pesa unos pocos KB.
 Cada pedido queda registrado en la tienda con un **código** (`NUA-7K2Q9M`) que también va en el
 mensaje de WhatsApp, así siempre sabes de qué pedido te hablan:
 
+- **Un solo código por pedido.** La lista del cliente tiene un código, y es el mismo en el mensaje
+  de WhatsApp, en el Yape, en la cotización y en el cobro de Mercado Pago. Si envía la lista por
+  WhatsApp y luego la paga en línea, es **el mismo pedido**: pasa a Pagado, no aparece otro.
+  Reenviar la misma lista dentro de las 24 horas siguientes no la duplica. Cuenta como pedido
+  nuevo, con otro código, si cambia la lista, si la vacía y la vuelve a armar, o si la reenvía
+  pasado ese día.
 - **Por WhatsApp o Yape:** al pulsar «Enviar pedido por WhatsApp» o «Ya yapeé», la tienda registra el
   pedido como **Nuevo: confirmar pago**, con los precios del catálogo publicado (no los del
-  navegador). Si el cliente envía la misma lista dos veces, no se duplica. Si primero la envió y
-  luego yapeó, el pedido se anota como Yape con el nombre del pagador.
+  navegador). Si primero la envió y luego yapeó, el pedido se anota como Yape con el nombre del
+  pagador. Si la lista no cuadra con el catálogo de hoy (un producto que retiraste, más unidades
+  de las que quedan), el pedido se anota igual, porque el mensaje ya te llegó, con el aviso
+  **«Revísalo con el cliente»** y el motivo.
 - **Con Mercado Pago:** al abrir el cobro queda **Esperando pago en línea**. Cuando el cliente
   paga, Mercado Pago avisa al servidor (*webhook*) y el servidor **consulta el pago a Mercado Pago**
   y lo compara con el pedido. Solo lo marca **Pagado** si es del mismo código y por el **monto
-  exacto**. Si no cuadra (pagó menos, un reembolso, el pago de un pedido cancelado), lo deja en
-  **Revisar el pago** con el motivo. Esto funciona aunque el cliente cierre la página y no vuelva.
+  exacto**. Si no cuadra (pagó menos, un reembolso, el pago de un pedido cancelado, otra moneda), lo
+  deja en **Revisar el pago** con el motivo. Esto funciona aunque el cliente cierre la página y no vuelva.
+- **Varios intentos de pago.** Si un intento se rechaza y el siguiente se aprueba, queda el
+  aprobado aunque el aviso del rechazo llegue después. Si llegan **dos pagos aprobados** del mismo
+  pedido, lo deja en Revisar con los dos números de operación: «Devuelve uno». Y si el cliente
+  dijo que yapeó y además pagó en línea, el pedido muestra las dos cosas para que compruebes si
+  llegaron ambos pagos.
 - **Al volver de Mercado Pago**, la tienda comprueba que el pago sea del pedido que el cliente
   abrió y arma el mensaje de WhatsApp **con lo que se pagó**, no con la lista actual (que pudo
   cambiar). Si no coincide, se lo avisa y no ofrece vaciar la lista.
@@ -287,7 +335,8 @@ mensaje de WhatsApp, así siempre sabes de qué pedido te hablan:
 En el panel → **Pedidos**: filtros *Por atender* (nuevos, pagados por entregar y por revisar),
 *Esperando pago*, *Entregados*, *Cancelados* y *Todos*. Cada pedido muestra sus productos, el total,
 el pago (operación, monto y estado en Mercado Pago, o el nombre con que dijo yapear) y los botones
-para pasarlo a **pagado**, **entregado** o **cancelado**. El número rojo del botón son los que
+para pasarlo a **pagado**, **entregado** o **cancelado** (uno que está en Revisar también se puede
+marcar entregado directamente, cuando ya lo aclaraste). El número rojo del botón son los que
 esperan algo de ti.
 
 **Importante:** un pago con Yape directo **no se puede confirmar solo**. Antes de pulsar «Marcar
@@ -347,6 +396,35 @@ respondes en 15 días hábiles, Indecopi puede multar aunque el reclamo no tuvie
 
 Para probar en tu computadora: `npm run dev:pagos -- --d1 TIENDA_DB=tienda-local`, con
 `SMTP_USER` y `SMTP_PASS` en `.dev.vars`.
+
+### Sin conexión y actualizaciones de la tienda
+
+- **Sin internet**, quien ya visitó la tienda puede seguir viendo el catálogo guardado y armar su
+  lista. También se abren los enlaces de productos y categorías que no había visitado (salen del
+  catálogo guardado). Una página que no está guardada muestra un aviso de «Sin conexión» con un
+  botón al catálogo. Los precios y el stock se actualizan en cuanto vuelve la conexión.
+- **Cuando se publica una versión nueva del código** (no del catálogo: eso es cuando se cambia la
+  programación de la tienda), la tienda que alguien tenga abierta se recarga sola una vez para
+  pasar a la versión nueva. No lo hace si la persona tiene abierta una ficha, su lista o el
+  resultado de un pago, o si está escribiendo: en ese caso la versión nueva llega en su siguiente visita.
+
+### Subir una versión nueva del programa sin perder productos
+
+El panel publica tus productos y fotos **directo en GitHub**. La carpeta de la tienda que tienes en
+tu computadora no se entera: si después subes esa carpeta (por ejemplo, tras descomprimir una
+versión nueva del programa), **reemplaza lo que hay en GitHub** y los productos que publicaste desde
+el panel desaparecen de la tienda. Para que no pase:
+
+1. **Antes de tocar la carpeta, trae lo último de GitHub** (en GitPush Studio, «Traer cambios de
+   GitHub»; con Git, `git pull`). Así tu carpeta ya tiene los productos y fotos del panel.
+2. Descomprime la versión nueva encima. Si el ZIP trae `data/catalogo.json`, `data/tienda.json` o
+   la carpeta `assets/productos/`, **no los reemplaces** salvo que sepas que son más nuevos que los
+   de GitHub: son tus datos, no el programa.
+3. Sube la carpeta y espera a que Cloudflare termine.
+4. No publiques desde el panel entre el paso 1 y el 3. Si lo hiciste, repite el paso 1 antes de subir.
+
+Si alguna vez se pierden productos, no se borraron del todo: siguen en el historial de GitHub
+(*Commits* → el commit «Panel: actualiza el catálogo…» → *Browse files*).
 
 ### Otras formas de guardar (sin GitHub)
 

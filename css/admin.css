@@ -910,6 +910,13 @@
     object-fit: contain;
   }
 
+  /* Foto con fondo propio (afiche, foto de estudio): entera, con sus bordes
+     prolongados hasta llenar el cuadro (js/ui/components/photo-backdrop.js). */
+  .admin-item__img[data-photo-bleed="true"],
+  .variant-row__preview[data-photo-bleed="true"] {
+    background: var(--photo-bg, var(--color-surface)) var(--photo-ext, none) center / var(--photo-ext-size, auto) no-repeat;
+  }
+
   .admin-item__noimg {
     display: grid;
     place-items: center;
@@ -1045,6 +1052,23 @@
     justify-self: start;
   }
 
+  /* Dirección del producto bajo su nombre, con la acción para rehacerla al lado. */
+  .product-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2xs);
+  }
+
+  .product-link__path {
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .product-link .link-button {
+    font-size: inherit;
+  }
+
   .price-note {
     font-size: var(--step--1);
     font-weight: 600;
@@ -1095,12 +1119,17 @@
     border: 2px solid var(--color-accent);
   }
 
-  .image-tile__img {
-    inline-size: 100%;
-    block-size: 100%;
+  /* Recuadro de la foto: se ve como en la tienda (css/components/photo-frame.css).
+     Un recorte queda con su margen sobre el papel; un afiche o una foto con fondo
+     lo llenan. Aquí el tamaño lo da la rejilla de la ficha, no el bloque cuadrado. */
+  .image-tile__frame {
+    display: block;
     min-block-size: 0;
     padding: var(--space-2xs);
-    object-fit: contain;
+  }
+
+  .image-tile__frame::after {
+    content: none;
   }
 
   .image-tile__badge {

@@ -54,7 +54,7 @@ function scopeOptions(categories) {
 }
 
 /**
- * "S/ 12.90" o "S/ 10.90 (antes S/ 12.90, hasta dom. 6/12)".
+ * "S/ 12.90" o "S/ 10.90 (antes S/ 12.90, hasta el domingo 6 de diciembre)".
  * @param {PriceState} state
  * @returns {string}
  */

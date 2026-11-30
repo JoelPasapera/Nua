@@ -15,8 +15,10 @@
  * o dos días antes del real, nunca después, que es lo seguro.
  */
 
-/** Diferencia de Lima con UTC, en milisegundos (UTC−5). */
-const LIMA_OFFSET_MS = -5 * 60 * 60 * 1000;
+import { addDays, limaDate } from "./lima-date.js";
+
+// Se reexportan: quien cuenta días hábiles suele necesitar también estas dos.
+export { addDays, limaDate };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -54,25 +56,6 @@ function toIsoDate(ms) {
  */
 function fromIsoDate(isoDate) {
   return Date.parse(`${isoDate}T00:00:00Z`);
-}
-
-/**
- * Fecha de Lima de un instante.
- * @param {Date} instant
- * @returns {string}
- */
-export function limaDate(instant) {
-  return toIsoDate(instant.getTime() + LIMA_OFFSET_MS);
-}
-
-/**
- * Fecha "AAAA-MM-DD" más `days` días de calendario.
- * @param {string} isoDate
- * @param {number} days
- * @returns {string}
- */
-export function addDays(isoDate, days) {
-  return toIsoDate(fromIsoDate(isoDate) + days * DAY_MS);
 }
 
 /**

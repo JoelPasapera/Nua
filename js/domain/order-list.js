@@ -27,7 +27,7 @@ import { formatMoney, pluralize } from "../lib/format.js";
  * @property {"Mercado Pago"} method
  * @property {"approved" | "pending"} status
  * @property {string} operation    Número de operación de Mercado Pago.
- * @property {string} reference    Código del pedido (NUA-…).
+ * @property {string} reference    Código del pedido (NUA-…); vacío si no se pudo confirmar.
  * @property {number} amountCents  Monto aprobado.
  */
 
@@ -85,9 +85,11 @@ export function lineLabel(line) {
 function paymentLines(payment, total) {
   if (payment.method === "Mercado Pago") {
     const state = payment.status === "approved" ? "aprobado" : "pendiente";
+    // Sin código de pedido (no se pudo confirmar cuál es) basta el número de operación.
+    const order = payment.reference === "" ? "" : `, pedido ${payment.reference}`;
     return [
       "",
-      `Pago: ${state} en Mercado Pago por ${formatMoney(payment.amountCents)} (operación N.º ${payment.operation}, pedido ${payment.reference}).`,
+      `Pago: ${state} en Mercado Pago por ${formatMoney(payment.amountCents)} (operación N.º ${payment.operation}${order}).`,
     ];
   }
   const payer = payment.payerName.trim();

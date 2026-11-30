@@ -7,11 +7,12 @@
  */
 
 import { respondComplaint } from "../../../server/complaints/complaint-api.js";
+import { guarded } from "../../../server/http.js";
 
 /**
  * @param {{ request: Request, env: import("../../../server/complaints/complaint-api.js").ComplaintEnv, params: { id?: string | string[] } }} context
  * @returns {Promise<Response>}
  */
 export function onRequestPatch(context) {
-  return respondComplaint(context.request, context.env, String(context.params.id ?? ""));
+  return guarded("reclamos", "No se pudo guardar la respuesta. Inténtalo de nuevo en un momento.", () => respondComplaint(context.request, context.env, String(context.params.id ?? "")));
 }

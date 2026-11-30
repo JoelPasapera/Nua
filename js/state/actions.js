@@ -125,17 +125,18 @@ export function createActions(store, repository) {
      * @param {Product} product
      * @param {string} variantId
      * @param {number} qty
-     * @returns {boolean} false si no hay stock para añadir.
+     * @returns {number} Unidades que entraron de verdad: 0 si ya no cabe ninguna,
+     *   menos de `qty` si el stock (o el máximo por línea) no alcanzó para todas.
      */
     addToCart(product, variantId, qty) {
       const before = store.getState().cart;
       const after = cart.addToCart(before, product, variantId, qty);
-      const changed = cart.countItems(after) !== cart.countItems(before);
+      const added = cart.countItems(after) - cart.countItems(before);
 
-      if (changed) {
+      if (added > 0) {
         store.update((state) => ({ ...state, cart: after }));
       }
-      return changed;
+      return Math.max(0, added);
     },
 
     /**
@@ -149,7 +150,8 @@ export function createActions(store, repository) {
         if (product === undefined) {
           return state;
         }
-        return { ...state, cart: cart.setLineQty(state.cart, key, qty, cart.maxQtyFor(product)) };
+        const max = cart.maxQtyForLine(state.cart, product, /** @type {import("../types.js").CartLine} */ (line).variantId);
+        return { ...state, cart: cart.setLineQty(state.cart, key, qty, max) };
       });
     },
 
@@ -159,7 +161,8 @@ export function createActions(store, repository) {
     },
 
     /**
-     * Restaura una línea eliminada (para el botón "Deshacer").
+     * Restaura una línea eliminada (para el botón "Deshacer"). Si mientras
+     * tanto se volvió a añadir el mismo producto, las dos se unen.
      * @param {import("../types.js").CartLine} line
      * @param {number} index
      */
@@ -167,16 +170,17 @@ export function createActions(store, repository) {
       store.update((state) => {
         const next = [...state.cart];
         next.splice(Math.min(index, next.length), 0, line);
-        return { ...state, cart: next };
+        return { ...state, cart: cart.normalizeCart(next, repository) };
       });
     },
 
     /**
-     * Restaura una lista completa (para «Deshacer» tras vaciarla).
+     * Restaura una lista completa (para «Deshacer» tras vaciarla). Lo que se
+     * haya añadido después de vaciarla se conserva, al final.
      * @param {import("../types.js").CartLine[]} lines
      */
     restoreCart(lines) {
-      store.update((state) => ({ ...state, cart: [...lines] }));
+      store.update((state) => ({ ...state, cart: cart.normalizeCart([...lines, ...state.cart], repository) }));
     },
 
     clearCart() {

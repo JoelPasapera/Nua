@@ -8,14 +8,16 @@
  * compartirlo.
  */
 
-import { referenceForList } from "../data/order-session.js";
+import { markListSent, referenceForList } from "../data/order-session.js";
 import { createQuoteDialog } from "./quote-dialog.js";
 import { registerOrder } from "../data/orders-api.js";
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
 import { formatMoney, pluralize } from "../lib/format.js";
 import { createProductImage } from "./components/product-image.js";
-import { lineKey, maxQtyFor } from "../domain/cart.js";
+import { lineKey, maxQtyForLine } from "../domain/cart.js";
 import { formatListDate, formatListText } from "../domain/order-list.js";
+// El nombre de la tienda que encabeza el texto compartido (el mismo de los títulos de la página).
+import { STORE_NAME } from "../domain/seo-text.js";
 import { buildWhatsAppUrl } from "../domain/whatsapp.js";
 import { copyText } from "../lib/clipboard.js";
 import { createYapeDialog } from "./yape-dialog.js";
@@ -27,9 +29,6 @@ import { createQuantityStepper } from "./components/quantity-stepper.js";
 /** @typedef {import("../types.js").ResolvedCartLine} ResolvedCartLine */
 /** @typedef {import("../types.js").ListSummary} ListSummary */
 /** @typedef {import("../state/context.js").AppContext} AppContext */
-
-/** Nombre que encabeza el texto compartido. */
-const STORE_NAME = "Núa";
 
 /**
  * @typedef {Object} CartDrawer
@@ -53,7 +52,11 @@ export function initCartDrawer(ctx) {
     storeName: STORE_NAME,
     getLines: () => ctx.selectors.resolvedCart(ctx.store.getState()),
     getReference: () => referenceForList(ctx.store.getState().cart),
-    onSend: (payerName) => registerOrder(referenceForList(ctx.store.getState().cart), ctx.store.getState().cart, "yape", payerName),
+    onSend: (payerName) => {
+      const cart = ctx.store.getState().cart;
+      registerOrder(referenceForList(cart), cart, "yape", payerName);
+      markListSent(cart);
+    },
     toast: ctx.toast,
   });
 
@@ -76,7 +79,8 @@ export function initCartDrawer(ctx) {
     const stepper = createQuantityStepper({
       value: line.qty,
       min: 1,
-      max: Math.max(1, maxQtyFor(product)),
+      // El stock es del producto: lo que ya hay en otros aromas o colores se descuenta.
+      max: Math.max(1, maxQtyForLine(ctx.store.getState().cart, product, variant.id)),
       label: `Cantidad de ${product.name}`,
       onChange: (qty) => ctx.actions.setLineQty(line.key, qty),
     });
@@ -269,6 +273,32 @@ export function initCartDrawer(ctx) {
     });
   }
 
+  /**
+   * Prepara el enlace de WhatsApp justo antes de que el navegador lo siga, y
+   * registra el pedido en la tienda sin esperar (el enlace abre WhatsApp igual).
+   *
+   * El texto se rehace en el clic y no al pintar: si la pestaña lleva abierta
+   * más de un día, el código de la lista pudo renovarse, y el mensaje debe
+   * llevar el mismo código que se registra.
+   * @param {HTMLAnchorElement} link
+   * @returns {void}
+   */
+  function sendByWhatsApp(link) {
+    const cart = ctx.store.getState().cart;
+    link.href = buildWhatsAppUrl(ctx.settings.whatsapp, listText());
+    registerOrder(referenceForList(cart), cart, "whatsapp");
+    markListSent(cart);
+  }
+
+  // Abrir el enlace con el botón central (pestaña nueva) también envía el pedido.
+  dialog.addEventListener("auxclick", (event) => {
+    const target = event.target;
+    const link = event.button === 1 && target instanceof Element ? target.closest("[data-list-whatsapp]") : null;
+    if (link instanceof HTMLAnchorElement) {
+      sendByWhatsApp(link);
+    }
+  });
+
   dialog.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -287,9 +317,9 @@ export function initCartDrawer(ctx) {
       return;
     }
 
-    // El pedido se registra en la tienda mientras el enlace abre WhatsApp (sin esperar).
-    if (target.closest("[data-list-whatsapp]") !== null) {
-      registerOrder(currentReference(), ctx.store.getState().cart, "whatsapp");
+    const whatsappLink = target.closest("[data-list-whatsapp]");
+    if (whatsappLink instanceof HTMLAnchorElement) {
+      sendByWhatsApp(whatsappLink);
       return;
     }
 

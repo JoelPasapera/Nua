@@ -7,10 +7,14 @@
  * respaldo visible si el archivo falta.
  *
  * Se declaran siempre 1:1 y el navegador reserva el hueco antes de descargarlas
- * (sin saltos de diseño). Una foto no cuadrada o con fondo propio se muestra
- * entera, y si su fondo es liso el recuadro toma ese color (photo-backdrop.js).
+ * (sin saltos de diseño). Una foto nunca se recorta: si trae fondo propio
+ * (afiche, foto de estudio) ocupa todo su recuadro y lo que sobre se pinta con
+ * la prolongación de sus bordes (photo-backdrop.js). Si su nombre ya lo dice
+ * (js/domain/photo-name.js), sale marcada desde el principio, igual que la
+ * escribe el servidor.
  */
 
+import { namedWithOwnBackground } from "../../domain/photo-name.js";
 import { el } from "../../lib/dom.js";
 import { watchPhotoBackdrop } from "./photo-backdrop.js";
 
@@ -20,6 +24,7 @@ import { watchPhotoBackdrop } from "./photo-backdrop.js";
  * @property {number} [size]         Tamaño intrínseco declarado, en px.
  * @property {boolean} [eager]       true para la imagen principal visible al cargar.
  * @property {string} [className]
+ * @property {boolean} [secondary]   true para una foto superpuesta a la principal: no decide el fondo del recuadro.
  */
 
 /**
@@ -40,9 +45,12 @@ export function createProductImage(src, options = {}) {
       height: size,
       loading: eager ? "eager" : "lazy",
       decoding: "async",
-      fetchpriority: eager ? "high" : false,
+      // Prioridad alta solo para la foto principal visible; la superpuesta no compite con ella.
+      fetchpriority: eager && options.secondary !== true ? "high" : false,
       draggable: "false",
     },
+    // Marcada antes de cargar: ocupa su recuadro desde el primer pintado (el servidor escribe lo mismo).
+    dataset: namedWithOwnBackground(src) ? { photoBleed: "true" } : {},
   });
 
   // Si la imagen no existe, se marca y el CSS muestra un recuadro neutro en vez
@@ -50,7 +58,7 @@ export function createProductImage(src, options = {}) {
   image.addEventListener("error", () => {
     image.dataset.broken = "true";
   }, { once: true });
-  watchPhotoBackdrop(image);
+  watchPhotoBackdrop(image, { paintsFrame: options.secondary !== true });
 
   return image;
 }

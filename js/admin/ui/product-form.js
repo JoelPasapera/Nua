@@ -13,6 +13,7 @@
 import { formatSaleEnd, isValidDate, todayInLima } from "../../domain/sale-window.js";
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { discountPercent, formatMoney } from "../../lib/format.js";
+import { IDEAL_SIDE, SHARP_SIDE } from "../media/photo-advice.js";
 import { createImageManager } from "./image-manager.js";
 import { createVariantsEditor } from "./variants-editor.js";
 import { createSpecsEditor } from "./specs-editor.js";
@@ -23,6 +24,10 @@ import { confirmAction } from "./confirm-dialog.js";
 /** @typedef {import("../../types.js").Category} Category */
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
+
+/** Ayuda de la sección de fotos: la medida recomendada y qué pasa con cada tipo de foto. */
+const PHOTOS_HELP = `La primera es la principal. Lo ideal: cuadradas, de ${IDEAL_SIDE} × ${IDEAL_SIDE} px (mínimo ${SHARP_SIDE}). `
+  + "Sirven afiches y fotos con fondo blanco: se muestran enteras y llenan su recuadro. El panel las optimiza solo.";
 
 /* ---------------------------- Utilidades de campos ---------------------------- */
 
@@ -41,6 +46,15 @@ export function parseSoles(text) {
     return null;
   }
   return Math.round(value * 100);
+}
+
+/**
+ * Dirección de un producto en la tienda, como se ve en el navegador.
+ * @param {string} slug
+ * @returns {string} "/p/jabon-de-avena"
+ */
+function productPath(slug) {
+  return `/p/${slug}`;
 }
 
 /**
@@ -123,6 +137,13 @@ export function initProductForm(admin, toast) {
   const container = requireElement("[data-editor]", HTMLElement);
 
   /**
+   * Pone al día los enlaces del formulario abierto: «Ver en la tienda» y la
+   * línea con la dirección del producto (null si no hay ningún formulario).
+   * @type {(() => void) | null}
+   */
+  let refreshStoreLink = null;
+
+  /**
    * @param {Product} product
    * @returns {HTMLElement}
    */
@@ -134,22 +155,57 @@ export function initProductForm(admin, toast) {
 
     /* ---- Encabezado ---- */
     const title = el("h2", { className: "editor__title", text: product.name === "" ? "Producto nuevo" : product.name });
-    const storeLink = el("a", {
+    // Solo un producto ya publicado tiene página en la tienda; un borrador la tendrá al publicarlo.
+    const storeLink = el("a", { className: "link-button", text: "Ver en la tienda", attrs: { target: "_blank", rel: "noopener" } });
+
+    /* ---- Dirección del producto ----
+       El enlace de un borrador sigue al nombre; el de un producto publicado no
+       cambia solo (ya puede estar compartido). Si quedó mal —una sola letra, un
+       nombre antiguo— aquí se puede rehacer con el nombre actual, confirmándolo. */
+    const linkPath = el("span", { className: "product-link__path mono" });
+    const linkRenew = el("button", {
       className: "link-button",
-      text: "Ver en la tienda",
-      attrs: { href: `index.html#/producto/${encodeURIComponent(product.slug)}`, target: "_blank", rel: "noopener", hidden: product.slug === "" },
+      text: "Usar el nombre actual en el enlace",
+      attrs: { type: "button" },
+      on: { click: () => void renewLink() },
     });
+    const linkRow = el("p", { className: "field__hint product-link" }, ["Enlace en la tienda: ", linkPath, linkRenew]);
+
+    /** Confirma y rehace el enlace del producto con su nombre actual. */
+    async function renewLink() {
+      const before = current().slug;
+      const after = admin.slugFromName(id);
+      const ok = await confirmAction({
+        title: "Cambiar el enlace del producto",
+        message: `El enlace pasará de ${productPath(before)} a ${productPath(after)}. El anterior dejará de abrir este producto: si ya lo compartiste, comparte el nuevo después de publicar.`,
+        confirmLabel: "Cambiar el enlace",
+      });
+      if (ok && admin.regenerateSlug(id)) {
+        refreshStoreLink?.();
+        toast.show(`El enlace ahora es ${productPath(current().slug)}. Se aplica al publicar.`, { tone: "success" });
+      }
+    }
+
+    refreshStoreLink = () => {
+      const slug = current().slug;
+      storeLink.href = `index.html#/producto/${encodeURIComponent(slug)}`;
+      storeLink.hidden = admin.isDraft(id);
+      linkRow.hidden = slug === "";
+      linkPath.textContent = productPath(slug);
+      linkRenew.hidden = admin.isDraft(id) || admin.slugFromName(id) === slug;
+    };
+    refreshStoreLink();
 
     /* ---- Datos básicos ---- */
     const nameInput = el("input", { className: "input", attrs: { type: "text", value: product.name, maxlength: 90, required: true, placeholder: "Por ejemplo, Jabón de avena 100 g" } });
     nameInput.addEventListener("input", () => {
+      // El enlace de un borrador sigue al nombre (admin-state.js); el de uno publicado no cambia.
       update((p) => ({ ...p, name: nameInput.value }));
       title.textContent = nameInput.value.trim() === "" ? "Producto nuevo" : nameInput.value;
-      // El enlace se crea con el primer nombre: se muestra en cuanto existe.
-      const slug = current().slug;
-      storeLink.hidden = slug === "";
-      storeLink.href = `index.html#/producto/${encodeURIComponent(slug)}`;
+      refreshStoreLink?.();
     });
+    const nameField = field("f-name", "Nombre", nameInput, undefined, true);
+    nameField.append(linkRow);
 
     const categorySelect = el("select", { className: "select" }, categoryOptions(admin.store.getState().categories, product.category));
     categorySelect.addEventListener("change", () => update((p) => ({ ...p, category: categorySelect.value })));
@@ -265,6 +321,8 @@ export function initProductForm(admin, toast) {
         variants.setImages(list);
       },
       onError: (message) => toast.show(message, { tone: "warning", durationMs: 7000 }),
+      // Un consejo se lee con calma: dura más que un aviso corriente.
+      onNotice: (notice) => toast.show(notice.message, { tone: notice.tone, durationMs: 12000 }),
     });
 
     /* ---- Buscador ---- */
@@ -312,10 +370,10 @@ export function initProductForm(admin, toast) {
         el("div", { className: "editor__actions" }, [duplicate, remove]),
       ]),
 
-      section("Fotos", "La primera es la principal. Usa fotos cuadradas y bien iluminadas; el panel las optimiza solo.", [images.element], "fotos"),
+      section("Fotos", PHOTOS_HELP, [images.element], "fotos"),
 
       section("Datos del producto", "Lo que verá el cliente en la tarjeta y en la ficha.", [
-        field("f-name", "Nombre", nameInput, undefined, true),
+        nameField,
         el("div", { className: "field" }, [
           el("label", { className: "field__label", text: "Categoría", attrs: { for: "f-category" } }),
           Object.assign(categorySelect, { id: "f-category" }),
@@ -346,6 +404,7 @@ export function initProductForm(admin, toast) {
   function show(selectedId) {
     const product = admin.selected();
     if (selectedId === null || product === null) {
+      refreshStoreLink = null;
       replaceChildren(container, [
         el("div", { className: "editor-empty" }, [
           el("p", { className: "editor-empty__title", text: "No hay ningún producto seleccionado." }),
@@ -361,4 +420,7 @@ export function initProductForm(admin, toast) {
 
   // También al cambiar varios productos a la vez (revisión), para no mostrar datos viejos.
   admin.store.select((state) => ({ id: state.selectedId, revision: state.revision }), ({ id }) => show(id), { shallow: true });
+
+  // Al publicar, el producto abierto deja de ser borrador: aparecen sus enlaces sin tener que volver a abrirlo.
+  admin.store.select((state) => state.savedAt, () => refreshStoreLink?.(), { immediate: false });
 }

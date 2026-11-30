@@ -15,10 +15,11 @@
  * @returns {void}
  */
 export function openDialog(dialog) {
+  // Si se estaba cerrando (animación de salida en curso), quitar la marca cancela ese cierre.
+  delete dialog.dataset.closing;
   if (dialog.open) {
     return;
   }
-  delete dialog.dataset.closing;
   dialog.showModal();
 }
 
@@ -42,17 +43,26 @@ export function closeDialog(dialog) {
   dialog.dataset.closing = "true";
 
   const finish = () => {
+    dialog.removeEventListener("animationend", onAnimationEnd);
+    // Si mientras tanto se volvió a abrir (openDialog quitó la marca), ya no hay que cerrar.
+    if (!dialog.open || dialog.dataset.closing !== "true") {
+      return;
+    }
     delete dialog.dataset.closing;
     dialog.close();
   };
 
-  dialog.addEventListener("animationend", finish, { once: true });
-  // Respaldo por si la animación no llega a dispararse.
-  setTimeout(() => {
-    if (dialog.open) {
+  /** @param {AnimationEvent} event */
+  const onAnimationEnd = (event) => {
+    // Solo la animación del propio diálogo: las de su contenido también llegan aquí.
+    if (event.target === dialog) {
       finish();
     }
-  }, 320);
+  };
+
+  dialog.addEventListener("animationend", onAnimationEnd);
+  // Respaldo por si la animación no llega a dispararse.
+  setTimeout(finish, 320);
 }
 
 /**

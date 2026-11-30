@@ -8,7 +8,7 @@
  */
 
 import { el, requireElement } from "../../lib/dom.js";
-import { pluralize } from "../../lib/format.js";
+import { pluralize, soles } from "../../lib/format.js";
 import { readXlsx } from "../import/xlsx-reader.js";
 import { parseCsv } from "../import/csv-reader.js";
 import { writeXlsx } from "../import/xlsx-writer.js";
@@ -196,7 +196,7 @@ function openImportDialog(admin, toast) {
       ])), plan.updates.length, true),
       block("Nuevos (sin foto)", plan.creations.map((creation) => el("li", { className: "bulk-preview__item" }, [
         el("span", { className: "bulk-preview__name", text: creation.name }),
-        el("span", { className: "bulk-preview__prices mono", text: `S/ ${((creation.fields.price ?? 0) / 100).toFixed(2)} · stock ${creation.fields.stock ?? 0}${creation.categoryGuessed ? " · categoría de respaldo" : ""}` }),
+        el("span", { className: "bulk-preview__prices mono", text: `${soles(creation.fields.price ?? 0)} · stock ${creation.fields.stock ?? 0}${creation.categoryGuessed ? " · categoría de respaldo" : ""}` }),
       ])), plan.creations.length, false),
       block("Filas ignoradas", plan.skipped.map((skip) => el("li", { className: "bulk-preview__item", text: `Fila ${skip.row}: ${skip.reason}` })), plan.skipped.length, false),
     ].filter((node) => node !== null));

@@ -49,7 +49,7 @@ export const MANUAL_TRANSITIONS = Object.freeze({
   nuevo: ["pagado", "entregado", "cancelado"],
   esperando_pago: ["pagado", "cancelado"],
   pagado: ["entregado", "cancelado"],
-  revisar: ["pagado", "cancelado"],
+  revisar: ["pagado", "entregado", "cancelado"],
   entregado: ["pagado"],
   cancelado: ["nuevo"],
 });

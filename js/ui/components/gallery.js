@@ -26,6 +26,8 @@ export function createGallery(images, productName) {
   const stage = el("div", {
     className: "gallery__stage",
     attrs: { tabindex: total > 1 ? 0 : false, "aria-roledescription": total > 1 ? "galería" : false },
+    // El escenario es el recuadro de la foto grande: si va a sangre, lo ocupa entero (photo-backdrop.js).
+    dataset: { photoFrame: "" },
   });
 
   const counter = el("p", { className: "gallery__counter mono", attrs: { "aria-live": "polite" } });

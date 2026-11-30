@@ -10,7 +10,7 @@
  */
 
 import { formatSaleEnd } from "../domain/sale-window.js";
-import { el, requireElement } from "../lib/dom.js";
+import { el, isPlainClick, requireElement } from "../lib/dom.js";
 import { discountPercent } from "../lib/format.js";
 import { maxQtyFor } from "../domain/cart.js";
 import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
@@ -38,7 +38,8 @@ function createStockNote(product) {
     return el("p", { className: "stock-note stock-note--out", text: "Agotado por ahora. Vuelve pronto." });
   }
   if (product.stock <= LOW_STOCK_THRESHOLD) {
-    return el("p", { className: "stock-note stock-note--low", text: `Últimas ${product.stock} unidades.` });
+    const text = product.stock === 1 ? "Última unidad." : `Últimas ${product.stock} unidades.`;
+    return el("p", { className: "stock-note stock-note--low", text });
   }
   return el("p", { className: "stock-note stock-note--ok", text: "Disponible." });
 }
@@ -216,7 +217,7 @@ export function initProductDialog(ctx, cartCommands) {
     let variant = product.variants[0];
     const soldOut = product.stock <= 0;
 
-    const mediaFrame = el("div", { className: "product-detail__media", dataset: { photoFrame: "" } }, [createGallery(imagesFor(product, variant), product.name)]);
+    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(imagesFor(product, variant), product.name)]);
 
     const picker = createVariantPicker(product, variant, (next) => {
       variant = next;
@@ -328,8 +329,11 @@ export function initProductDialog(ctx, cartCommands) {
     ctx.navigator.closeProduct();
   });
 
-  // Relacionados: cambia de ficha sin apilar historial.
+  // Relacionados: cambia de ficha sin apilar historial. Con Ctrl o Cmd se abren en otra pestaña, como cualquier enlace.
   dialog.addEventListener("click", (event) => {
+    if (!isPlainClick(event)) {
+      return;
+    }
     const target = event.target;
     const link = target instanceof Element ? target.closest("a[data-slug]") : null;
     if (link instanceof HTMLAnchorElement && link.dataset.slug !== undefined) {

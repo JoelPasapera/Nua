@@ -13,11 +13,11 @@
  * «hasta el 6 de diciembre» vale hasta las 23:59:59 de ese día en Perú.
  */
 
-/** Diferencia horaria de Perú, fija todo el año. */
-const LIMA_OFFSET = "-05:00";
-const LIMA_OFFSET_MS = -5 * 60 * 60 * 1000;
+import { LIMA_OFFSET, addDays, isValidDate, limaDate } from "./lima-date.js";
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+// Las fechas de Lima viven en lima-date.js; se reexportan aquí porque la tienda,
+// el panel y el servidor las piden junto con las ofertas.
+export { addDays, isValidDate, limaDate as todayInLima };
 
 const WEEKDAYS = Object.freeze(["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]);
 const MONTHS = Object.freeze([
@@ -34,46 +34,12 @@ const MONTHS = Object.freeze([
  */
 
 /**
- * ¿Es una fecha "AAAA-MM-DD" real (no "2026-02-31")?
- * @param {unknown} value
- * @returns {value is string}
- */
-export function isValidDate(value) {
-  if (typeof value !== "string" || !DATE_PATTERN.test(value)) {
-    return false;
-  }
-  const [year, month, day] = value.split("-").map(Number);
-  const probe = new Date(Date.UTC(year, month - 1, day));
-  return probe.getUTCFullYear() === year && probe.getUTCMonth() === month - 1 && probe.getUTCDate() === day;
-}
-
-/**
  * Último instante de un día de Lima, en milisegundos.
  * @param {string} date "AAAA-MM-DD"
  * @returns {number}
  */
 export function saleEndInstant(date) {
   return Date.parse(`${date}T23:59:59.999${LIMA_OFFSET}`);
-}
-
-/**
- * La fecha de hoy en Lima, "AAAA-MM-DD".
- * @param {Date} [now]
- * @returns {string}
- */
-export function todayInLima(now = new Date()) {
-  return new Date(now.getTime() + LIMA_OFFSET_MS).toISOString().slice(0, 10);
-}
-
-/**
- * Suma días a una fecha "AAAA-MM-DD".
- * @param {string} date
- * @param {number} days
- * @returns {string}
- */
-export function addDays(date, days) {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
 /**

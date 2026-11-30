@@ -6,6 +6,8 @@
  * igual desde la tarjeta que desde la ficha.
  */
 
+import { pluralize } from "../lib/format.js";
+
 /** @typedef {import("../types.js").Product} Product */
 
 /**
@@ -23,15 +25,19 @@ export function createCartCommands(ctx, openCart) {
     add(product, variantId, qty) {
       const added = ctx.actions.addToCart(product, variantId, qty);
 
-      if (!added) {
+      if (added === 0) {
         ctx.toast.show(`Ya tienes en tu lista todas las unidades disponibles de ${product.name}.`, { tone: "warning" });
         return;
       }
 
       const variant = ctx.repository.variantOf(product, variantId);
       const detail = product.variants.length > 1 ? ` (${product.variantName.toLowerCase()} ${variant.label})` : "";
+      // Si no cabían todas las pedidas, se dice cuántas entraron: el aviso no puede prometer más.
+      const message = added < qty
+        ? `Añadiste ${pluralize(added, "unidad", "unidades")} de ${product.name}${detail}: es lo máximo disponible.`
+        : `Añadiste ${product.name}${detail} a tu lista.`;
 
-      ctx.toast.show(`Añadiste ${product.name}${detail} a tu lista.`, {
+      ctx.toast.show(message, {
         tone: "success",
         action: { label: "Ver lista", onClick: openCart },
       });

@@ -59,11 +59,57 @@ con pestañas en forma de píldora da acceso directo a cada sección.
 
 Alineación a la izquierda; rejilla de catálogo con `auto-fill` y consultas de contenedor en la tarjeta.
 
+## Fotos de producto: dos tratamientos
+
+El recuadro de la foto es **cuadrado (1:1)**. Medida recomendada: **1080 × 1080 px** (mínimo 800 × 800;
+el panel guarda 800 px y una miniatura de 360 px). La tienda mira el borde de cada foto y elige sola:
+
+| La foto… | Tratamiento | Se ve así |
+|---|---|---|
+| tiene **fondo transparente** (recorte, render) | **Recorte**: descansa sobre el papel cuadriculado, con aire alrededor | el objeto «apoyado» en la hoja de pedido |
+| tiene **fondo propio** (afiche, foto de estudio sobre blanco, foto de ambiente) | **A sangre**: ocupa todo el recuadro, de borde a borde | el recuadro *es* la foto |
+
+Reglas del tratamiento a sangre:
+
+- **Nunca se recorta.** Un afiche trae texto; cortarlo es peor que cualquier banda.
+- Si la foto no es cuadrada, el espacio que sobra se pinta con la **prolongación de sus propios
+  bordes** (suavizada): el blanco de estudio sigue hasta el borde del recuadro y el fondo de un
+  afiche continúa. No aparece papel cuadriculado alrededor ni un color plano que no case.
+- Una foto cuadrada llena el recuadro exacto: es lo ideal para un afiche.
+- Vale lo mismo en la tarjeta, la ficha, «Mi lista», los relacionados, la tarjeta para WhatsApp,
+  el catálogo en PDF y el panel (la foto se ve al subirla como la verá el cliente): una foto se ve
+  igual en todas partes.
+- En los sitios diminutos (sugerencias del buscador, collage del escaparate) la foto con fondo se
+  muestra como una **estampa**: cuadrada, entera, con sus bordes prolongados, borde fino y esquinas
+  suaves. En el collage las estampas no se solapan (taparían parte de la foto): caben tres en fila.
+- **Nada se mueve al cargar.** El recuadro y la caja de la foto miden siempre lo mismo; pasar de un
+  tratamiento a otro solo cambia el relleno de la foto (`css/components/photo-frame.css`). Así la
+  tienda decide el tratamiento cuando la foto llega, sin que la página dé saltos (CLS 0).
+- **A sangre desde el primer pintado.** El panel guarda en el nombre del archivo si la foto trae
+  fondo (`k3x9.fondo.webp`, `js/domain/photo-name.js`). El servidor y la tienda lo leen y escriben
+  la foto ya ocupando su recuadro, antes de que cargue el JavaScript: no se ve primero «pequeña
+  sobre el papel» y luego grande. Una foto sin la marca (subida antes, o copiada a mano) se
+  reconoce igual al cargar, mirando su borde; la marca solo adelanta la decisión.
+- El panel no rechaza ninguna foto: al subirla **aconseja** si quedará borrosa (menos de 800 px) o
+  si, por no ser cuadrada, el recuadro se completará con su fondo.
+
+```
+ recorte (PNG transparente)      a sangre, cuadrada           a sangre, apaisada
+┌───────────────────────┐      ┌───────────────────────┐    ┌───────────────────────┐
+│ · · · · · · · · · · · │      │███████████████████████│    │▒▒▒▒▒ borde prolongado ▒│
+│ · ·   ┌───────┐   · · │      │███████████████████████│    │███████████████████████│
+│ · ·   │ frasco│   · · │      │██████  AFICHE  ███████│    │██████  AFICHE  ███████│
+│ · ·   └───────┘   · · │      │███████████████████████│    │███████████████████████│
+│ · · · · · · · · · · · │      │███████████████████████│    │▒▒▒▒▒ borde prolongado ▒│
+└───────────────────────┘      └───────────────────────┘    └───────────────────────┘
+```
+
 ## Principios
 
-1. **El elemento memorable:** los envases son renders 3D propios, todos con la misma luz de estudio y
-   la etiqueta de la marca (hoja + NÚA), apoyados sobre un recorte de papel cuadriculado. Al elegir
-   otro aroma, el frasco de la foto cambia de color.
+1. **El elemento memorable:** la hoja de pedido cuadriculada con su margen lima. Los productos con
+   fondo transparente (los renders 3D propios, con la misma luz de estudio) se apoyan sobre un
+   recorte de ese papel; al elegir otro aroma, el frasco cambia de color. Las fotos con fondo
+   propio ocupan su recuadro entero, como una estampa pegada en la hoja.
 2. La hoja cuadriculada es el lienzo; todo lo demás (tarjetas, botones) es sobrio: borde fino, sin sombras.
 3. El rojo se gasta solo en el margen y en las rebajas; el azul tinta marca lo accionable.
 
@@ -73,5 +119,11 @@ Alineación a la izquierda; rejilla de catálogo con `auto-fill` y consultas de 
 - Tarjetas con sombra gris difusa y degradados: sustituidas por bordes finos sobre papel.
 - Hero con número grande + etiqueta + degradado: el encabezado es una línea manuscrita subrayada.
 - Animaciones de entrada en cada sección: solo se anima lo que responde a una acción (cajón del carrito, toasts).
-- Fotos de ambiente con fondos distintos: se eligieron renders homogéneos con fondo transparente para
-  que el catálogo se vea ordenado y la cuadrícula se mantenga.
+- Exigir un solo tipo de foto: el catálogo real mezcla afiches de marca y fotos de estudio sobre
+  blanco. En lugar de prohibirlos, cada tipo tiene su tratamiento (arriba) y el recuadro mide
+  siempre lo mismo, así la cuadrícula sigue ordenada.
+- Recortar las fotos para llenar el recuadro (`object-fit: cover`): corta el texto de los afiches.
+- Bandas de color plano o papel cuadriculado alrededor de una foto con fondo: se nota el rectángulo
+  de la foto «pegado». Se prolongan sus bordes.
+- Difuminar la foto entera como fondo (el recurso de las redes sociales): cuesta un filtro por
+  tarjeta y ensucia los fondos lisos; prolongar el borde es más limpio y casi gratis.

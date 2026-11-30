@@ -1,0 +1,86 @@
+/* Foto de producto y su recuadro.
+   Lo usan la tienda (tarjetas, ficha, «Mi lista», mini-tarjetas) y el panel (la
+   foto se ve al subirla como la verá el cliente). El porqué de los dos
+   tratamientos —recorte y a sangre— está en DESIGN.md. */
+@layer components {
+  /* ---- Imagen de producto ---- */
+  .product-img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  /* ---- Recuadro de foto ----
+     El recuadro ([data-photo-frame]) y su foto miden siempre lo mismo, sea cual
+     sea la foto: un bloque invisible (::after) le da el tamaño —un cuadrado del
+     ancho disponible— y la foto lo cubre entero, por encima. Lo que cambia con
+     el tratamiento es solo el relleno de la foto:
+       - recorte: hereda el relleno del recuadro y queda con su margen sobre el papel;
+       - a sangre: lo pierde y llega a los bordes.
+     Como la caja de la foto no se mueve al pasar de uno a otro, la página no da
+     saltos cuando la foto termina de cargar. El porqué está en DESIGN.md. */
+  [data-photo-frame] {
+    position: relative;
+  }
+
+  [data-photo-frame]::after {
+    content: "";
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+  }
+
+  [data-photo-frame] > .product-img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: inherit;
+    aspect-ratio: auto;
+  }
+
+  /* ---- Foto con fondo propio: «a sangre» ----
+     Un afiche o una foto de estudio ocupan todo su recuadro, enteros (nunca se
+     recortan). Lo que sobre, si la foto no tiene la proporción del recuadro, se
+     pinta con la prolongación de sus bordes.
+
+     La marca de la foto (data-photo-bleed) llega por dos caminos: ya escrita en
+     el HTML, si el nombre del archivo dice que trae fondo (js/domain/photo-name.js),
+     o al terminar de cargar, mirando su borde (js/ui/components/photo-backdrop.js).
+     La del recuadro (data-photo-backing) y las variables con el color y la
+     prolongación las pone siempre photo-backdrop.js, con la foto ya cargada. */
+  [data-photo-frame] > .product-img[data-photo-bleed="true"] {
+    padding: 0;
+  }
+
+  /* El recuadro deja el papel cuadriculado: ahora es de la foto. Vale desde el
+     primer pintado si la foto ya viene marcada (:has); mientras no se conoce su
+     color, el fondo es el de la superficie. `:is()` descarta la parte con :has
+     en un navegador que no la entienda, sin perder la regla entera. */
+  :is([data-photo-backing="true"], [data-photo-frame]:has(> .product-img[data-photo-bleed="true"]:first-child)) {
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--photo-bg, var(--color-surface));
+    background-image: none;
+  }
+
+  /* La prolongación: una imagen diminuta de 3 × 3 celdas con la foto en la
+     central y sus bordes estirados en las demás (js/lib/photo-fit.js). Esta capa
+     mide el triple que el recuadro; al encajar la imagen entera en ella
+     (contain), su celda central queda justo debajo de la foto, sea cual sea la
+     proporción del recuadro, y lo de alrededor llena lo que la foto no cubre. */
+  [data-photo-backing="true"]::before {
+    content: "";
+    position: absolute;
+    inset: -100%;
+    z-index: -1;
+    background: var(--photo-ext, none) center / contain no-repeat;
+  }
+
+  /* Imagen que no cargó: recuadro neutro en lugar del icono roto. */
+  .product-img[data-broken="true"] {
+    background: var(--color-surface-sunken);
+    color: transparent;
+  }
+}

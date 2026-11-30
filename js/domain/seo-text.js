@@ -8,6 +8,8 @@
  * dos dicen siempre lo mismo.
  */
 
+import { soles } from "../lib/format.js";
+
 export const STORE_NAME = "Núa";
 
 /** Ciudad desde donde se vende: la mayoría de búsquedas locales la incluyen. */
@@ -21,15 +23,6 @@ export const HOME_DESCRIPTION = "Jabones artesanales, shampoo sin sulfatos, deso
 
 /** Entradilla de la portada (la misma que trae index.html). */
 export const HOME_LEAD = "Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Arma tu lista y envíanosla por WhatsApp.";
-
-/**
- * "S/ 12.90".
- * @param {number} cents
- * @returns {string}
- */
-function soles(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
-}
 
 /**
  * Une una lista en español: "a", "a y b", "a, b y c".

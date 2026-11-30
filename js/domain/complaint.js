@@ -10,6 +10,7 @@
  */
 
 import { addBusinessDays, limaDate } from "./business-days.js";
+import { soles } from "../lib/format.js";
 
 /** Plazo de respuesta: 15 días hábiles improrrogables. */
 export const RESPONSE_DAYS = 15;
@@ -280,15 +281,6 @@ export function formatLimaDateTime(iso) {
  */
 export function formatDate(isoDate) {
   return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`;
-}
-
-/**
- * "S/ 39.90".
- * @param {number} cents
- * @returns {string}
- */
-function soles(cents) {
-  return `S/ ${(cents / 100).toFixed(2)}`;
 }
 
 /**

@@ -9,6 +9,10 @@
  * tocar JavaScript, y para que cambiar a una API real sea cambiar una URL.
  * Si un producto llega mal formado se descarta y se avisa por consola, en lugar
  * de romper toda la tienda.
+ *
+ * El servidor usa la misma validación para sus páginas (server/catalog-view.js):
+ * así nunca publica en Google ni en el mapa del sitio un producto que la tienda
+ * descartaría al cargar.
  */
 
 import { effectivePrice, isValidDate } from "../domain/sale-window.js";
@@ -169,9 +173,10 @@ function parseSpecs(raw) {
 /**
  * @param {unknown} raw
  * @param {ReadonlySet<string>} categoryIds
+ * @param {Date} now  Para decidir si la oferta sigue vigente.
  * @returns {Product}
  */
-function parseProduct(raw, categoryIds) {
+function parseProduct(raw, categoryIds, now) {
   if (!isRecord(raw)) {
     throw new Error("producto inválido");
   }
@@ -214,7 +219,7 @@ function parseProduct(raw, categoryIds) {
   // Oferta: si venció su fecha, vale el precio normal y la oferta desaparece (ver js/domain/sale-window.js).
   const compareAt = typeof raw.compareAt === "number" ? Math.round(raw.compareAt) : undefined;
   const saleEndsAt = isValidDate(raw.saleEndsAt) ? raw.saleEndsAt : undefined;
-  const effective = effectivePrice({ price: product.price, compareAt, saleEndsAt });
+  const effective = effectivePrice({ price: product.price, compareAt, saleEndsAt }, now);
   product.price = effective.price;
   if (effective.compareAt !== undefined) {
     product.compareAt = effective.compareAt;
@@ -246,16 +251,27 @@ export async function loadCatalog(url) {
 }
 
 /**
+ * @typedef {Object} ParseOptions
+ * @property {Date} [now]  Momento para el que se calculan las ofertas vigentes (por defecto, ahora).
+ * @property {(position: number, reason: string) => void} [onDiscard]
+ *   Aviso por cada producto descartado (posición desde 1). Por defecto se escribe en la consola.
+ */
+
+/**
  * Valida y normaliza un catálogo ya leído como JSON, venga de donde venga
- * (el propio sitio o la API de GitHub en el panel).
+ * (el propio sitio, la API de GitHub en el panel o el servidor).
  * @param {unknown} data
+ * @param {ParseOptions} [options]
  * @returns {Catalog}
  * @throws {Error} si la estructura general es inválida.
  */
-export function parseCatalog(data) {
+export function parseCatalog(data, options = {}) {
   if (!isRecord(data) || !Array.isArray(data.categories) || !Array.isArray(data.products)) {
     throw new Error("El catálogo no tiene las listas «categories» y «products».");
   }
+  const now = options.now ?? new Date();
+  const onDiscard = options.onDiscard
+    ?? ((position, reason) => console.warn(`[catálogo] Producto n.º ${position} descartado: ${reason}.`));
 
   const categories = data.categories.map(parseCategory);
   const categoryIds = new Set(categories.map((category) => category.id));
@@ -263,18 +279,23 @@ export function parseCatalog(data) {
   /** @type {Product[]} */
   const products = [];
   const seenSlugs = new Set();
+  const seenIds = new Set();
 
   data.products.forEach((raw, index) => {
     try {
-      const product = parseProduct(raw, categoryIds);
+      const product = parseProduct(raw, categoryIds, now);
       if (seenSlugs.has(product.slug)) {
         throw new Error(`el slug "${product.slug}" está repetido`);
       }
+      // Dos productos con el mismo id se pisarían en la lista del cliente y en los favoritos.
+      if (seenIds.has(product.id)) {
+        throw new Error(`el id "${product.id}" está repetido`);
+      }
       seenSlugs.add(product.slug);
+      seenIds.add(product.id);
       products.push(product);
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      console.warn(`[catálogo] Producto n.º ${index + 1} descartado: ${reason}.`);
+      onDiscard(index + 1, error instanceof Error ? error.message : String(error));
     }
   });
 

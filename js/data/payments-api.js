@@ -16,7 +16,7 @@
  * @property {string} statusDetail
  * @property {number} amountCents
  * @property {string} method
- * @property {string} reference
+ * @property {string} reference          Código del pedido; vacío si no se envió el código correcto.
  * @property {string | null} approvedAt
  * @property {PaidOrder | null} [order]  Pedido conciliado (solo si se envió su código).
  */
@@ -58,15 +58,16 @@ async function throwFrom(response) {
 
 /**
  * @param {readonly CartLine[]} lines
+ * @param {string} reference  Código de pedido de la lista; el servidor lo usa si puede y devuelve el definitivo.
  * @returns {Promise<{ checkoutUrl: string, reference: string, totalCents: number }>}
  */
-export async function createCheckout(lines) {
+export async function createCheckout(lines, reference) {
   let response;
   try {
     response = await fetch("api/pago/crear", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lines: lines.map(({ productId, variantId, qty }) => ({ productId, variantId, qty })) }),
+      body: JSON.stringify({ reference, lines: lines.map(({ productId, variantId, qty }) => ({ productId, variantId, qty })) }),
     });
   } catch {
     throw new PaymentApiError("Sin conexión. Revisa tu internet e inténtalo de nuevo.");

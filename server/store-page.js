@@ -3,30 +3,44 @@
 /**
  * @file Páginas de la tienda generadas en el servidor: portada, categoría y producto.
  * Responsabilidad única: tomar index.html y rellenar sus marcas con lo que leen
- * Google y las vistas previas de WhatsApp y Facebook: título, descripción,
- * enlace canónico, Open Graph, datos estructurados (schema.org), el encabezado
- * y una primera versión de la cuadrícula de productos con enlaces reales.
+ * Google y las vistas previas de WhatsApp y Facebook (título, descripción,
+ * enlace canónico, Open Graph, datos estructurados) y con lo primero que ve el
+ * cliente: encabezado, barra de departamentos, escaparate y primera página de
+ * productos.
  *
- * Es mejora progresiva, no un sitio aparte: el cliente recibe la misma tienda,
- * y al cargar el JavaScript la cuadrícula se vuelve a dibujar con filtros,
- * carrito y fichas. Funciones puras, sin red: se prueban en Node.
+ * Es mejora progresiva, no un sitio aparte: el cliente recibe la misma tienda
+ * ya pintada y, al cargar el JavaScript, cada pieza se sustituye por su versión
+ * interactiva, idéntica (server/store-markup.js), así que la página no salta.
+ * Funciones puras, sin red: se prueban en Node.
  *
  * Marcas de index.html:
- *   <!-- seo:base -->                     → <base href="/"> en /c/ y /p/
- *   <!-- seo:start --> … <!-- seo:end -->  → bloque de metadatos
- *   <!--ssr:h1--> … <!--/ssr:h1-->         → encabezado principal
- *   <!--ssr:lead--> … <!--/ssr:lead-->     → entradilla
+ *   <!-- seo:base -->                      → <base href="/"> en /c/ y /p/
+ *   <!-- seo:start --> … <!-- seo:end -->   → bloque de metadatos
+ *   <!--ssr:departments-->                 → barra de departamentos
+ *   <!--ssr:h1--> … <!--/ssr:h1-->          → encabezado principal
+ *   <!--ssr:lead--> … <!--/ssr:lead-->      → entradilla
+ *   <!--ssr:showcase-->                    → tarjetas del escaparate
+ *   <!--ssr:filters-count-->               → n.º de filtros activos del botón «Filtros»
+ *   <!--ssr:count-->                       → «38 productos»
+ *   <!--ssr:chips-->                       → fichas de los filtros activos
  *   <!--ssr:grid-->                        → tarjetas de producto
  *   <!--ssr:footer-->                      → enlaces a las categorías
+ * Y dos etiquetas que se ocultan o muestran por su atributo: data-showcase
+ * (el escaparate solo se ve sin filtros) y data-active-chips.
  */
 
-import { escapeHtml, absoluteUrl, productStructuredData, shareDescription, soles, STORE_NAME } from "./product-page.js";
-import { categoryPath, childrenOf, departments, productsIn } from "./catalog-view.js";
+import { escapeHtml, fillMarker, setBooleanAttribute } from "./html.js";
+import { absoluteUrl, productStructuredData, shareDescription, STORE_NAME } from "./product-page.js";
+import { categoryPath, childrenOf, productsIn } from "./catalog-view.js";
+import { chipHtml, departmentNavHtml, footerLinksHtml, productGridHtml, showcaseHtml } from "./store-markup.js";
 import { HOME_DESCRIPTION, HOME_TITLE, categoryLead, categoryTitle, productTitle } from "../js/domain/seo-text.js";
+import { firstPage } from "../js/domain/storefront.js";
+import { PAGE_SIZE } from "../js/data/commerce-rules.js";
+import { pluralize } from "../js/lib/format.js";
 
 /** @typedef {import("./catalog-view.js").CatalogView} CatalogView */
-/** @typedef {import("./catalog-view.js").ServerCategory} ServerCategory */
-/** @typedef {import("./product-page.js").RawProduct} RawProduct */
+/** @typedef {import("../js/types.js").Product} Product */
+/** @typedef {import("../js/types.js").Category} Category */
 
 /**
  * Datos de contacto que aparecen en los datos de la tienda (de data/tienda.json).
@@ -55,14 +69,14 @@ import { HOME_DESCRIPTION, HOME_TITLE, categoryLead, categoryTitle, productTitle
  */
 
 /**
+ * Lo que se ve en la página antes de que cargue el JavaScript.
  * @typedef {Object} PageBody
- * @property {string | null} heading   Texto del h1; null deja el de la portada.
- * @property {string | null} lead      Entradilla; null deja la de la portada.
- * @property {RawProduct[]} products   Tarjetas iniciales de la cuadrícula.
+ * @property {string | null} heading     Texto del h1; null deja el de la portada.
+ * @property {string | null} lead        Entradilla; null deja la de la portada.
+ * @property {readonly Product[]} products  Tarjetas de la cuadrícula, ya en orden.
+ * @property {number | null} total       Productos que cuenta la barra («38 productos»); null la deja vacía.
+ * @property {string} categoryId         Categoría filtrada ("" en la portada y en un producto).
  */
-
-/** Cuántas tarjetas se dibujan en el servidor (el resto llega con el JavaScript). */
-const SSR_CARDS = 24;
 
 /**
  * Sustituye lo que hay entre dos marcas (las marcas se conservan).
@@ -127,42 +141,6 @@ export function buildHeadBlock(meta) {
 }
 
 /**
- * Tarjeta de producto mínima con enlace real (el JavaScript la reemplaza).
- * @param {RawProduct} product
- * @param {boolean} eager  Las primeras fotos se cargan enseguida (mejora el LCP).
- * @returns {string}
- */
-export function productCardHtml(product, eager) {
-  const e = escapeHtml;
-  const href = `/p/${encodeURIComponent(product.slug)}`;
-  const photo = product.thumbnail ?? product.images?.[0];
-  const image = photo === undefined
-    ? ""
-    : `<a class="product-card__media" href="${e(href)}" tabindex="-1" aria-hidden="true"><img src="/${e(photo.replace(/^\/+/, ""))}" alt="" width="360" height="360"${eager ? "" : ' loading="lazy"'} decoding="async"></a>`;
-  const description = (product.description ?? "").trim().split(/(?<=[.!?])\s/)[0];
-  const sale = product.compareAt !== undefined && product.compareAt > product.price
-    ? ` <s>${e(soles(product.compareAt))}</s>`
-    : "";
-  const stock = product.stock > 0 ? "" : " · Agotado";
-  return `<li class="product-card"><article class="product-card__inner">${image}<div class="product-card__body">`
-    + `<h3 class="product-card__title"><a class="product-card__link" href="${e(href)}">${e(product.name)}</a></h3>`
-    + (description === "" ? "" : `<p class="product-card__desc">${e(description)}</p>`)
-    + `<p class="product-card__price mono">${e(soles(product.price))}${sale}${stock}</p>`
-    + `</div></article></li>`;
-}
-
-/**
- * Enlaces del pie a cada departamento.
- * @param {CatalogView} view
- * @returns {string}
- */
-export function footerLinksHtml(view) {
-  return departments(view)
-    .map((department) => `<a href="/c/${encodeURIComponent(department.id)}">${escapeHtml(department.name)}</a>`)
-    .join("");
-}
-
-/**
  * Rellena index.html con los datos de una página.
  * @param {string} template   index.html tal como está publicado.
  * @param {PageMeta} meta
@@ -172,18 +150,46 @@ export function footerLinksHtml(view) {
  * @returns {string}
  */
 export function renderPage(template, meta, body, view, needsBase) {
-  let html = template.replace("<!-- seo:base -->", needsBase ? '<base href="/">' : "");
+  const { repository } = view;
+  const filtering = body.categoryId !== "";
+  const activeDepartment = filtering ? repository.departmentOf(body.categoryId) ?? "" : "";
+
+  let html = fillMarker(template, "<!-- seo:base -->", needsBase ? '<base href="/">' : "");
   html = replaceBetween(html, "<!-- seo:start -->", "<!-- seo:end -->", buildHeadBlock(meta));
+  html = fillMarker(html, "<!--ssr:departments-->", departmentNavHtml(repository, activeDepartment));
   if (body.heading !== null) {
     html = replaceBetween(html, "<!--ssr:h1-->", "<!--/ssr:h1-->", escapeHtml(body.heading));
   }
   if (body.lead !== null) {
     html = replaceBetween(html, "<!--ssr:lead-->", "<!--/ssr:lead-->", escapeHtml(body.lead));
   }
-  const cards = body.products.slice(0, SSR_CARDS).map((product, index) => productCardHtml(product, index < 4)).join("");
-  html = html.replace("<!--ssr:grid-->", cards);
-  html = html.replace("<!--ssr:footer-->", footerLinksHtml(view));
+
+  // El escaparate solo se ve sin filtros, igual que en la tienda (js/ui/department-showcase.js).
+  html = fillMarker(html, "<!--ssr:showcase-->", showcaseHtml(repository));
+  html = setBooleanAttribute(html, "data-showcase", "hidden", filtering);
+
+  // Con una categoría elegida, la barra muestra su ficha y el botón «Filtros» cuenta uno.
+  const chips = filtering ? chipHtml(repository.categoryPath(body.categoryId).join(" › ")) : "";
+  html = fillMarker(html, "<!--ssr:chips-->", chips);
+  html = setBooleanAttribute(html, "data-active-chips", "hidden", !filtering);
+  html = fillMarker(html, "<!--ssr:filters-count-->", filtering ? "(1)" : "");
+
+  html = fillMarker(html, "<!--ssr:count-->", body.total === null ? "" : escapeHtml(pluralize(body.total, "producto", "productos")));
+  html = fillMarker(html, "<!--ssr:grid-->", productGridHtml(body.products, repository));
+  html = fillMarker(html, "<!--ssr:footer-->", footerLinksHtml(repository));
   return html;
+}
+
+/**
+ * La plantilla sin rellenar, lista para servir si construir una página falla:
+ * el cliente recibe la tienda de siempre (el JavaScript dibuja todo) y solo se
+ * pierden, esa vez, los datos para buscadores.
+ * @param {string} template
+ * @param {boolean} needsBase  true en /c/ y /p/.
+ * @returns {string}
+ */
+export function plainPage(template, needsBase) {
+  return fillMarker(template, "<!-- seo:base -->", needsBase ? '<base href="/">' : "");
 }
 
 /* ------------------------------ Datos estructurados ------------------------------ */
@@ -195,6 +201,8 @@ export function renderPage(template, meta, body, view, needsBase) {
  * @returns {Record<string, unknown>}
  */
 export function storeStructuredData(origin, contact) {
+  // Solo propiedades que schema.org define para una organización: las de un
+  // local físico (monedas y medios de pago aceptados) las rechazan los validadores.
   /** @type {Record<string, unknown>} */
   const data = {
     "@context": "https://schema.org",
@@ -207,8 +215,6 @@ export function storeStructuredData(origin, contact) {
     description: HOME_DESCRIPTION,
     areaServed: { "@type": "Country", name: "Perú" },
     address: { "@type": "PostalAddress", addressLocality: "Lima", addressCountry: "PE" },
-    currenciesAccepted: "PEN",
-    paymentAccepted: "Yape, tarjeta de crédito, tarjeta de débito",
   };
   if (contact.whatsapp !== undefined && /^\d{8,15}$/.test(contact.whatsapp)) {
     data.contactPoint = {
@@ -240,7 +246,7 @@ function websiteStructuredData(origin) {
 /**
  * Migas de pan: Inicio › Departamento › Subcategoría › (Producto).
  * @param {string} origin
- * @param {ServerCategory[]} path
+ * @param {readonly Category[]} path
  * @param {{ name: string, url: string }} [last]
  * @returns {Record<string, unknown>}
  */
@@ -260,17 +266,18 @@ export function breadcrumbStructuredData(origin, path, last) {
 }
 
 /**
- * Lista de productos (para la portada y las categorías).
+ * Lista de productos de la página (los que se ven, en su orden).
  * @param {string} origin
- * @param {RawProduct[]} products
+ * @param {readonly Product[]} shown   Productos de la primera página.
+ * @param {number} total               Cuántos hay en total en esa lista.
  * @returns {Record<string, unknown>}
  */
-function itemListStructuredData(origin, products) {
+function itemListStructuredData(origin, shown, total) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    numberOfItems: products.length,
-    itemListElement: products.slice(0, SSR_CARDS).map((product, index) => ({
+    numberOfItems: total,
+    itemListElement: shown.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
       url: `${origin}/p/${encodeURIComponent(product.slug)}`,
@@ -292,16 +299,7 @@ function storeImage(origin, alt) {
 /* ------------------------------------ Páginas ------------------------------------ */
 
 /**
- * Productos en el orden de la portada: primero los que hay en stock.
- * @param {RawProduct[]} products
- * @returns {RawProduct[]}
- */
-function inStockFirst(products) {
-  return [...products].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-}
-
-/**
- * Portada.
+ * Portada: la misma primera página que abre la tienda (js/domain/storefront.js).
  * @param {string} template
  * @param {CatalogView} view
  * @param {string} origin
@@ -309,7 +307,7 @@ function inStockFirst(products) {
  * @returns {string}
  */
 export function buildHomePage(template, view, origin, contact) {
-  const products = inStockFirst(view.products);
+  const page = firstPage(view.repository);
   /** @type {PageMeta} */
   const meta = {
     title: HOME_TITLE,
@@ -317,9 +315,9 @@ export function buildHomePage(template, view, origin, contact) {
     canonical: `${origin}/`,
     ogType: "website",
     image: storeImage(origin, `${STORE_NAME}, productos de aseo personal`),
-    jsonLd: [storeStructuredData(origin, contact), websiteStructuredData(origin), itemListStructuredData(origin, products)],
+    jsonLd: [storeStructuredData(origin, contact), websiteStructuredData(origin), itemListStructuredData(origin, page.items, page.total)],
   };
-  return renderPage(template, meta, { heading: null, lead: null, products }, view, false);
+  return renderPage(template, meta, { heading: null, lead: null, products: page.items, total: page.total, categoryId: "" }, view, false);
 }
 
 /**
@@ -335,19 +333,19 @@ export function buildCategoryPage(template, view, categoryId, origin) {
   if (category === undefined) {
     return null;
   }
-  const products = inStockFirst(productsIn(view, categoryId));
-  if (products.length === 0) {
+  const all = productsIn(view, categoryId);
+  if (all.length === 0) {
     return null;
   }
-  const prices = products.map((product) => product.price);
+  // La primera página, en el mismo orden que mostrará la tienda con esa categoría elegida.
+  const page = firstPage(view.repository, categoryId);
   const lead = categoryLead({
     name: category.name,
-    count: products.length,
+    count: all.length,
     children: childrenOf(view, categoryId).map((child) => child.name),
-    minPrice: Math.min(...prices),
+    minPrice: Math.min(...all.map((product) => product.price)),
   });
   const url = `${origin}/c/${encodeURIComponent(categoryId)}`;
-  const path = categoryPath(view, categoryId);
   const title = categoryTitle(category.name);
 
   /** @type {PageMeta} */
@@ -359,35 +357,57 @@ export function buildCategoryPage(template, view, categoryId, origin) {
     image: storeImage(origin, category.name),
     jsonLd: [
       { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url, description: lead, isPartOf: { "@id": `${origin}/#tienda` } },
-      breadcrumbStructuredData(origin, path),
-      itemListStructuredData(origin, products),
+      breadcrumbStructuredData(origin, categoryPath(view, categoryId)),
+      itemListStructuredData(origin, page.items, page.total),
     ],
   };
-  return renderPage(template, meta, { heading: category.name, lead, products }, view, true);
+  return renderPage(template, meta, { heading: category.name, lead, products: page.items, total: page.total, categoryId }, view, true);
+}
+
+/**
+ * Tipo de imagen por extensión. Las fotos que procesa el panel son WebP; un
+ * catálogo editado a mano puede traer otras, y no deben anunciarse como WebP.
+ */
+const IMAGE_TYPES = new Map([
+  ["webp", "image/webp"],
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["png", "image/png"],
+  ["avif", "image/avif"],
+]);
+
+/**
+ * @param {string} path  "assets/productos/jabon/a.webp"
+ * @returns {string}     "image/webp"
+ */
+export function imageType(path) {
+  const extension = /\.([a-z0-9]+)$/i.exec(path)?.[1].toLowerCase() ?? "";
+  return IMAGE_TYPES.get(extension) ?? "image/webp";
 }
 
 /**
  * Imagen para compartir un producto: la tarjeta de 1200×630 que genera el panel
- * al publicar; si no hay, la foto del producto; si tampoco, la de la tienda.
- * @param {RawProduct} product
+ * al publicar; si no hay (o su oferta venció), la foto del producto.
+ * @param {Product} product
+ * @param {CatalogView} view
  * @param {string} origin
  * @returns {OgImage}
  */
-function productImage(product, origin) {
-  if (product.shareImage !== undefined) {
-    return { url: absoluteUrl(origin, product.shareImage), width: 1200, height: 630, type: "image/jpeg", alt: product.name };
+function productImage(product, view, origin) {
+  const shareImage = view.shareImages.get(product.slug);
+  if (shareImage !== undefined) {
+    return { url: absoluteUrl(origin, shareImage), width: 1200, height: 630, type: "image/jpeg", alt: product.name };
   }
-  const photo = product.images?.[0];
-  if (photo !== undefined) {
-    return { url: absoluteUrl(origin, photo), width: 800, height: 800, type: "image/webp", alt: product.name };
-  }
-  return storeImage(origin, product.name);
+  // 800×800 es el tamaño con el que el panel guarda las fotos (js/admin/image-processor.js).
+  const photo = product.images[0];
+  return { url: absoluteUrl(origin, photo), width: 800, height: 800, type: imageType(photo), alt: product.name };
 }
 
 /**
  * Página de un producto (/p/<slug>). null si no existe.
- * Debajo van los productos de la misma categoría: enlaces internos para Google
- * y sugerencias para quien llega desde un enlace compartido.
+ * Debajo van el producto y los de su mismo departamento: enlaces internos para
+ * Google y sugerencias para quien llega desde un enlace compartido. Al cargar,
+ * la tienda abre la ficha del producto encima.
  * @param {string} template
  * @param {CatalogView} view
  * @param {string} slug
@@ -395,18 +415,16 @@ function productImage(product, origin) {
  * @returns {string | null}
  */
 export function buildProductPage(template, view, slug, origin) {
-  const product = view.products.find((item) => item.slug === slug);
+  const product = view.repository.bySlug.get(slug);
   if (product === undefined) {
     return null;
   }
   const url = `${origin}/p/${encodeURIComponent(product.slug)}`;
-  const path = product.category === undefined ? [] : categoryPath(view, product.category);
+  const path = categoryPath(view, product.category);
   const department = path[0];
   const related = department === undefined
     ? []
     : productsIn(view, department.id).filter((item) => item.slug !== product.slug);
-
-  const image = productImage(product, origin);
 
   const price = (product.price / 100).toFixed(2);
   /** @type {PageMeta} */
@@ -415,7 +433,7 @@ export function buildProductPage(template, view, slug, origin) {
     description: shareDescription(product),
     canonical: url,
     ogType: "product",
-    image,
+    image: productImage(product, view, origin),
     extraHead: `<meta property="product:price:amount" content="${price}">\n  <meta property="product:price:currency" content="PEN">`
       + `\n  <meta property="product:availability" content="${product.stock > 0 ? "in stock" : "out of stock"}">`,
     jsonLd: [
@@ -423,5 +441,13 @@ export function buildProductPage(template, view, slug, origin) {
       breadcrumbStructuredData(origin, path, { name: product.name, url }),
     ],
   };
-  return renderPage(template, meta, { heading: product.name, lead: shareDescription(product), products: [product, ...related] }, view, true);
+  // La barra de la tienda contará todo el catálogo (se abre sin filtros, con la ficha encima).
+  const body = {
+    heading: product.name,
+    lead: shareDescription(product),
+    products: [product, ...related].slice(0, PAGE_SIZE),
+    total: view.products.length,
+    categoryId: "",
+  };
+  return renderPage(template, meta, body, view, true);
 }

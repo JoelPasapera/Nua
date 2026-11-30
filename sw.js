@@ -6,7 +6,10 @@
  * Responsabilidad única: guardar en caché la tienda y servirla cuando no hay red.
  *
  * Estrategias:
- *   - Navegación y catálogo: red primero; sin red, la copia guardada.
+ *   - Navegación y catálogo: red primero; sin red, la copia guardada. Una página
+ *     de producto o de categoría que nunca se visitó se abre, sin red, desde la
+ *     portada guardada (que ya trae todo el catálogo); cualquier otra muestra
+ *     un aviso de «sin conexión».
  *   - Panel de administración: siempre red, nunca caché.
  *   - Catálogo, código y estilos: copia guardada al instante y actualización en
  *     segundo plano (stale-while-revalidate). La próxima visita ya tiene lo nuevo.
@@ -17,7 +20,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v23";
+const VERSION = "v25";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
@@ -35,16 +38,36 @@ sw.addEventListener("install", (event) => {
   );
 });
 
+/** Aviso a las páginas abiertas de que el código de la tienda cambió (lo escucha js/update-boot.js). */
+const UPDATED_MESSAGE = "nua:actualizada";
+
+/**
+ * Al activarse: borra las cachés de versiones anteriores, toma el control de
+ * las páginas abiertas y, si reemplaza a una versión anterior, les avisa.
+ *
+ * El aviso sirve para que la página se recargue una vez: mientras la atendía
+ * la versión anterior pudo recibir HTML nuevo con módulos viejos. El navegador
+ * guarda el mensaje hasta que la página puede oírlo, así que no se pierde
+ * aunque este service worker se active antes de que arranque su JavaScript.
+ * @returns {Promise<void>}
+ */
+async function takeOver() {
+  const keys = await caches.keys();
+  const outdated = keys.filter((key) => key.startsWith("nua-") && key !== SHELL_CACHE && key !== MEDIA_CACHE);
+  await Promise.all(outdated.map((key) => caches.delete(key)));
+  await sw.clients.claim();
+
+  const replacesOlderVersion = outdated.length > 0;
+  if (!replacesOlderVersion) {
+    return;
+  }
+  for (const client of await sw.clients.matchAll({ type: "window" })) {
+    client.postMessage({ type: UPDATED_MESSAGE });
+  }
+}
+
 sw.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key.startsWith("nua-") && key !== SHELL_CACHE && key !== MEDIA_CACHE)
-          .map((key) => caches.delete(key)),
-      ))
-      .then(() => sw.clients.claim()),
-  );
+  event.waitUntil(takeOver());
 });
 
 /**
@@ -56,25 +79,96 @@ function isMedia(request) {
 }
 
 /**
+ * La dirección sin sus parámetros: la clave con la que se guarda una página o el catálogo.
+ * Los parámetros (?fbclid=…, ?pago=…, ?t=…) no cambian lo que devuelve el
+ * servidor; guardarlos crearía una copia nueva por cada enlace distinto.
+ * @param {string} href
+ * @returns {string}
+ */
+function withoutSearch(href) {
+  const url = new URL(href);
+  return url.origin + url.pathname;
+}
+
+/**
  * Red primero; sin red, la copia guardada. Se usa para las páginas y para el
  * catálogo, que cambia cada vez que se guarda desde el panel.
  * @param {Request} request
- * @param {string} [fallbackKey]  Copia a usar si esa petición nunca se guardó.
- * @returns {Promise<Response>}
+ * @returns {Promise<Response | undefined>}  undefined si no hay red ni copia.
  */
-async function networkFirst(request, fallbackKey) {
+async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
+  const key = withoutSearch(request.url);
   try {
     const response = await fetch(request, { cache: "no-cache" });
     if (response.ok) {
-      await cache.put(request, response.clone());
+      await cache.put(key, response.clone());
     }
     return response;
   } catch {
-    const cached = (await cache.match(request, { ignoreSearch: true }))
-      ?? (fallbackKey === undefined ? undefined : await cache.match(fallbackKey));
-    return cached ?? Response.error();
+    return cache.match(key);
   }
+}
+
+/**
+ * Ruta interna de la tienda equivalente a una página del servidor:
+ * /p/<producto> → #/producto/<producto>; /c/<categoría> → #/?cat=<categoría>.
+ * Es la misma regla de js/path-boot.js y js/core/router.js (una prueba lo comprueba).
+ * @param {URL} url
+ * @returns {string | null}  Dirección completa con la ruta interna, o null si no es una de esas páginas.
+ */
+function storeRouteFor(url) {
+  const scope = new URL(sw.registration.scope);
+  if (!url.pathname.startsWith(scope.pathname)) {
+    return null;
+  }
+  const match = /^\/([pc])\/([^/]+)\/?$/.exec(`/${url.pathname.slice(scope.pathname.length)}`);
+  if (match === null) {
+    return null;
+  }
+  const hash = match[1] === "p" ? `#/producto/${match[2]}` : `#/?cat=${match[2]}`;
+  return `${scope.href}${hash}`;
+}
+
+/**
+ * Aviso de «sin conexión» para una página que no está guardada.
+ * @returns {Response}
+ */
+function offlinePage() {
+  const home = new URL(sw.registration.scope).pathname;
+  // Las hojas de estilo se piden a la caché de la tienda: si ya se visitó, el aviso sale con su aspecto.
+  const styles = ["layers", "reset", "fonts", "tokens", "base", "layout", "components/buttons"]
+    .map((name) => `<link rel="stylesheet" href="${home}css/${name}.css">`)
+    .join("");
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">`
+    + `<meta name="viewport" content="width=device-width, initial-scale=1"><title>Sin conexión · Núa</title>${styles}</head>`
+    + `<body><main class="container"><h1>Sin conexión</h1>`
+    + `<p>Esta página necesita internet. Revisa tu conexión y vuelve a intentarlo.</p>`
+    + `<p><a class="button" href="${home}">Ver el catálogo guardado</a></p></main></body></html>`;
+  return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+/**
+ * Una página de la tienda: red primero y, sin red, lo mejor que haya guardado.
+ * @param {Request} request
+ * @param {URL} url
+ * @returns {Promise<Response>}
+ */
+async function navigate(request, url) {
+  const response = await networkFirst(request);
+  if (response !== undefined) {
+    return response;
+  }
+  // Sin red y sin copia de esa página.
+  const storeRoute = storeRouteFor(url);
+  if (storeRoute !== null) {
+    // Un producto o una categoría: la portada guardada sabe mostrarlos por su ruta interna.
+    return Response.redirect(storeRoute, 302);
+  }
+  const scope = new URL(sw.registration.scope);
+  const isHome = url.pathname === scope.pathname || url.pathname === `${scope.pathname}index.html`;
+  const home = isHome ? await (await caches.open(SHELL_CACHE)).match("./") : undefined;
+  return home ?? offlinePage();
 }
 
 /**
@@ -157,13 +251,13 @@ sw.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request, "./"));
+    event.respondWith(navigate(request, url));
     return;
   }
 
   // Catálogo y datos de la tienda (WhatsApp, Yape): siempre la versión más nueva si hay red.
   if (url.pathname.endsWith("/data/catalogo.json") || url.pathname.endsWith("/data/tienda.json")) {
-    event.respondWith(networkFirst(request));
+    event.respondWith(networkFirst(request).then((response) => response ?? Response.error()));
     return;
   }
 

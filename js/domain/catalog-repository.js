@@ -25,6 +25,8 @@
  * @property {ReadonlyMap<string, Product>} bySlug
  * @property {ReadonlyMap<string, Category>} categoriesById
  * @property {readonly string[]} brands                Ordenadas alfabéticamente.
+ * @property {boolean} hasReviews
+ *   true si algún producto tiene reseñas. Sin ninguna, filtrar u ordenar por valoración no tiene sentido y no se ofrece.
  * @property {{ min: number, max: number }} priceBounds Céntimos.
  * @property {(categoryId: string) => string | null} departmentOf
  *   Departamento al que pertenece una categoría (ella misma si ya lo es).
@@ -107,6 +109,7 @@ export function createCatalogRepository(products, categories) {
     bySlug,
     categoriesById,
     brands,
+    hasReviews: products.some((product) => product.reviews > 0),
     priceBounds: computePriceBounds(products),
     departmentOf,
     matchesCategory,

@@ -4,6 +4,7 @@
  * @file Registro del service worker.
  * Responsabilidad única: activar el funcionamiento sin conexión cuando el
  * navegador lo permite. Si falla, la tienda sigue funcionando con red.
+ * (La recarga cuando se actualiza el código está en js/update-boot.js.)
  */
 
 /**

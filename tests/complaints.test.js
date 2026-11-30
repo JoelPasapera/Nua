@@ -12,7 +12,7 @@ import { fakeD1 } from "./helpers/fake-d1.js";
 
 import { addBusinessDays, businessDaysUntil, easterSunday, isBusinessDay, peruHolidays } from "../js/domain/business-days.js";
 import { complaintNumber, complaintText, parseAmount, responseDueDate, validateComplaint } from "../js/domain/complaint.js";
-import { buildMessage, dotStuff, encodeHeader, isSafeAddress } from "../server/mail/mime.js";
+import { buildMessage, dotStuff, encodeHeader, isSafeAddress, mailboxHeader } from "../server/mail/mime.js";
 import { sendOverStream, SmtpError } from "../server/mail/smtp-client.js";
 import { createComplaint, listForAdmin, respondComplaint } from "../server/complaints/complaint-api.js";
 import { bearerToken } from "../server/admin-auth.js";
@@ -111,6 +111,25 @@ test("número correlativo con el año de Lima", () => {
 test("MIME: cabeceras codificadas, cuerpo base64 y sin inyección de cabeceras", () => {
   assert.equal(encodeHeader("Hola"), "Hola");
   assert.equal(encodeHeader("Reclamación"), `=?UTF-8?B?${Buffer.from("Reclamación").toString("base64")}?=`);
+  // Un asunto largo se reparte en varias palabras codificadas de 75 caracteres como mucho,
+  // sin partir ningún carácter, y al unirlas se recupera el texto.
+  const subject = "Reclamo N.° 000012-2026: responde antes del 21 de diciembre de 2026 — año nuevo 🎁";
+  const words = encodeHeader(subject).split("\r\n ");
+  assert.ok(words.length > 1);
+  assert.ok(words.every((word) => word.length <= 75 && /^=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?=$/.test(word)));
+  assert.equal(words.map((word) => Buffer.from(word.slice(10, -2), "base64").toString("utf8")).join(""), subject);
+  // Ninguna línea de la cabecera pasa de 76 caracteres (la primera lleva delante "Subject: ").
+  const subjectLines = `Subject: ${encodeHeader(subject)}`.split("\r\n");
+  assert.ok(subjectLines.every((line) => line.length <= 76), subjectLines.map((line) => line.length).join(","));
+  // Remitente: el nombre con tildes va codificado; uno en ASCII, entre comillas (una coma no parte la dirección);
+  // y si la dirección no cabe en la línea, se pliega a la siguiente.
+  assert.equal(mailboxHeader("From", "Núa", "a@b.pe"), `From: =?UTF-8?B?${Buffer.from("Núa").toString("base64")}?= <a@b.pe>`);
+  assert.equal(mailboxHeader("From", 'Nua "Lima", S.A.C.', "a@b.pe"), 'From: "Nua \\"Lima\\", S.A.C." <a@b.pe>');
+  assert.equal(mailboxHeader("From", "Nua\r\nBcc: x@y.z", "a@b.pe").includes("\r\nBcc"), false);
+  const folded = mailboxHeader("From", "Núa · Libro de Reclamaciones", "nuaperu.oficial@gmail.com");
+  assert.match(folded, /\?=\r\n <nuaperu\.oficial@gmail\.com>$/);
+  assert.ok(folded.split("\r\n").every((line) => line.length <= 76), folded);
+
   const message = buildMessage({ from: "a@b.pe", fromName: "Núa", to: ["c@d.pe"], subject: "Hoja\r\nBcc: x@y.z", text: "Línea 1\nLínea 2" }, new Date("2026-11-29T18:00:00Z"), "<1@b.pe>");
   assert.match(message, /^From: =\?UTF-8\?B\?.+\?= <a@b\.pe>\r\n/);
   assert.equal(message.includes("\r\nBcc:"), false);
@@ -197,7 +216,7 @@ function happyServer(line) {
 test("SMTP: conversación completa con autenticación y respuestas multilínea", async () => {
   const { stream, received } = fakeSmtp(happyServer);
   await sendOverStream(stream, { user: "tienda@gmail.com", pass: "clave app" }, "tienda@gmail.com", ["ana@example.com", "dueño@x.pe"], "Subject: x\r\n\r\n.cuerpo");
-  assert.deepEqual(received.slice(0, 2), ["EHLO nua.pages.dev", "AUTH LOGIN"]);
+  assert.deepEqual(received.slice(0, 2), ["EHLO nua-oficial.pages.dev", "AUTH LOGIN"]);
   assert.ok(received.includes("MAIL FROM:<tienda@gmail.com>"));
   assert.ok(received.includes("RCPT TO:<ana@example.com>"));
   assert.ok(received.includes("DATA:Subject: x\r\n\r\n..cuerpo"), "punto duplicado al inicio de línea");

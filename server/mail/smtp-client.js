@@ -98,7 +98,7 @@ class ReplyReader {
  * @param {string} [heloName]
  * @returns {Promise<void>}
  */
-export async function sendOverStream(stream, credentials, from, recipients, data, heloName = "nua.pages.dev") {
+export async function sendOverStream(stream, credentials, from, recipients, data, heloName = "nua-oficial.pages.dev") {
   const reader = new ReplyReader(stream.readable);
   const writer = stream.writable.getWriter();
   const encoder = new TextEncoder();
