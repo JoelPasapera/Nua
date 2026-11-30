@@ -132,6 +132,26 @@
   ],
   "products": [
     {
+      "id": "p042",
+      "slug": "h-2",
+      "name": "H y S Shampoo x 375",
+      "brand": "H y S",
+      "category": "jabon-barra",
+      "price": 1700,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 10,
+      "createdAt": "2026-11-30",
+      "tags": [],
+      "description": "",
+      "specs": [],
+      "thumbnail": "assets/productos/h-2/3c546q-min.webp",
+      "images": [
+        "assets/productos/h-2/3c546q.webp"
+      ],
+      "shareImage": "assets/productos/h-2/compartir-p042-53c9762745.jpg"
+    },
+    {
       "id": "p041",
       "slug": "head-shoulders",
       "name": "Head & Shoulders",
