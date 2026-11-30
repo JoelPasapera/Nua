@@ -10,7 +10,9 @@
 import { el } from "../lib/dom.js";
 import { formatMoney } from "../lib/format.js";
 import { cleanReturnUrl, readPaymentReturn } from "../domain/payment-return.js";
-import { formatListText } from "../domain/order-list.js";
+import { formatListText, formatPaidOrderText, formatPaymentOnlyText, summarizeList } from "../domain/order-list.js";
+import { checkPayment } from "../domain/payment-check.js";
+import { forgetCheckout, readCheckout } from "../data/order-session.js";
 import { buildWhatsAppUrl } from "../domain/whatsapp.js";
 import { PaymentApiError, fetchPaymentStatus } from "../data/payments-api.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
@@ -95,11 +97,14 @@ export function initPaymentResult(ctx, openList) {
     return;
   }
 
-  void fetchPaymentStatus(back.paymentId)
+  const saved = readCheckout();
+  void fetchPaymentStatus(back.paymentId, saved?.reference ?? "")
     .then((payment) => {
       const view = describe(payment);
       const lines = ctx.selectors.resolvedCart(ctx.store.getState());
       const paid = payment.status === "approved" || payment.status === "pending" || payment.status === "in_process";
+      const order = payment.order ?? null;
+      const check = checkPayment({ reference: payment.reference, amountCents: payment.amountCents, order }, saved, summarizeList(lines).total);
 
       const details = el("dl", { className: "yape__data" }, [
         el("dt", { text: "Monto" }),
@@ -109,16 +114,39 @@ export function initPaymentResult(ctx, openList) {
         payment.reference === "" ? null : el("dt", { text: "Pedido" }),
         payment.reference === "" ? null : el("dd", { className: "mono", text: payment.reference }),
       ]);
-
-      const note = paid
-        ? { method: /** @type {const} */ ("Mercado Pago"), status: payment.status === "approved" ? /** @type {const} */ ("approved") : /** @type {const} */ ("pending"), operation: payment.id, reference: payment.reference, amountCents: payment.amountCents }
+      const warning = paid && check.warning !== null
+        ? el("p", { className: "payment-result__warning", attrs: { role: "alert" }, text: check.warning })
         : null;
-      const whatsapp = lines.length === 0 ? null : el("a", {
-        className: "button button--large button--whatsapp",
-        text: "Enviar pedido por WhatsApp",
-        attrs: { href: buildWhatsAppUrl(ctx.settings.whatsapp, formatListText(lines, STORE_NAME, new Date(), note)), target: "_blank", rel: "noopener" },
-      });
-      const clear = payment.status === "approved" && lines.length > 0
+
+      /** @type {import("../domain/order-list.js").OnlineNote} */
+      const note = {
+        method: "Mercado Pago",
+        status: payment.status === "approved" ? "approved" : "pending",
+        operation: payment.id,
+        reference: payment.reference,
+        amountCents: payment.amountCents,
+      };
+      // El mensaje cuenta lo que se pagó: los productos que registró el servidor,
+      // la lista actual solo si suma exactamente lo pagado, o solo el pago.
+      let text = formatPaymentOnlyText(note, STORE_NAME);
+      if (check.itemsFrom === "server" && order !== null) {
+        text = formatPaidOrderText(order.items, order.totalCents, note, STORE_NAME);
+      } else if (check.itemsFrom === "cart" && lines.length > 0) {
+        text = formatListText(lines, STORE_NAME, new Date(), note);
+      }
+      const whatsapp = paid
+        ? el("a", {
+          className: "button button--large button--whatsapp",
+          text: "Enviar pedido por WhatsApp",
+          attrs: { href: buildWhatsAppUrl(ctx.settings.whatsapp, text), target: "_blank", rel: "noopener" },
+        })
+        : null;
+
+      const verified = payment.status === "approved" && check.warning === null;
+      if (verified) {
+        forgetCheckout();
+      }
+      const clear = verified && lines.length > 0
         ? el("button", {
           className: "link-button",
           text: "Ya lo envié: vaciar mi lista",
@@ -127,7 +155,7 @@ export function initPaymentResult(ctx, openList) {
         })
         : null;
 
-      show(view, [paid ? details : null, whatsapp, paid ? clear : retry()]);
+      show(view, [paid ? details : null, warning, whatsapp, paid ? clear : retry()]);
     })
     .catch((error) => {
       const message = error instanceof PaymentApiError ? error.message : "No pudimos confirmar tu pago. Revisa tu correo de Mercado Pago o escríbenos.";

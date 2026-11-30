@@ -33,3 +33,21 @@ export function json(data, status = 200) {
 export function fail(message, status) {
   return json({ error: message }, status);
 }
+
+/**
+ * Lee un cuerpo JSON pequeño.
+ * @param {Request} request
+ * @param {number} maxBytes
+ * @returns {Promise<unknown>}  undefined si no es JSON válido o supera el tamaño.
+ */
+export async function readSmallJson(request, maxBytes) {
+  const raw = await request.text();
+  if (raw.length > maxBytes) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}

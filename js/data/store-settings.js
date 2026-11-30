@@ -32,11 +32,19 @@
  */
 
 /**
+ * Datos de la cotización en PDF que el cliente descarga desde «Mi lista».
+ * @typedef {Object} QuoteSettings
+ * @property {number} validityDays  Días de validez (1 a 60).
+ * @property {string} terms         Condiciones, una por línea (p. ej. «Precios incluyen IGV.»).
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
  * @property {PaymentSettings} pagos
  * @property {LegalSettings} legal
+ * @property {QuoteSettings} quote
  */
 
 /** Valores por defecto de Núa. */
@@ -48,6 +56,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   pagos: Object.freeze({ mercadoPago: false }),
   // Se completan desde el panel («Datos de la tienda»).
   legal: Object.freeze({ businessName: "", ruc: "", address: "", email: "" }),
+  quote: Object.freeze({ validityDays: 7, terms: "" }),
 });
 
 /** Código de país de Perú: se añade si el número tiene solo 9 dígitos. */
@@ -115,6 +124,9 @@ export function validateSettings(settings) {
   if (settings.yape.holder.trim() === "") {
     issues.push("Escribe el nombre que aparece en tu Yape, para que el cliente confirme a quién paga.");
   }
+  if (!Number.isInteger(settings.quote.validityDays) || settings.quote.validityDays < 1 || settings.quote.validityDays > 60) {
+    issues.push("La validez de la cotización debe ser de 1 a 60 días.");
+  }
   if (settings.legal.ruc !== "" && !/^(10|15|17|20)\d{9}$/.test(settings.legal.ruc)) {
     issues.push("El RUC debe tener 11 dígitos (empieza por 10 si eres persona natural, 20 si es empresa).");
   }
@@ -157,6 +169,8 @@ export function parseSettings(data) {
   const yape = typeof record.yape === "object" && record.yape !== null ? /** @type {Record<string, unknown>} */ (record.yape) : {};
   const pagos = typeof record.pagos === "object" && record.pagos !== null ? /** @type {Record<string, unknown>} */ (record.pagos) : {};
   const legal = typeof record.legal === "object" && record.legal !== null ? /** @type {Record<string, unknown>} */ (record.legal) : {};
+  const quote = typeof record.quote === "object" && record.quote !== null ? /** @type {Record<string, unknown>} */ (record.quote) : {};
+  const validityDays = Number.isInteger(quote.validityDays) ? /** @type {number} */ (quote.validityDays) : DEFAULT_SETTINGS.quote.validityDays;
   /** @param {unknown} value */
   const text = (value) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "");
 
@@ -174,6 +188,10 @@ export function parseSettings(data) {
       ruc: onlyDigits(text(legal.ruc)),
       address: text(legal.address),
       email: text(legal.email).toLowerCase(),
+    },
+    quote: {
+      validityDays: Math.min(Math.max(validityDays, 1), 60),
+      terms: typeof quote.terms === "string" ? quote.terms.replace(/\r\n?/g, "\n").trim().slice(0, 600) : "",
     },
   };
 }

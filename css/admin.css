@@ -350,6 +350,66 @@
     }
   }
 
+  .admin-list__tools-wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Pedidos: filtros, líneas y pago. */
+  /* overflow visible: con overflow hidden (de .segmented), la fila de la cuadrícula
+     con desplazamiento se encogía hasta desaparecer. */
+  .order-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    overflow: visible;
+  }
+
+  .order-filters__btn {
+    inline-size: auto;
+    padding-inline: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .order-item__lines {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--step--1);
+  }
+
+  .order-item__lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .order-item__total {
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .order-item__payment {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .order-item--pagado {
+    border-inline-start-color: var(--color-accent);
+  }
+
+  .order-item--nuevo {
+    border-inline-start-color: oklch(0.75 0.15 75);
+  }
+
+  .order-item--revisar {
+    border-inline-start-color: var(--color-sale);
+  }
+
+  .order-item--entregado,
+  .order-item--cancelado,
+  .order-item--esperando_pago {
+    border-inline-start-color: var(--color-border);
+  }
+
   /* Reclamos: número de hojas por responder sobre el botón. */
   .admin-badge {
     display: inline-grid;

@@ -50,7 +50,7 @@ function textInput(name, value, extra = {}) {
  */
 function tokenSteps() {
   return el("details", { className: "github-steps" }, [
-    el("summary", { text: "Cómo crear la clave de acceso (2 minutos, una sola vez)" }),
+    el("summary", { text: "¿No tienes tu clave? Así se crea" }),
     el("ol", {}, [
       el("li", {}, [
         "Abre ",
@@ -67,29 +67,40 @@ function tokenSteps() {
 }
 
 /**
+ * Mensaje sencillo para quien edita la tienda, sin detalles técnicos.
+ * @param {unknown} problem
+ * @returns {string}
+ */
+function friendlyError(problem) {
+  if (!navigator.onLine) {
+    return "No hay conexión a internet. Revísala e inténtalo de nuevo.";
+  }
+  if (problem instanceof Error && problem.message.startsWith("Esta clave no tiene permiso")) {
+    return problem.message;
+  }
+  return "No pudimos usar esa clave. Revisa que la hayas copiado completa, o crea una nueva con los pasos de abajo.";
+}
+
+/**
  * Abre el diálogo. Resuelve con la conexión guardada, o null si se canceló.
  * @returns {Promise<GitHubConfig | null>}
  */
 export function openGitHubConnectDialog() {
   const saved = readGitHubConfig();
-  const repoName = `${STORE_REPO.owner}/${STORE_REPO.repo}`;
 
   const tokenInput = textInput("token", "", {
     type: "password",
     required: saved === null,
-    placeholder: saved === null ? "github_pat_…" : "Déjalo vacío para mantener la clave actual",
+    placeholder: saved === null ? "Pega aquí tu clave" : "Déjalo vacío para seguir usando la actual",
   });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
-  const submit = el("button", { className: "button", text: "Conectar", attrs: { type: "submit", value: "ok" } });
+  const submit = el("button", { className: "button", text: "Continuar", attrs: { type: "submit", value: "ok" } });
 
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
-    el("h2", { className: "admin-confirm__title", text: "Conectar con tu repositorio", attrs: { id: "github-title" } }),
-    el("p", {}, [
-      "El panel publicará tus cambios en ", el("strong", { text: repoName }),
-      " (rama principal) y Cloudflare actualizará la tienda sola. Solo se configura una vez en esta computadora.",
-    ]),
+    el("h2", { className: "admin-confirm__title", text: "Ingresa tu clave de GitHub", attrs: { id: "github-title" } }),
+    el("p", { text: "Para guardar tus cambios en la tienda virtual, pega tu clave de GitHub. Solo te la pedimos una vez en este dispositivo." }),
+    field("Clave de GitHub", tokenInput),
     tokenSteps(),
-    field("Clave de acceso (token)", tokenInput),
     error,
     el("div", { className: "admin-confirm__actions" }, [
       el("button", { className: "button button--ghost", text: "Cancelar", attrs: { type: "button", value: "cancel" } }),
@@ -117,7 +128,7 @@ export function openGitHubConnectDialog() {
       /** @type {GitHubConfig} */
       const draft = { ...STORE_REPO, token };
       if (draft.token === "") {
-        error.textContent = "Pega la clave de acceso.";
+        error.textContent = "Pega tu clave de GitHub.";
         return;
       }
 
@@ -127,16 +138,16 @@ export function openGitHubConnectDialog() {
       try {
         const { info } = await openRepository(draft);
         if (!info.canPush) {
-          throw new Error("La clave puede leer el repositorio pero no escribir en él. Al crearla, en «Contents» elige «Read and write».");
+          throw new Error("Esta clave no tiene permiso para cambiar la tienda. Crea una nueva siguiendo los pasos de abajo.");
         }
         saveGitHubToken(draft.token);
         result = draft;
         dialog.close();
       } catch (problem) {
-        error.textContent = problem instanceof Error ? problem.message : String(problem);
+        error.textContent = friendlyError(problem);
       } finally {
         submit.disabled = false;
-        submit.textContent = "Conectar";
+        submit.textContent = "Continuar";
       }
     }
 

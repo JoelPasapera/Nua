@@ -27,9 +27,10 @@ arriba a la derecha.
 El panel siempre abre la última versión publicada (la lee directo de GitHub, sin esperar a que
 Cloudflare termine de desplegar), así que puedes editar, publicar y seguir editando sin perder nada.
 
-### Conectar con GitHub (una sola vez por computadora)
+### Tu clave de GitHub (una sola vez por dispositivo)
 
-La primera vez que pulses **Publicar en la tienda** el panel te pedirá una clave de acceso:
+La primera vez que pulses **Publicar en la tienda**, el panel te pedirá tu clave de GitHub
+(«Ingresa tu clave de GitHub»). Si aún no la tienes, los pasos están en el mismo aviso:
 
 1. Entra a <https://github.com/settings/personal-access-tokens/new> con tu cuenta.
 2. **Token name:** «Panel Núa». **Expiration:** la fecha más lejana que te deje.
@@ -39,7 +40,8 @@ La primera vez que pulses **Publicar en la tienda** el panel te pedirá una clav
    el panel solo pide la clave.
 
 La clave solo sirve para ese repositorio y se guarda únicamente en el navegador de esa computadora.
-Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar** junto al nombre del repositorio.
+Cuando venza, el panel te avisará: crea otra igual y pulsa **Cambiar clave**, debajo del botón
+«Publicar en la tienda». **Quitar clave** la borra de ese dispositivo.
 Para que Cloudflare despliegue solo, el proyecto de Cloudflare Pages debe estar conectado a este
 repositorio y a su rama principal (es lo normal si lo creaste con «Connect to Git»).
 Si pierdes la computadora, bórrala desde la misma página de GitHub.
@@ -222,6 +224,62 @@ La tienda está preparada para aparecer en Google con páginas propias para cada
    conecta en *Custom domains*. Si lo haces, cambia la dirección en `index.html`.
 5. Descripciones propias y fotos reales en cada producto: el texto único es lo que más posiciona.
 
+### Cotización en PDF
+
+En **Mi lista**, el botón **Cotización en PDF** genera una cotización lista para imprimir o enviar:
+logo y datos de la tienda (razón social, RUC, dirección, WhatsApp, correo y web), datos del cliente,
+tabla con cantidad, descripción, precio unitario e importe, **total en números y en letras**
+(«SON: SESENTA Y SIETE CON 70/100 SOLES»), condiciones y número de página.
+
+- El cliente puede escribir su nombre o razón social y su RUC o DNI; si los deja en blanco, la
+  cotización trae líneas para llenarlos a mano. Se recuerdan en su navegador.
+- **Descargar PDF**, **Abrir para imprimir** o, en el celular, **Compartir PDF** (por ejemplo, a WhatsApp).
+- El número de la cotización es el mismo código del pedido (`NUA-…`): si luego envía la lista por
+  WhatsApp, ya sabes de qué cotización habla.
+- **Validez:** la que fijes en el panel → *Datos de la tienda* → «Cotización en PDF» (7 días por
+  defecto). Si incluye un precio de oferta que vence antes, la cotización vale solo hasta ese día y
+  lo dice en las condiciones.
+- **Condiciones:** escríbelas en ese mismo lugar, una por línea (p. ej. «Precios incluyen IGV.»,
+  plazos de entrega, formas de pago). Siempre se añade «Precios en soles (S/)».
+- Los datos de la empresa salen de la sección «Libro de Reclamaciones» del mismo diálogo:
+  complétalos para que la cotización muestre razón social, RUC y dirección.
+
+El PDF se arma en el navegador del cliente, sin servidor y sin librerías: es texto vectorial (se
+imprime nítido) y pesa unos pocos KB.
+
+### Pedidos
+
+Cada pedido queda registrado en la tienda con un **código** (`NUA-7K2Q9M`) que también va en el
+mensaje de WhatsApp, así siempre sabes de qué pedido te hablan:
+
+- **Por WhatsApp o Yape:** al pulsar «Enviar pedido por WhatsApp» o «Ya yapeé», la tienda registra el
+  pedido como **Nuevo: confirmar pago**, con los precios del catálogo publicado (no los del
+  navegador). Si el cliente envía la misma lista dos veces, no se duplica. Si primero la envió y
+  luego yapeó, el pedido se anota como Yape con el nombre del pagador.
+- **Con Mercado Pago:** al abrir el cobro queda **Esperando pago en línea**. Cuando el cliente
+  paga, Mercado Pago avisa al servidor (*webhook*) y el servidor **consulta el pago a Mercado Pago**
+  y lo compara con el pedido. Solo lo marca **Pagado** si es del mismo código y por el **monto
+  exacto**. Si no cuadra (pagó menos, un reembolso, el pago de un pedido cancelado), lo deja en
+  **Revisar el pago** con el motivo. Esto funciona aunque el cliente cierre la página y no vuelva.
+- **Al volver de Mercado Pago**, la tienda comprueba que el pago sea del pedido que el cliente
+  abrió y arma el mensaje de WhatsApp **con lo que se pagó**, no con la lista actual (que pudo
+  cambiar). Si no coincide, se lo avisa y no ofrece vaciar la lista.
+
+En el panel → **Pedidos**: filtros *Por atender* (nuevos, pagados por entregar y por revisar),
+*Esperando pago*, *Entregados*, *Cancelados* y *Todos*. Cada pedido muestra sus productos, el total,
+el pago (operación, monto y estado en Mercado Pago, o el nombre con que dijo yapear) y los botones
+para pasarlo a **pagado**, **entregado** o **cancelado**. El número rojo del botón son los que
+esperan algo de ti.
+
+**Importante:** un pago con Yape directo **no se puede confirmar solo**. Antes de pulsar «Marcar
+pagado», revisa en tu app de Yape que entró el monto y el nombre. La captura sola no prueba el pago.
+
+**Para activarlo:** basta la base de datos D1 de la sección siguiente (paso 2 del Libro de
+Reclamaciones; es la misma). El aviso de Mercado Pago se configura solo en cada cobro; no hay que
+tocar nada en Mercado Pago. Sin la base, la tienda funciona igual que antes, sin registro.
+
+El stock **no** se descuenta solo: cuando entregues, actualiza las unidades en el panel.
+
 ### Libro de Reclamaciones
 
 La Ley N.° 32495 obliga a las tiendas en línea a tener un **Libro de Reclamaciones virtual** con un
@@ -252,9 +310,9 @@ campos. Si quieres, genera ahí el aviso para imprimirlo si algún día vendes e
    vendes como persona natural con negocio, tu nombre completo como figura en el RUC), RUC,
    dirección del RUC y el correo donde quieres los avisos. *Aplicar* → *Publicar*.
 2. **Base de datos (gratis):** en Cloudflare → *Storage & Databases* → **D1** → *Create database* →
-   nombre `nua-reclamos`. Luego *Workers & Pages* → proyecto **nua** → *Settings* → *Bindings* →
-   *Add* → **D1 database** → nombre de variable `RECLAMOS_DB` y elige `nua-reclamos`. La tabla se
-   crea sola con la primera hoja.
+   nombre `nua-tienda`. Luego *Workers & Pages* → proyecto **nua** → *Settings* → *Bindings* →
+   *Add* → **D1 database** → nombre de variable `TIENDA_DB` y elige `nua-tienda`. Es la misma base
+   para reclamos y pedidos; las tablas se crean solas.
 3. **Correo (con tu Gmail):** activa la verificación en dos pasos en tu cuenta de Google y crea una
    **contraseña de aplicación** en <https://myaccount.google.com/apppasswords> (16 letras). En
    Cloudflare → *Settings* → *Variables and Secrets* añade, como **Secret**: `SMTP_USER` = tu Gmail
@@ -268,7 +326,7 @@ WhatsApp; el panel también te lo recuerda. Sin el paso 3, las hojas se registra
 puede imprimir su copia, pero no salen correos. Responder en el plazo es obligación tuya: si no
 respondes en 15 días hábiles, Indecopi puede multar aunque el reclamo no tuviera razón.
 
-Para probar en tu computadora: `npm run dev:pagos -- --d1 RECLAMOS_DB=reclamos-local`, con
+Para probar en tu computadora: `npm run dev:pagos -- --d1 TIENDA_DB=tienda-local`, con
 `SMTP_USER` y `SMTP_PASS` en `.dev.vars`.
 
 ### Otras formas de guardar (sin GitHub)
@@ -283,7 +341,7 @@ En el menú **Otras formas de guardar**:
 
 - Cualquiera que conozca la dirección puede abrir el panel, pero sin una clave no puede publicar
   nada. La clave nunca se sube al repositorio: vive solo en el navegador de quien publica.
-- **Reclamos:** para verlos, el panel envía esa misma clave a `/api/reclamos` de la propia tienda,
+- **Pedidos y reclamos:** para verlos, el panel envía esa misma clave a `/api/reclamos` de la propia tienda,
   que solo le pregunta a GitHub si puede escribir en el repositorio. No se guarda en ningún sitio.
   Los datos de los clientes (DNI, domicilio, correo) quedan en la base D1 de tu cuenta de
   Cloudflare y solo se ven desde el panel con una clave válida.
@@ -292,7 +350,7 @@ En el menú **Otras formas de guardar**:
   un script, no podría enviar la clave a ningún otro sitio.
 - **Colaboradores:** invítalos a Nua en *Settings → Collaborators*. Cada uno pega **su propia**
   clave; nunca compartas la tuya. Para quitarle el acceso a alguien, sácalo de los colaboradores.
-- Buenas costumbres: claves con vencimiento (90 días), pulsar «Desconectar» en computadoras
+- Buenas costumbres: claves con vencimiento (90 días), pulsar «Quitar clave» en computadoras
   ajenas, pocas extensiones en el navegador donde publicas, y revisar los cambios a
   `data/tienda.json`, `functions/` y `server/` que no hayas hecho tú.
 - Si sospechas que robaron una clave: bórrala en GitHub, revierte el commit sospechoso y cambia

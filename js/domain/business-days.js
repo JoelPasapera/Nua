@@ -66,6 +66,16 @@ export function limaDate(instant) {
 }
 
 /**
+ * Fecha "AAAA-MM-DD" más `days` días de calendario.
+ * @param {string} isoDate
+ * @param {number} days
+ * @returns {string}
+ */
+export function addDays(isoDate, days) {
+  return toIsoDate(fromIsoDate(isoDate) + days * DAY_MS);
+}
+
+/**
  * Domingo de Pascua de un año (algoritmo anónimo gregoriano de Meeus/Jones/Butcher).
  * @param {number} year
  * @returns {string} "AAAA-MM-DD"

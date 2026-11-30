@@ -1,0 +1,211 @@
+// @ts-check
+
+/**
+ * @file Lógica de los pedidos en el servidor.
+ * Responsabilidad única: registrar pedidos (por WhatsApp, Yape o Mercado Pago)
+ * con precios calculados aquí, conciliar los pagos de Mercado Pago con su
+ * pedido y dejar que el panel liste los pedidos y cambie su estado. Las
+ * funciones de functions/api/pedidos y functions/api/pago solo llaman aquí.
+ */
+
+import { OrderError, priceOrder, readRequestedLines } from "../checkout.js";
+import { getPayment } from "../mercadopago.js";
+import { fail, json, readSmallJson } from "../http.js";
+import { clientKey } from "../db.js";
+import { requireAdmin } from "../admin-auth.js";
+import { countRecentOrders, getOrder, insertOrder, listOrders, recordPayment, updateStatus } from "./order-db.js";
+import { reconcile } from "./reconcile.js";
+import { isOrderReference } from "../../js/domain/order-reference.js";
+import { canTransition, isOrderStatus } from "../../js/domain/order-status.js";
+
+/** @typedef {import("../db.js").D1Database} D1Database */
+/** @typedef {import("./order-db.js").StoredOrder} StoredOrder */
+/** @typedef {import("../checkout.js").PricedOrder} PricedOrder */
+/** @typedef {import("../mercadopago.js").PaymentSummary} PaymentSummary */
+
+/**
+ * @typedef {import("../site-assets.js").AssetsEnv & {
+ *   MP_ACCESS_TOKEN?: string,
+ *   MP_API_URL?: string,
+ *   TIENDA_DB?: D1Database,
+ *   GITHUB_API_URL?: string,
+ * }} OrderEnv
+ */
+
+/** Pedidos por WhatsApp o Yape por persona (IP) cada hora. */
+const MAX_ORDERS_PER_HOUR = 30;
+
+/** Tamaño máximo del cuerpo. */
+const MAX_BODY_BYTES = 32 * 1024;
+
+/**
+ * Pone precio a una lista con el catálogo publicado (la única fuente de precios).
+ * @param {OrderEnv} env
+ * @param {string} origin
+ * @param {unknown} body  { lines: [...] }
+ * @returns {Promise<PricedOrder>}
+ */
+export async function priceFromCatalog(env, origin, body) {
+  const lines = readRequestedLines(body);
+  const catalogResponse = await env.ASSETS.fetch(new URL("/data/catalogo.json", origin));
+  if (!catalogResponse.ok) {
+    throw new Error("No se pudo leer el catálogo publicado.");
+  }
+  return priceOrder(await catalogResponse.json(), lines);
+}
+
+/**
+ * POST /api/pedidos: registra un pedido que el cliente envía por WhatsApp
+ * (con o sin Yape). El código lo genera la tienda y va en el mensaje.
+ * @param {Request} request
+ * @param {OrderEnv} env
+ * @returns {Promise<Response>}
+ */
+export async function registerOrder(request, env) {
+  const db = env.TIENDA_DB;
+  if (db === undefined) {
+    return fail("El registro de pedidos no está activado.", 503);
+  }
+  const body = await readSmallJson(request, MAX_BODY_BYTES);
+  const record = typeof body === "object" && body !== null ? /** @type {Record<string, unknown>} */ (body) : {};
+  if (!isOrderReference(record.reference)) {
+    return fail("Código de pedido no válido.", 400);
+  }
+  const channel = record.channel === "yape" ? "yape" : "whatsapp";
+  const payerName = typeof record.payerName === "string" ? record.payerName.trim().replace(/\s+/g, " ").slice(0, 80) : "";
+
+  const now = new Date();
+  const key = await clientKey(request, now, "pedidos");
+  if (await countRecentOrders(db, key, new Date(now.getTime() - 60 * 60 * 1000)) >= MAX_ORDERS_PER_HOUR) {
+    return fail("Demasiados pedidos seguidos. Inténtalo más tarde.", 429);
+  }
+
+  try {
+    const origin = new URL(request.url).origin;
+    const priced = await priceFromCatalog(env, origin, body);
+    const order = await insertOrder(db, {
+      reference: record.reference,
+      channel,
+      status: "nuevo",
+      items: priced.items,
+      totalCents: priced.totalCents,
+      payerName: channel === "yape" ? payerName : "",
+    }, key, now);
+    return json({ reference: order.reference, totalCents: order.totalCents }, 201);
+  } catch (error) {
+    if (error instanceof OrderError) {
+      return fail(error.message, 422);
+    }
+    console.error("[pedidos]", error);
+    return fail("No se pudo registrar el pedido.", 502);
+  }
+}
+
+/**
+ * Registra el pedido de un cobro en línea recién abierto (lo llama /api/pago/crear).
+ * Sin base de datos no hace nada: el cobro funciona igual.
+ * @param {Request} request
+ * @param {OrderEnv} env
+ * @param {string} reference
+ * @param {PricedOrder} priced
+ * @returns {Promise<void>}
+ */
+export async function openCheckoutOrder(request, env, reference, priced) {
+  if (env.TIENDA_DB === undefined) {
+    return;
+  }
+  const now = new Date();
+  await insertOrder(env.TIENDA_DB, {
+    reference,
+    channel: "mercadopago",
+    status: "esperando_pago",
+    items: priced.items,
+    totalCents: priced.totalCents,
+    payerName: "",
+  }, await clientKey(request, now, "pedidos"), now);
+}
+
+/**
+ * Consulta un pago en Mercado Pago y lo concilia con su pedido (si hay base de datos).
+ * Lo usan el aviso de Mercado Pago (webhook) y la tienda al volver del pago,
+ * así el pedido queda al día aunque uno de los dos falle.
+ * @param {OrderEnv} env
+ * @param {string} paymentId
+ * @returns {Promise<{ payment: PaymentSummary, order: StoredOrder | null, matches: boolean }>}
+ */
+export async function applyPayment(env, paymentId) {
+  const payment = await getPayment(/** @type {string} */ (env.MP_ACCESS_TOKEN), paymentId, env.MP_API_URL);
+  const db = env.TIENDA_DB;
+  if (db === undefined || !isOrderReference(payment.reference)) {
+    return { payment, order: null, matches: false };
+  }
+  const order = await getOrder(db, payment.reference);
+  if (order === null) {
+    return { payment, order: null, matches: false };
+  }
+  const result = reconcile(order, payment);
+  const updated = await recordPayment(db, order.reference, {
+    id: payment.id,
+    status: payment.status,
+    amountCents: payment.amountCents,
+    method: payment.method,
+    approvedAt: payment.approvedAt,
+  }, result.status, result.problem, new Date());
+  return { payment, order: updated, matches: result.matches };
+}
+
+/**
+ * GET /api/pedidos: lista para el panel.
+ * @param {Request} request
+ * @param {OrderEnv} env
+ * @param {typeof fetch} [fetcher]
+ * @returns {Promise<Response>}
+ */
+export async function listOrdersForAdmin(request, env, fetcher) {
+  const denied = await requireAdmin(request, env, fetcher);
+  if (denied !== null) {
+    return denied;
+  }
+  if (env.TIENDA_DB === undefined) {
+    return json({ orders: [], configured: false, onlinePayments: typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "" });
+  }
+  return json({
+    orders: await listOrders(env.TIENDA_DB, 500),
+    configured: true,
+    onlinePayments: typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "",
+  });
+}
+
+/**
+ * PATCH /api/pedidos/<código>: el dueño cambia el estado.
+ * @param {Request} request
+ * @param {OrderEnv} env
+ * @param {string} reference
+ * @param {typeof fetch} [fetcher]
+ * @returns {Promise<Response>}
+ */
+export async function updateOrderStatus(request, env, reference, fetcher) {
+  const denied = await requireAdmin(request, env, fetcher);
+  if (denied !== null) {
+    return denied;
+  }
+  const db = env.TIENDA_DB;
+  if (db === undefined || !isOrderReference(reference)) {
+    return fail("Pedido no encontrado.", 404);
+  }
+  const body = await readSmallJson(request, 1024);
+  const status = typeof body === "object" && body !== null ? /** @type {Record<string, unknown>} */ (body).status : undefined;
+  if (!isOrderStatus(status)) {
+    return fail("Estado no válido.", 422);
+  }
+  const order = await getOrder(db, reference);
+  if (order === null) {
+    return fail("Pedido no encontrado.", 404);
+  }
+  if (!canTransition(order.status, status)) {
+    return fail("Ese cambio de estado no está permitido.", 409);
+  }
+  // Al resolver un pedido a mano, el aviso de «revisar» deja de aplicar.
+  const updated = await updateStatus(db, reference, status, null, new Date());
+  return json({ order: updated });
+}

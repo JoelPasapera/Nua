@@ -13,5 +13,9 @@
     "ruc": "",
     "address": "",
     "email": "joelpasapera101@gmail.com"
+  },
+  "quote": {
+    "validityDays": 7,
+    "terms": ""
   }
 }

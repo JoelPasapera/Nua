@@ -125,4 +125,33 @@
   .payment-result[data-tone="bad"] .yape__title {
     color: var(--color-sale);
   }
+
+  /* Aviso cuando el pago no cuadra con el pedido. */
+  .payment-result__warning {
+    padding: var(--space-2xs) var(--space-xs);
+    border-inline-start: 4px solid var(--color-sale);
+    border-radius: var(--radius-s);
+    background: color-mix(in oklch, var(--color-sale) 8%, var(--color-surface));
+    font-size: var(--step--1);
+  }
+
+  /* Cotización en PDF. */
+  .quote__lead {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .quote__actions {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .quote__status:empty {
+    display: none;
+  }
+
+  .quote__status {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
 }

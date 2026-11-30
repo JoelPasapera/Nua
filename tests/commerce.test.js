@@ -118,12 +118,13 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
 
   assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
   const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
-  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, legal: { businessName: "", ruc: "", address: "", email: "" } });
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" } });
 
   assert.deepEqual(settings.validateSettings(settings.parseSettings(null)), []);
   const emptyLegal = { businessName: "", ruc: "", address: "", email: "" };
-  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null }, pagos: { mercadoPago: false }, legal: { ...emptyLegal, ruc: "123", email: "x" } });
-  assert.equal(bad.length, 5);
+  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null }, pagos: { mercadoPago: false }, legal: { ...emptyLegal, ruc: "123", email: "x" }, quote: { validityDays: 0, terms: "" } });
+  assert.equal(bad.length, 6);
+  assert.deepEqual(settings.parseSettings({ quote: { validityDays: 90, terms: " Precios incluyen IGV.\r\n" } }).quote, { validityDays: 60, terms: "Precios incluyen IGV." });
   const legal = settings.parseSettings({ legal: { businessName: "  Joel   Pasapera ", ruc: "10-1234567-89", address: "Lima", email: "A@B.PE" } }).legal;
   assert.deepEqual(legal, { businessName: "Joel Pasapera", ruc: "10123456789", address: "Lima", email: "a@b.pe" });
   assert.deepEqual(settings.missingLegalData(emptyLegal), ["razón social", "RUC", "dirección", "correo para reclamos"]);

@@ -104,19 +104,67 @@ function paymentLines(payment, total) {
  * @param {string} storeName
  * @param {Date} [now]
  * @param {PaymentNote | null} [payment]  Si ya pagó, se añade al final.
+ * @param {string} [reference]  Código del pedido (NUA-…) registrado en la tienda.
  * @returns {string}
  */
-export function formatListText(lines, storeName, now = new Date(), payment = null) {
+export function formatListText(lines, storeName, now = new Date(), payment = null, reference = "") {
   const summary = summarizeList(lines);
   const rows = lines.map((line) => `• ${line.qty} × ${lineLabel(line)}: ${formatMoney(line.lineTotal)}`);
 
   return [
     `Hola, quiero hacer este pedido en ${storeName}:`,
+    ...(reference === "" ? [] : [`Pedido ${reference}`]),
     "",
     ...rows,
     "",
     `Total: ${formatMoney(summary.total)} (${pluralize(summary.itemCount, "unidad", "unidades")})`,
     `Lista del ${formatListDate(now)}`,
     ...(payment === null ? [] : paymentLines(payment, summary.total)),
+  ].join("\n");
+}
+
+/**
+ * Producto de un pedido tal como lo guardó el servidor (con el precio que se cobró).
+ * @typedef {Object} ChargedItem
+ * @property {string} title
+ * @property {number} quantity
+ * @property {number} unitCents
+ */
+
+/**
+ * Texto de un pedido ya pagado en línea, armado con lo que registró el servidor
+ * (no con la lista actual del navegador, que pudo cambiar después de pagar).
+ * @param {readonly ChargedItem[]} items
+ * @param {number} totalCents
+ * @param {OnlineNote} payment
+ * @param {string} storeName
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export function formatPaidOrderText(items, totalCents, payment, storeName, now = new Date()) {
+  const units = items.reduce((sum, item) => sum + item.quantity, 0);
+  return [
+    `Hola, pagué este pedido en ${storeName}:`,
+    "",
+    ...items.map((item) => `• ${item.quantity} × ${item.title}: ${formatMoney(item.unitCents * item.quantity)}`),
+    "",
+    `Total: ${formatMoney(totalCents)} (${pluralize(units, "unidad", "unidades")})`,
+    `Lista del ${formatListDate(now)}`,
+    ...paymentLines(payment, totalCents),
+  ].join("\n");
+}
+
+/**
+ * Mensaje que solo cita el pago (cuando no se puede confirmar qué productos se
+ * pagaron): la tienda lo busca por número de operación y código de pedido.
+ * @param {OnlineNote} payment
+ * @param {string} storeName
+ * @returns {string}
+ */
+export function formatPaymentOnlyText(payment, storeName) {
+  return [
+    `Hola, hice un pago en ${storeName}.`,
+    ...paymentLines(payment, payment.amountCents),
+    "¿Me confirman el pedido?",
   ].join("\n");
 }

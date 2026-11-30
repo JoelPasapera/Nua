@@ -8,14 +8,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { fakeD1 } from "./helpers/fake-d1.js";
 
 import { addBusinessDays, businessDaysUntil, easterSunday, isBusinessDay, peruHolidays } from "../js/domain/business-days.js";
 import { complaintNumber, complaintText, parseAmount, responseDueDate, validateComplaint } from "../js/domain/complaint.js";
 import { buildMessage, dotStuff, encodeHeader, isSafeAddress } from "../server/mail/mime.js";
 import { sendOverStream, SmtpError } from "../server/mail/smtp-client.js";
 import { createComplaint, listForAdmin, respondComplaint } from "../server/complaints/complaint-api.js";
-import { bearerToken } from "../server/complaints/admin-auth.js";
+import { bearerToken } from "../server/admin-auth.js";
 import { deadlineStatus } from "../js/admin/ui/complaints-dialog.js";
 
 /** Hoja válida de ejemplo. */
@@ -213,38 +213,6 @@ test("SMTP: una clave rechazada da un error claro", async () => {
 
 /* ----------------------------------- API ----------------------------------- */
 
-/**
- * Cloudflare D1 imitado con SQLite en memoria (misma interfaz que usa complaint-db.js).
- * @returns {import("../server/complaints/complaint-db.js").D1Database}
- */
-function fakeD1() {
-  const db = new DatabaseSync(":memory:");
-  /** @param {string} sql */
-  const prepare = (sql) => {
-    /** @type {unknown[]} */
-    let values = [];
-    const statement = {
-      bind: (/** @type {unknown[]} */ ...args) => {
-        values = args;
-        return statement;
-      },
-      first: async () => /** @type {any} */ (db.prepare(sql).get(.../** @type {any[]} */ (values)) ?? null),
-      all: async () => ({ results: /** @type {any[]} */ (db.prepare(sql).all(.../** @type {any[]} */ (values))) }),
-      run: async () => db.prepare(sql).run(.../** @type {any[]} */ (values)),
-    };
-    return statement;
-  };
-  return {
-    prepare,
-    batch: async (statements) => {
-      for (const statement of statements) {
-        await statement.run();
-      }
-      return [];
-    },
-  };
-}
-
 const TIENDA = {
   whatsapp: "51916669004",
   legal: { businessName: "Joel Pasapera", ruc: "10123456789", address: "Lima", email: "dueno@example.com" },
@@ -279,7 +247,7 @@ test("API: sin base de datos, el registro avisa que no está activado", async ()
 });
 
 test("API: registrar, listar con permiso, responder y frenar el spam", async () => {
-  const env = { ASSETS, RECLAMOS_DB: fakeD1() };
+  const env = { ASSETS, TIENDA_DB: fakeD1() };
 
   const invalid = await createComplaint(request("POST", { ...VALID, email: "" }), env);
   assert.equal(invalid.status, 422);

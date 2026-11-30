@@ -1,0 +1,197 @@
+// @ts-check
+
+/**
+ * @file Pedidos en Cloudflare D1.
+ * Responsabilidad única: crear la tabla de pedidos si no existe, guardar
+ * pedidos nuevos (sin duplicar un mismo código), leerlos, cambiar su estado y
+ * registrar el pago conciliado.
+ */
+
+/** @typedef {import("../db.js").D1Database} D1Database */
+/** @typedef {import("../../js/domain/order-status.js").OrderStatus} OrderStatus */
+/** @typedef {import("../../js/domain/order-status.js").OrderChannel} OrderChannel */
+/** @typedef {import("../checkout.js").ChargeItem} ChargeItem */
+
+/**
+ * Pago registrado en el pedido (lo que informó Mercado Pago).
+ * @typedef {Object} OrderPayment
+ * @property {string} id
+ * @property {string} status
+ * @property {number} amountCents
+ * @property {string} method
+ * @property {string | null} approvedAt
+ */
+
+/**
+ * @typedef {Object} StoredOrder
+ * @property {string} reference
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ * @property {OrderChannel} channel
+ * @property {OrderStatus} status
+ * @property {ChargeItem[]} items
+ * @property {number} totalCents
+ * @property {string} payerName    Nombre con el que dijo yapear (solo Yape).
+ * @property {OrderPayment | null} payment
+ * @property {string | null} problem
+ */
+
+/**
+ * @typedef {Object} NewOrder
+ * @property {string} reference
+ * @property {OrderChannel} channel
+ * @property {OrderStatus} status
+ * @property {ChargeItem[]} items
+ * @property {number} totalCents
+ * @property {string} payerName
+ */
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS pedidos (
+    reference TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    status TEXT NOT NULL,
+    items TEXT NOT NULL,
+    total_cents INTEGER NOT NULL,
+    payer_name TEXT NOT NULL DEFAULT '',
+    payment TEXT,
+    problem TEXT,
+    client_key TEXT NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS pedidos_fecha ON pedidos (created_at)",
+  "CREATE INDEX IF NOT EXISTS pedidos_cliente ON pedidos (client_key, created_at)",
+];
+
+const COLUMNS = "reference, created_at, updated_at, channel, status, items, total_cents, payer_name, payment, problem";
+
+/** Bases ya preparadas en esta instancia. */
+const ready = new WeakSet();
+
+/**
+ * @param {D1Database} db
+ * @returns {Promise<void>}
+ */
+async function ensureSchema(db) {
+  if (ready.has(db)) {
+    return;
+  }
+  await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
+  ready.add(db);
+}
+
+/**
+ * @param {Record<string, unknown>} row
+ * @returns {StoredOrder}
+ */
+function rowToOrder(row) {
+  return {
+    reference: String(row.reference),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    channel: /** @type {OrderChannel} */ (row.channel),
+    status: /** @type {OrderStatus} */ (row.status),
+    items: /** @type {ChargeItem[]} */ (JSON.parse(String(row.items))),
+    totalCents: Number(row.total_cents),
+    payerName: String(row.payer_name ?? ""),
+    payment: typeof row.payment === "string" ? /** @type {OrderPayment} */ (JSON.parse(row.payment)) : null,
+    problem: typeof row.problem === "string" ? row.problem : null,
+  };
+}
+
+/**
+ * Guarda un pedido. Si el código ya existe no se duplica ni cambian sus
+ * productos; solo si era un pedido «nuevo» por WhatsApp y ahora llega como
+ * Yape (el cliente envió primero la lista y luego yapeó), se anota el Yape.
+ * @param {D1Database} db
+ * @param {NewOrder} order
+ * @param {string} clientKey
+ * @param {Date} now
+ * @returns {Promise<StoredOrder>}
+ */
+export async function insertOrder(db, order, clientKey, now) {
+  await ensureSchema(db);
+  const stamp = now.toISOString();
+  await db
+    .prepare(`INSERT INTO pedidos (reference, created_at, updated_at, channel, status, items, total_cents, payer_name, client_key)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (reference) DO UPDATE SET
+        channel = excluded.channel,
+        payer_name = excluded.payer_name,
+        updated_at = excluded.updated_at
+      WHERE pedidos.status = 'nuevo' AND pedidos.channel = 'whatsapp' AND excluded.channel = 'yape'`)
+    .bind(order.reference, stamp, stamp, order.channel, order.status, JSON.stringify(order.items), order.totalCents, order.payerName, clientKey)
+    .run();
+  return /** @type {StoredOrder} */ (await getOrder(db, order.reference));
+}
+
+/**
+ * @param {D1Database} db
+ * @param {string} reference
+ * @returns {Promise<StoredOrder | null>}
+ */
+export async function getOrder(db, reference) {
+  await ensureSchema(db);
+  const row = await db.prepare(`SELECT ${COLUMNS} FROM pedidos WHERE reference = ?`).bind(reference).first();
+  return row === null ? null : rowToOrder(row);
+}
+
+/**
+ * Pedidos más recientes primero.
+ * @param {D1Database} db
+ * @param {number} limit
+ * @returns {Promise<StoredOrder[]>}
+ */
+export async function listOrders(db, limit) {
+  await ensureSchema(db);
+  const { results } = await db.prepare(`SELECT ${COLUMNS} FROM pedidos ORDER BY created_at DESC LIMIT ?`).bind(limit).all();
+  return results.map(rowToOrder);
+}
+
+/**
+ * Pedidos registrados por un cliente desde un instante.
+ * @param {D1Database} db
+ * @param {string} clientKey
+ * @param {Date} since
+ * @returns {Promise<number>}
+ */
+export async function countRecentOrders(db, clientKey, since) {
+  await ensureSchema(db);
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE client_key = ? AND created_at > ?").bind(clientKey, since.toISOString()).first();
+  return row === null ? 0 : Number(row.n);
+}
+
+/**
+ * Cambia el estado (y opcionalmente el motivo para revisar).
+ * @param {D1Database} db
+ * @param {string} reference
+ * @param {OrderStatus} status
+ * @param {string | null} problem
+ * @param {Date} now
+ * @returns {Promise<StoredOrder | null>}
+ */
+export async function updateStatus(db, reference, status, problem, now) {
+  await ensureSchema(db);
+  await db.prepare("UPDATE pedidos SET status = ?, problem = ?, updated_at = ? WHERE reference = ?").bind(status, problem, now.toISOString(), reference).run();
+  return getOrder(db, reference);
+}
+
+/**
+ * Registra el pago conciliado y el estado que le corresponde.
+ * @param {D1Database} db
+ * @param {string} reference
+ * @param {OrderPayment} payment
+ * @param {OrderStatus} status
+ * @param {string | null} problem
+ * @param {Date} now
+ * @returns {Promise<StoredOrder | null>}
+ */
+export async function recordPayment(db, reference, payment, status, problem, now) {
+  await ensureSchema(db);
+  await db
+    .prepare("UPDATE pedidos SET payment = ?, status = ?, problem = ?, updated_at = ? WHERE reference = ?")
+    .bind(JSON.stringify(payment), status, problem, now.toISOString(), reference)
+    .run();
+  return getOrder(db, reference);
+}

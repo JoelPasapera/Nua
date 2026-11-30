@@ -74,18 +74,16 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     const config = readGitHubConfig();
     if (config === null) {
       replaceChildren(info, [
-        "Conecta tu repositorio una vez y publica con un clic. ",
-        el("button", { className: "link-button", text: "Conectar con GitHub", attrs: { type: "button" }, on: { click: () => void connect() } }),
+        "Para publicar cambios, ingresa tu clave de GitHub una vez. ",
+        el("button", { className: "link-button", text: "Ingresar clave", attrs: { type: "button" }, on: { click: () => void connect() } }),
       ]);
       return;
     }
     replaceChildren(info, [
-      "Publica en ",
-      el("a", { text: `${config.owner}/${config.repo}`, attrs: { href: `https://github.com/${config.owner}/${config.repo}`, target: "_blank", rel: "noopener" } }),
-      " (rama principal) · ",
-      el("button", { className: "link-button", text: "Cambiar", attrs: { type: "button" }, on: { click: () => void connect() } }),
+      "Clave de GitHub guardada en este dispositivo · ",
+      el("button", { className: "link-button", text: "Cambiar clave", attrs: { type: "button" }, on: { click: () => void connect() } }),
       " · ",
-      el("button", { className: "link-button", text: "Desconectar", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
+      el("button", { className: "link-button", text: "Quitar clave", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
     ]);
   }
 
@@ -94,16 +92,16 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     const config = await openGitHubConnectDialog();
     renderInfo();
     if (config !== null) {
-      toast.show(`Conectado a ${config.owner}/${config.repo}. Ya puedes publicar.`, { tone: "success" });
+      toast.show("Clave guardada. Ya puedes publicar tus cambios.", { tone: "success" });
     }
     return config !== null;
   }
 
   async function disconnect() {
     const ok = await confirmAction({
-      title: "Desconectar de GitHub",
-      message: "Se borrará la clave de acceso de este navegador. Para volver a publicar tendrás que pegarla otra vez.",
-      confirmLabel: "Desconectar",
+      title: "Quitar la clave de GitHub",
+      message: "Se borrará la clave de este dispositivo. Para volver a publicar cambios tendrás que pegarla otra vez.",
+      confirmLabel: "Quitar clave",
       danger: true,
     });
     if (ok) {

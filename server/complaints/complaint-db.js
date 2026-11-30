@@ -6,7 +6,7 @@
  * número correlativo, listarlas, registrar la respuesta del proveedor y
  * contar envíos recientes de un mismo cliente (para frenar el spam).
  *
- * La base se enlaza en Cloudflare Pages con el nombre RECLAMOS_DB
+ * La base se enlaza en Cloudflare Pages con el nombre TIENDA_DB
  * (Settings → Bindings → D1 database). La tabla se crea sola.
  */
 
@@ -15,21 +15,7 @@ import { complaintNumber } from "../../js/domain/complaint.js";
 /** @typedef {import("../../js/domain/complaint.js").ComplaintInput} ComplaintInput */
 /** @typedef {import("../../js/domain/complaint.js").Complaint} Complaint */
 
-/**
- * Lo que se usa de una sentencia preparada de D1.
- * @typedef {Object} D1Statement
- * @property {(...values: unknown[]) => D1Statement} bind
- * @property {<T = Record<string, unknown>>() => Promise<T | null>} first
- * @property {<T = Record<string, unknown>>() => Promise<{ results: T[] }>} all
- * @property {() => Promise<unknown>} run
- */
-
-/**
- * Lo que se usa de una base D1.
- * @typedef {Object} D1Database
- * @property {(sql: string) => D1Statement} prepare
- * @property {(statements: D1Statement[]) => Promise<unknown>} batch
- */
+/** @typedef {import("../db.js").D1Database} D1Database */
 
 /**
  * Fila de la tabla.

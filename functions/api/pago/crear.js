@@ -3,7 +3,8 @@
 /**
  * @file POST /api/pago/crear (Cloudflare Pages Function).
  * Responsabilidad única: recibir la lista del cliente, ponerle precio con el
- * catálogo publicado y devolver la dirección de pago de Mercado Pago.
+ * catálogo publicado, registrar el pedido y devolver la dirección de pago de
+ * Mercado Pago.
  *
  * Necesita la variable secreta MP_ACCESS_TOKEN en Cloudflare
  * (Settings → Variables and Secrets). Sin ella responde 503 y la tienda lo explica.
@@ -12,11 +13,10 @@
 import { OrderError, buildPreference, newOrderReference, priceOrder, readRequestedLines } from "../../../server/checkout.js";
 import { createPreference } from "../../../server/mercadopago.js";
 import { fail, json } from "../../../server/http.js";
-
-/** @typedef {import("../../../server/http.js").PagesContext} PagesContext */
+import { openCheckoutOrder } from "../../../server/orders/order-api.js";
 
 /**
- * @param {PagesContext} context
+ * @param {{ request: Request, env: import("../../../server/orders/order-api.js").OrderEnv }} context
  * @returns {Promise<Response>}
  */
 export async function onRequestPost(context) {
@@ -44,7 +44,9 @@ export async function onRequestPost(context) {
     }
     const order = priceOrder(await catalogResponse.json(), lines);
     const reference = newOrderReference();
-    const { checkoutUrl } = await createPreference(token, buildPreference(order, origin, reference), reference);
+    const { checkoutUrl } = await createPreference(token, buildPreference(order, origin, reference), reference, env.MP_API_URL);
+    // El pedido queda registrado «esperando pago»; si la base falla, el cobro sigue igual.
+    await openCheckoutOrder(request, env, reference, order).catch((error) => console.error("[pago/crear] pedido no registrado", error));
     return json({ checkoutUrl, reference, totalCents: order.totalCents });
   } catch (error) {
     if (error instanceof OrderError) {

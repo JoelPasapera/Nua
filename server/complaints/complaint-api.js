@@ -8,19 +8,20 @@
  */
 
 import { validateComplaint, responseDueDate } from "../../js/domain/complaint.js";
-import { json, fail } from "../http.js";
+import { json, fail, readSmallJson } from "../http.js";
 import { loadStoreSettings } from "../site-assets.js";
 import { countRecent, getComplaint, insertComplaint, listComplaints, saveResponse } from "./complaint-db.js";
-import { bearerToken, canAdminister } from "./admin-auth.js";
+import { requireAdmin } from "../admin-auth.js";
+import { clientKey } from "../db.js";
 import { providerFrom } from "./provider.js";
 import { consumerCopy, ownerNotice, responseMail } from "./complaint-mail.js";
 import { mailConfigured, sendMail, senderAddress } from "../mail/smtp-socket.js";
 
-/** @typedef {import("./complaint-db.js").D1Database} D1Database */
+/** @typedef {import("../db.js").D1Database} D1Database */
 /** @typedef {import("../../js/domain/complaint.js").Complaint} Complaint */
 
 /**
- * @typedef {import("../site-assets.js").AssetsEnv & import("../mail/smtp-socket.js").MailEnv & { RECLAMOS_DB?: D1Database, GITHUB_API_URL?: string }} ComplaintEnv
+ * @typedef {import("../site-assets.js").AssetsEnv & import("../mail/smtp-socket.js").MailEnv & { TIENDA_DB?: D1Database, GITHUB_API_URL?: string }} ComplaintEnv
  */
 
 /** Máximo de hojas por persona (IP) cada hora. */
@@ -31,35 +32,6 @@ const MAX_BODY_BYTES = 32 * 1024;
 
 /** Tiempo máximo de espera para cada correo. */
 const MAIL_TIMEOUT_MS = 10_000;
-
-/**
- * Huella anónima del cliente (IP + día): sirve para limitar envíos sin guardar la IP.
- * @param {Request} request
- * @param {Date} now
- * @returns {Promise<string>}
- */
-async function clientKey(request, now) {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${now.toISOString().slice(0, 10)}|nua-reclamos`));
-  return [...new Uint8Array(digest)].slice(0, 16).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * Lee un cuerpo JSON pequeño.
- * @param {Request} request
- * @returns {Promise<unknown>}  undefined si no es JSON válido o es muy grande.
- */
-async function readJson(request) {
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) {
-    return undefined;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Envía un correo sin dejar que un fallo o una demora tumben la respuesta.
@@ -98,11 +70,11 @@ function withDueDate(complaint) {
  * @returns {Promise<Response>}
  */
 export async function createComplaint(request, env) {
-  const db = env.RECLAMOS_DB;
+  const db = env.TIENDA_DB;
   if (db === undefined) {
     return fail("El Libro de Reclamaciones aún no está activado en el servidor. Escríbenos por WhatsApp mientras tanto.", 503);
   }
-  const body = await readJson(request);
+  const body = await readSmallJson(request, MAX_BODY_BYTES);
   if (body === undefined) {
     return fail("No se pudo leer el formulario.", 400);
   }
@@ -117,7 +89,7 @@ export async function createComplaint(request, env) {
   }
 
   const now = new Date();
-  const key = await clientKey(request, now);
+  const key = await clientKey(request, now, "reclamos");
   if (await countRecent(db, key, new Date(now.getTime() - 60 * 60 * 1000)) >= MAX_PER_HOUR) {
     return fail("Registraste varias hojas en poco tiempo. Inténtalo de nuevo en una hora.", 429);
   }
@@ -136,24 +108,6 @@ export async function createComplaint(request, env) {
 }
 
 /**
- * Comprueba la clave del panel. null si es válida; si no, la respuesta de error.
- * @param {Request} request
- * @param {ComplaintEnv} env
- * @param {typeof fetch} [fetcher]
- * @returns {Promise<Response | null>}
- */
-async function requireAdmin(request, env, fetcher) {
-  const token = bearerToken(request);
-  if (token === null) {
-    return fail("Conecta GitHub en el panel para ver los reclamos.", 401);
-  }
-  if (!(await canAdminister(token, fetcher, env.GITHUB_API_URL))) {
-    return fail("Esa clave de GitHub no tiene permiso de escritura en el repositorio de la tienda.", 403);
-  }
-  return null;
-}
-
-/**
  * GET /api/reclamos: lista para el panel.
  * @param {Request} request
  * @param {ComplaintEnv} env
@@ -165,10 +119,10 @@ export async function listForAdmin(request, env, fetcher) {
   if (denied !== null) {
     return denied;
   }
-  if (env.RECLAMOS_DB === undefined) {
+  if (env.TIENDA_DB === undefined) {
     return json({ complaints: [], configured: false, mail: mailConfigured(env) });
   }
-  const complaints = await listComplaints(env.RECLAMOS_DB, 500);
+  const complaints = await listComplaints(env.TIENDA_DB, 500);
   return json({ complaints: complaints.map(withDueDate), configured: true, mail: mailConfigured(env) });
 }
 
@@ -185,12 +139,12 @@ export async function respondComplaint(request, env, rawId, fetcher) {
   if (denied !== null) {
     return denied;
   }
-  const db = env.RECLAMOS_DB;
+  const db = env.TIENDA_DB;
   const id = Number(rawId);
   if (db === undefined || !Number.isInteger(id) || id <= 0) {
     return fail("Hoja no encontrada.", 404);
   }
-  const body = await readJson(request);
+  const body = await readSmallJson(request, MAX_BODY_BYTES);
   const record = typeof body === "object" && body !== null ? /** @type {Record<string, unknown>} */ (body) : {};
   const response = typeof record.response === "string" ? record.response.trim().replace(/\r\n?/g, "\n") : "";
   if (response.length < 5 || response.length > 5000) {

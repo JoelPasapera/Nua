@@ -8,6 +8,9 @@
  * compartirlo.
  */
 
+import { referenceForList } from "../data/order-session.js";
+import { createQuoteDialog } from "./quote-dialog.js";
+import { registerOrder } from "../data/orders-api.js";
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
 import { formatMoney, pluralize } from "../lib/format.js";
 import { createProductImage } from "./components/product-image.js";
@@ -49,6 +52,15 @@ export function initCartDrawer(ctx) {
     settings: ctx.settings,
     storeName: STORE_NAME,
     getLines: () => ctx.selectors.resolvedCart(ctx.store.getState()),
+    getReference: () => referenceForList(ctx.store.getState().cart),
+    onSend: (payerName) => registerOrder(referenceForList(ctx.store.getState().cart), ctx.store.getState().cart, "yape", payerName),
+    toast: ctx.toast,
+  });
+
+  const quoteDialog = createQuoteDialog({
+    settings: ctx.settings,
+    getLines: () => ctx.selectors.resolvedCart(ctx.store.getState()),
+    getReference: () => referenceForList(ctx.store.getState().cart),
     toast: ctx.toast,
   });
 
@@ -139,6 +151,12 @@ export function initCartDrawer(ctx) {
           attrs: { type: "button" },
           dataset: { listYape: "" },
         }),
+        el("button", {
+          className: "button button--ghost list-quote",
+          text: "Cotización en PDF",
+          attrs: { type: "button" },
+          dataset: { listQuote: "" },
+        }),
       ]),
       el("div", { className: "list-more" }, [
         el("button", { className: "link-button", text: "Copiar lista", attrs: { type: "button" }, dataset: { listShare: "copy" } }),
@@ -197,9 +215,17 @@ export function initCartDrawer(ctx) {
 
   /* ---------------------------- Acciones ---------------------------- */
 
+  /**
+   * Código del pedido de la lista actual (el mismo mientras la lista no cambie).
+   * @returns {string}
+   */
+  function currentReference() {
+    return referenceForList(ctx.store.getState().cart);
+  }
+
   /** @returns {string} */
   function listText() {
-    return formatListText(ctx.selectors.resolvedCart(ctx.store.getState()), STORE_NAME);
+    return formatListText(ctx.selectors.resolvedCart(ctx.store.getState()), STORE_NAME, new Date(), null, currentReference());
   }
 
   async function copyList() {
@@ -261,9 +287,20 @@ export function initCartDrawer(ctx) {
       return;
     }
 
+    // El pedido se registra en la tienda mientras el enlace abre WhatsApp (sin esperar).
+    if (target.closest("[data-list-whatsapp]") !== null) {
+      registerOrder(currentReference(), ctx.store.getState().cart, "whatsapp");
+      return;
+    }
+
     const onlineButton = target.closest("[data-list-online]");
     if (onlineButton instanceof HTMLButtonElement) {
       void startOnlineCheckout(ctx, onlineButton);
+      return;
+    }
+
+    if (target.closest("[data-list-quote]") !== null) {
+      quoteDialog.open();
       return;
     }
 

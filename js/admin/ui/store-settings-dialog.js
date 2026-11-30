@@ -88,6 +88,15 @@ function openSettingsDialog(admin, toast) {
   const rucInput = legalInput("set-ruc", draft.legal.ruc, { inputmode: "numeric", maxlength: "11" });
   const addressInput = legalInput("set-address", draft.legal.address);
   const emailInput = legalInput("set-legal-email", draft.legal.email, { type: "email" });
+  const validityInput = el("input", {
+    className: "input",
+    attrs: { id: "set-quote-days", type: "number", min: 1, max: 60, step: 1, inputmode: "numeric", value: String(draft.quote.validityDays) },
+  });
+  const termsInput = el("textarea", {
+    className: "input textarea",
+    attrs: { id: "set-quote-terms", rows: 3, maxlength: 600, placeholder: "Precios incluyen IGV.\nEntrega en Lima Metropolitana en 48 horas." },
+  });
+  termsInput.value = draft.quote.terms;
 
   function renderQr() {
     qrPreview.replaceChildren(draft.yape.qr === null
@@ -158,6 +167,11 @@ function openSettingsDialog(admin, toast) {
     field("set-address", "Dirección del negocio", addressInput, "La de tu RUC (domicilio fiscal)."),
     field("set-legal-email", "Correo para avisos de reclamos", emailInput, "Aquí te avisamos de cada hoja nueva. Las respuestas al cliente salen de este correo."),
 
+    el("h3", { className: "settings__group", text: "Cotización en PDF" }),
+    el("p", { className: "field__optional", text: "El cliente la descarga desde «Mi lista» con los datos de arriba, sus productos y el total." }),
+    field("set-quote-days", "Validez (días)", validityInput, "Si incluye una oferta que vence antes, la cotización vale solo hasta ese día."),
+    field("set-quote-terms", "Condiciones (una por línea)", termsInput, "Por ejemplo, si los precios incluyen IGV, plazos de entrega o formas de pago."),
+
     error,
     el("div", { className: "admin-confirm__actions" }, [
       el("button", { className: "button button--ghost", text: "Cancelar", attrs: { type: "button", value: "cancel" } }),
@@ -183,6 +197,10 @@ function openSettingsDialog(admin, toast) {
       ruc: rucInput.value.replace(/\D+/g, ""),
       address: addressInput.value.trim().replace(/\s+/g, " "),
       email: emailInput.value.trim().toLowerCase(),
+    };
+    draft.quote = {
+      validityDays: Number(validityInput.value),
+      terms: termsInput.value.replace(/\r\n?/g, "\n").trim(),
     };
 
     const issues = validateSettings(draft);

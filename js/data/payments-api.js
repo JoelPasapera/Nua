@@ -18,6 +18,17 @@
  * @property {string} method
  * @property {string} reference
  * @property {string | null} approvedAt
+ * @property {PaidOrder | null} [order]  Pedido conciliado (solo si se envió su código).
+ */
+
+/**
+ * Pedido de un pago, tal como lo registró el servidor.
+ * @typedef {Object} PaidOrder
+ * @property {string} reference
+ * @property {string} status
+ * @property {{ title: string, quantity: number, unitCents: number }[]} items
+ * @property {number} totalCents
+ * @property {boolean} matches   El pago es de este pedido y por el monto exacto.
  */
 
 /** Error con un mensaje listo para mostrar. */
@@ -47,7 +58,7 @@ async function throwFrom(response) {
 
 /**
  * @param {readonly CartLine[]} lines
- * @returns {Promise<{ checkoutUrl: string, reference: string }>}
+ * @returns {Promise<{ checkoutUrl: string, reference: string, totalCents: number }>}
  */
 export async function createCheckout(lines) {
   let response;
@@ -63,22 +74,28 @@ export async function createCheckout(lines) {
   if (!response.ok) {
     return throwFrom(response);
   }
-  /** @type {{ checkoutUrl?: unknown, reference?: unknown }} */
+  /** @type {{ checkoutUrl?: unknown, reference?: unknown, totalCents?: unknown }} */
   const body = await response.json();
   if (typeof body.checkoutUrl !== "string" || !body.checkoutUrl.startsWith("https://")) {
     throw new PaymentApiError("El pago en línea respondió algo inesperado. Inténtalo de nuevo.");
   }
-  return { checkoutUrl: body.checkoutUrl, reference: typeof body.reference === "string" ? body.reference : "" };
+  return {
+    checkoutUrl: body.checkoutUrl,
+    reference: typeof body.reference === "string" ? body.reference : "",
+    totalCents: typeof body.totalCents === "number" ? body.totalCents : 0,
+  };
 }
 
 /**
  * @param {string} paymentId
+ * @param {string} [reference]  Código del pedido que se pagó (para recibir su detalle).
  * @returns {Promise<PaymentStatus>}
  */
-export async function fetchPaymentStatus(paymentId) {
+export async function fetchPaymentStatus(paymentId, reference = "") {
   let response;
   try {
-    response = await fetch(`api/pago/estado?id=${encodeURIComponent(paymentId)}`, { cache: "no-store" });
+    const query = `id=${encodeURIComponent(paymentId)}${reference === "" ? "" : `&ref=${encodeURIComponent(reference)}`}`;
+    response = await fetch(`api/pago/estado?${query}`, { cache: "no-store" });
   } catch {
     throw new PaymentApiError("Sin conexión: no pudimos confirmar tu pago. Recarga la página en un momento.");
   }

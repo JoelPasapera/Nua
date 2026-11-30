@@ -150,7 +150,7 @@ test("estado: devuelve solo el resumen del pago y valida el número", async () =
     assert.equal(bad.status, 400);
     const response = await onRequestGet({ request: new Request("https://nua.pages.dev/api/pago/estado?id=987654"), env: env("TEST-123") });
     const data = await response.json();
-    assert.deepEqual(data, { id: "987654", status: "approved", statusDetail: "accredited", amountCents: 1180, method: "yape", reference: "NUA-ABC234", approvedAt: "2026-11-29T12:00:00.000-05:00" });
+    assert.deepEqual(data, { id: "987654", status: "approved", statusDetail: "accredited", amountCents: 1180, method: "yape", reference: "NUA-ABC234", approvedAt: "2026-11-29T12:00:00.000-05:00", order: null });
     assert.equal("payer" in data, false);
   } finally {
     mock.restore();

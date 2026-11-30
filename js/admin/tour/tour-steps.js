@@ -57,6 +57,11 @@ export const TOUR_STEPS = Object.freeze([
     body: "Si un producto viene en varios aromas o colores, añádelos aquí y elige la foto de cada uno.",
   },
   {
+    target: "[data-orders]",
+    title: "Pedidos",
+    body: "Cada pedido que llega por WhatsApp, Yape o Mercado Pago queda registrado con su código (NUA-…). Los pagos en línea se confirman solos, solo si el monto coincide; los de Yape los marcas tú tras verlos en tu app. Aquí también los marcas entregados o cancelados. El número rojo indica cuántos esperan algo de ti.",
+  },
+  {
     target: "[data-bulk-prices]",
     title: "Precios en bloque",
     body: "Sube o baja precios de muchos productos a la vez (por porcentaje o en soles), o pon una categoría entera en oferta. Ves cada cambio antes de aplicarlo.",

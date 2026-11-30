@@ -28,6 +28,8 @@ import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.
  * @property {StoreSettings} settings
  * @property {string} storeName
  * @property {() => readonly ResolvedCartLine[]} getLines  Lista actual del cliente.
+ * @property {() => string} getReference  Código del pedido de la lista actual.
+ * @property {(payerName: string) => void} onSend  Al pulsar «Ya yapeé» (registra el pedido).
  * @property {Toaster} toast
  */
 
@@ -94,7 +96,7 @@ function copyButton(label, value, done, toast) {
  * @returns {YapeDialog}
  */
 export function createYapeDialog(options) {
-  const { settings, storeName, getLines, toast } = options;
+  const { settings, storeName, getLines, getReference, onSend, toast } = options;
   const yape = settings.yape;
 
   const amount = el("strong", { className: "yape__amount-value mono" });
@@ -113,7 +115,7 @@ export function createYapeDialog(options) {
 
   /** Rehace el enlace con la lista, el total y el nombre del pagador del momento. */
   function refreshLink() {
-    const text = formatListText(getLines(), storeName, new Date(), { method: "Yape", payerName: payerInput.value });
+    const text = formatListText(getLines(), storeName, new Date(), { method: "Yape", payerName: payerInput.value }, getReference());
     sendLink.href = buildWhatsAppUrl(settings.whatsapp, text);
   }
 
@@ -174,6 +176,7 @@ export function createYapeDialog(options) {
   sendLink.addEventListener("click", () => {
     // Se rehace justo antes de salir, por si la lista cambió con el diálogo abierto.
     refreshLink();
+    onSend(payerInput.value.trim());
     closeDialog(dialog);
   });
 

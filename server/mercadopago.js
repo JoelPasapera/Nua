@@ -38,10 +38,11 @@ export class MercadoPagoError extends Error {
  * @param {string} token
  * @param {string} path
  * @param {RequestInit} [init]
+ * @param {string} [base]  Dirección de la API (otra solo en pruebas locales: variable MP_API_URL).
  * @returns {Promise<unknown>}
  */
-async function call(token, path, init = {}) {
-  const response = await fetch(`${API}${path}`, {
+async function call(token, path, init = {}, base = API) {
+  const response = await fetch(`${base}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -62,14 +63,15 @@ async function call(token, path, init = {}) {
  * @param {string} token
  * @param {Record<string, unknown>} preference
  * @param {string} idempotencyKey
+ * @param {string} [base]
  * @returns {Promise<{ id: string, checkoutUrl: string }>}
  */
-export async function createPreference(token, preference, idempotencyKey) {
+export async function createPreference(token, preference, idempotencyKey, base = API) {
   const created = /** @type {{ id?: unknown, init_point?: unknown }} */ (await call(token, "/checkout/preferences", {
     method: "POST",
     headers: { "X-Idempotency-Key": idempotencyKey },
     body: JSON.stringify(preference),
-  }));
+  }, base));
   if (typeof created.id !== "string" || typeof created.init_point !== "string") {
     throw new MercadoPagoError("Mercado Pago no devolvió la dirección de pago.", 502);
   }
@@ -80,10 +82,11 @@ export async function createPreference(token, preference, idempotencyKey) {
  * Consulta un pago por su número.
  * @param {string} token
  * @param {string} paymentId  Solo dígitos.
+ * @param {string} [base]
  * @returns {Promise<PaymentSummary>}
  */
-export async function getPayment(token, paymentId) {
-  const payment = /** @type {Record<string, unknown>} */ (await call(token, `/v1/payments/${encodeURIComponent(paymentId)}`));
+export async function getPayment(token, paymentId, base = API) {
+  const payment = /** @type {Record<string, unknown>} */ (await call(token, `/v1/payments/${encodeURIComponent(paymentId)}`, {}, base));
   const amount = typeof payment.transaction_amount === "number" ? payment.transaction_amount : 0;
   return {
     id: String(payment.id ?? paymentId),

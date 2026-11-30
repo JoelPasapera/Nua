@@ -22,6 +22,7 @@ import { initImportExport } from "./ui/import-dialog.js";
 import { initCategoriesEditor } from "./ui/categories-dialog.js";
 import { initTour } from "./ui/tour.js";
 import { initComplaints } from "./ui/complaints-dialog.js";
+import { initOrders } from "./ui/orders-dialog.js";
 import { initImageFallback } from "./ui/image-fallback.js";
 import { setRemoteImageSource } from "./media/image-loader.js";
 import { requireElement } from "../lib/dom.js";
@@ -59,6 +60,7 @@ async function main() {
   initImportExport(admin, toast);
   initCategoriesEditor(admin, toast);
   initComplaints(admin, toast);
+  initOrders(toast);
 
   const status = createSaveStatus(admin);
   const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });

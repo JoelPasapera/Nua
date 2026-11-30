@@ -163,21 +163,8 @@ export function priceOrder(catalog, lines, now = new Date()) {
   return { items, totalCents };
 }
 
-/**
- * Código corto para reconocer el pedido en Mercado Pago y en WhatsApp: "NUA-7K2Q9M".
- * @returns {string}
- */
-export function newOrderReference() {
-  // Sin 0/O ni 1/I, que se confunden al dictarlo. 32 símbolos: byte % 32 no sesga.
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  let code = "";
-  for (const byte of bytes) {
-    code += alphabet[byte % alphabet.length];
-  }
-  return `NUA-${code}`;
-}
+/** El código de pedido lo comparten la tienda y el servidor (js/domain/order-reference.js). */
+export { newOrderReference } from "../js/domain/order-reference.js";
 
 /**
  * Cuerpo para POST https://api.mercadopago.com/checkout/preferences.
@@ -189,7 +176,8 @@ export function newOrderReference() {
  * @returns {Record<string, unknown>}
  */
 export function buildPreference(order, origin, reference) {
-  return {
+  /** @type {Record<string, unknown>} */
+  const preference = {
     items: order.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -207,4 +195,10 @@ export function buildPreference(order, origin, reference) {
     external_reference: reference,
     statement_descriptor: "NUA",
   };
+  // Aviso de pago al servidor (webhook). Mercado Pago solo lo acepta con https,
+  // así que en pruebas locales (http) no se envía y el pago se concilia al volver.
+  if (origin.startsWith("https://")) {
+    preference.notification_url = `${origin}/api/pago/webhook`;
+  }
+  return preference;
 }
