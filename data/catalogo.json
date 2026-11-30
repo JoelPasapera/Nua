@@ -132,6 +132,28 @@
   ],
   "products": [
     {
+      "id": "p041",
+      "slug": "head-shoulders",
+      "name": "Head & Shoulders",
+      "brand": "Núa",
+      "category": "shampoo",
+      "price": 2000,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 60,
+      "createdAt": "2026-11-30",
+      "tags": [
+        "shampoo"
+      ],
+      "description": "H&S",
+      "specs": [],
+      "thumbnail": "assets/productos/p041/5k486l-min.webp",
+      "images": [
+        "assets/productos/p041/5k486l.webp"
+      ],
+      "shareImage": "assets/productos/p041/compartir-p041-575faa568c.jpg"
+    },
+    {
       "id": "p040",
       "slug": "h",
       "name": "H y S",
