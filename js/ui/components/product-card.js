@@ -104,7 +104,7 @@ export function createProductCard(product, options) {
   if (product.hoverThumbnail !== undefined) {
     mediaDataset.hoverSrc = product.hoverThumbnail;
   }
-  const media = el("a", { className: "product-card__media", attrs: { href, tabindex: -1, "aria-hidden": "true" }, dataset: mediaDataset }, [
+  const media = el("a", { className: "product-card__media", attrs: { href, tabindex: -1, "aria-hidden": "true" }, dataset: { ...mediaDataset, photoFrame: "" } }, [
     createProductImage(product.thumbnail, { eager: options.eager }),
     el("span", { className: "product-card__badges" }, createBadges(product)),
   ]);
@@ -162,7 +162,7 @@ export function createProductCard(product, options) {
 export function createMiniCard(product) {
   return el("li", { className: "mini-card" }, [
     el("a", { className: "mini-card__link", attrs: { href: productPath(product.slug) }, dataset: { slug: product.slug } }, [
-      el("span", { className: "mini-card__media" }, [createProductImage(product.thumbnail)]),
+      el("span", { className: "mini-card__media", dataset: { photoFrame: "" } }, [createProductImage(product.thumbnail)]),
       el("span", { className: "mini-card__name", text: product.name }),
       createPrice(product),
     ]),

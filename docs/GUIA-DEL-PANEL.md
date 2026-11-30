@@ -74,6 +74,11 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
 - **Fotos:** arrástralas a la zona «Subir fotos» o haz clic para elegirlas (sirven las del celular).
   El panel las reduce a 800 px, crea la miniatura y las convierte a WebP, así la tienda carga rápido.
   La primera es la principal; cambia el orden con las flechas o con «Hacer principal».
+  **Medida ideal:** cuadrada (1:1), de 800 × 800 px o más, con el producto centrado y algo de
+  margen. Nunca se recorta: una foto vertical u horizontal se muestra entera dentro del cuadro.
+  **Fondo:** si la foto tiene fondo liso (blanco de estudio, por ejemplo), la tienda pinta todo el
+  recuadro de ese color, en la tarjeta, la ficha y «Mi lista». Con fondo transparente (PNG), el
+  producto queda sobre el papel cuadriculado de la tienda, como los productos de ejemplo.
 - **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
   **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
 - **Unidades disponibles:** con 0 aparece como agotado.

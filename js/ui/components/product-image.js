@@ -6,12 +6,13 @@
  * rendimiento (tamaño reservado, carga diferida, decodificación asíncrona) y un
  * respaldo visible si el archivo falta.
  *
- * Las imágenes del catálogo son cuadradas y con fondo transparente, así que se
- * declaran siempre 1:1 y el navegador reserva el hueco antes de descargarlas
- * (sin saltos de diseño).
+ * Se declaran siempre 1:1 y el navegador reserva el hueco antes de descargarlas
+ * (sin saltos de diseño). Una foto no cuadrada o con fondo propio se muestra
+ * entera, y si su fondo es liso el recuadro toma ese color (photo-backdrop.js).
  */
 
 import { el } from "../../lib/dom.js";
+import { watchPhotoBackdrop } from "./photo-backdrop.js";
 
 /**
  * @typedef {Object} ImageOptions
@@ -49,6 +50,7 @@ export function createProductImage(src, options = {}) {
   image.addEventListener("error", () => {
     image.dataset.broken = "true";
   }, { once: true });
+  watchPhotoBackdrop(image);
 
   return image;
 }

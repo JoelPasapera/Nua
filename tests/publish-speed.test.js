@@ -69,3 +69,29 @@ test("las tarjetas que ya están en el repositorio no se vuelven a dibujar", asy
   assert.equal(cards.paths.size, 2);
   assert.match(/** @type {string} */ (cards.paths.get("p002")), /compartir-p002-[0-9a-f]{10}\.jpg$/);
 });
+
+test("color liso del borde: blanco de estudio sí, transparente o variado no", async () => {
+  const { solidBorderColor } = await import("../js/lib/border-color.js");
+  /**
+   * Imagen de prueba: borde de un color, centro de otro.
+   * @param {(x: number, y: number) => number[]} pixel
+   */
+  const image = (pixel) => {
+    const size = 8;
+    const data = new Uint8ClampedArray(size * size * 4);
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        data.set(pixel(x, y), (y * size + x) * 4);
+      }
+    }
+    return data;
+  };
+  const isBorder = (/** @type {number} */ x, /** @type {number} */ y) => x === 0 || y === 0 || x === 7 || y === 7;
+  // Blanco con un poco de ruido de JPEG y un producto azul al centro.
+  const white = image((x, y) => (isBorder(x, y) ? [250 + ((x + y) % 5), 252, 249, 255] : [20, 60, 200, 255]));
+  assert.match(/** @type {string} */ (solidBorderColor(white, 8, 8)), /^#f[a-f0-9]{5}$/);
+  const transparent = image((x, y) => (isBorder(x, y) ? [0, 0, 0, 0] : [20, 60, 200, 255]));
+  assert.equal(solidBorderColor(transparent, 8, 8), null);
+  const scene = image((x) => [x * 30, 100, 255 - x * 30, 255]);
+  assert.equal(solidBorderColor(scene, 8, 8), null);
+});

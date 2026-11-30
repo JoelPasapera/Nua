@@ -25,6 +25,10 @@
     inset-inline-end: var(--space-2xs);
     z-index: 2;
     font-size: 1.8rem;
+    /* Fondo propio: se ve igual sobre el cuadriculado que sobre una foto blanca. */
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--color-surface) 85%, transparent);
+    color: var(--color-text);
   }
 
   .product-detail__media {

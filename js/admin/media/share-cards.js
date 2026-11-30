@@ -23,7 +23,7 @@ import { pendingBlob } from "../image-store.js";
  * Versión del diseño de la tarjeta: subirla obliga a redibujarlas todas
  * (por ejemplo, si cambia el logo o la tipografía).
  */
-export const CARD_DESIGN_VERSION = 1;
+export const CARD_DESIGN_VERSION = 2;
 
 /** Tarjetas que se dibujan a la vez (cada una descarga una foto y codifica un JPEG). */
 const RENDER_CONCURRENCY = 4;

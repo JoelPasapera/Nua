@@ -82,7 +82,7 @@ export function initCartDrawer(ctx) {
     });
 
     return el("li", { className: "cart-line", dataset: { key: line.key } }, [
-      el("a", { className: "cart-line__media", attrs: { href: buildProductHash(product.slug), tabindex: -1, "aria-hidden": "true" } }, [
+      el("a", { className: "cart-line__media", attrs: { href: buildProductHash(product.slug), tabindex: -1, "aria-hidden": "true" }, dataset: { photoFrame: "" } }, [
         createProductImage(variant.thumbnail ?? product.thumbnail, { size: 120 }),
       ]),
       el("div", { className: "cart-line__info" }, [

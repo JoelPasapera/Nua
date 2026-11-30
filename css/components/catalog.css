@@ -142,6 +142,17 @@
     object-fit: contain;
   }
 
+  /* Foto con fondo liso (p. ej. blanco de estudio): ese color llena la foto y su
+     recuadro completo, en lugar del papel cuadriculado (js/ui/components/photo-backdrop.js). */
+  .product-img[data-photo-solid="true"] {
+    background-color: var(--photo-bg);
+  }
+
+  [data-photo-frame][data-photo-solid="true"] {
+    background-color: var(--photo-bg);
+    background-image: none;
+  }
+
   /* Imagen que no cargó: recuadro neutro en lugar del icono roto. */
   .product-img[data-broken="true"] {
     background: var(--color-surface-sunken);

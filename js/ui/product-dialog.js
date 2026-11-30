@@ -216,7 +216,7 @@ export function initProductDialog(ctx, cartCommands) {
     let variant = product.variants[0];
     const soldOut = product.stock <= 0;
 
-    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(imagesFor(product, variant), product.name)]);
+    const mediaFrame = el("div", { className: "product-detail__media", dataset: { photoFrame: "" } }, [createGallery(imagesFor(product, variant), product.name)]);
 
     const picker = createVariantPicker(product, variant, (next) => {
       variant = next;

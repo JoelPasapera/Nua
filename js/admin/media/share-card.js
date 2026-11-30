@@ -10,6 +10,7 @@
  * previas, y a esta calidad pesa unos 60–120 KB (WhatsApp descarta las de más de 600 KB).
  */
 
+import { solidBorderColor } from "../../lib/border-color.js";
 import { ensureStoreFonts, wrapText } from "./canvas-text.js";
 import { loadBitmap, loadSvg } from "./image-loader.js";
 import { formatSaleEnd } from "../../domain/sale-window.js";
@@ -94,6 +95,24 @@ function drawBadge(ctx, text, x, y, color) {
 }
 
 /**
+ * Color liso del borde de la foto, o null (fondo transparente o variado).
+ * @param {ImageBitmap} photo
+ * @returns {string | null}
+ */
+function photoBackground(photo) {
+  const size = 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (context === null) {
+    return null;
+  }
+  context.drawImage(photo, 0, 0, size, size);
+  return solidBorderColor(context.getImageData(0, 0, size, size).data, size, size);
+}
+
+/**
  * Dibuja la tarjeta de un producto y la devuelve en JPEG.
  * @param {Product} product
  * @returns {Promise<Blob>}
@@ -113,7 +132,8 @@ export async function renderShareCard(product) {
   // Fondo y foto: un cuadrado a la izquierda, del alto de la tarjeta.
   ctx.fillStyle = COLORS.paper;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  ctx.fillStyle = COLORS.photoBg;
+  // Si la foto trae fondo liso (blanco de estudio), el cuadro de la foto toma ese color.
+  ctx.fillStyle = photoBackground(photo) ?? COLORS.photoBg;
   ctx.fillRect(0, 0, CARD_HEIGHT, CARD_HEIGHT);
   drawContained(ctx, photo, 35, 35, CARD_HEIGHT - 70, CARD_HEIGHT - 70);
 

@@ -34,6 +34,8 @@ export function createGallery(images, productName) {
     el("button", {
       className: "gallery__thumb",
       attrs: { type: "button", "aria-label": `Ver imagen ${index + 1} de ${total}` },
+      // Cada miniatura es su propio recuadro: su fondo no cambia el de la foto grande.
+      dataset: { photoFrame: "" },
       on: { click: () => show(index) },
     }, [createProductImage(src, { size: 120 })]),
   );
