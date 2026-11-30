@@ -73,7 +73,7 @@ const SETTINGS = /** @type {any} */ ({
   legal: { businessName: "Joel Pasapera", ruc: "10123456789", address: "Lima", email: "a@b.pe" },
   quote: { validityDays: 7, terms: "Precios incluyen IGV.\n\n Entrega en Lima. " },
 });
-const CONTEXT = { reference: "NUA-7K2Q9M", website: "https://nua-35u.pages.dev", now: new Date("2026-11-30T16:00:00Z") };
+const CONTEXT = { reference: "NUA-7K2Q9M", website: "https://nua-oficial.pages.dev", now: new Date("2026-11-30T16:00:00Z") };
 
 test("datos de la cotización: total, letras, condiciones y validez", () => {
   const quote = buildQuote([line("Toallas Vesper x 10", 300, 51800), line("Peine", 590, 2)], SETTINGS, { name: " Bodega Rosa ", document: "" }, CONTEXT);

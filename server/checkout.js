@@ -171,7 +171,7 @@ export { newOrderReference } from "../js/domain/order-reference.js";
  * Al terminar, Mercado Pago devuelve al cliente a la tienda con el resultado
  * en la dirección (?pago=…&payment_id=…), que la tienda verifica con el servidor.
  * @param {PricedOrder} order
- * @param {string} origin     "https://nua-35u.pages.dev"
+ * @param {string} origin     "https://nua-oficial.pages.dev"
  * @param {string} reference  "NUA-7K2Q9M"
  * @returns {Record<string, unknown>}
  */

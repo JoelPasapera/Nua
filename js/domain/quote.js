@@ -23,7 +23,7 @@ import { lineLabel } from "./order-list.js";
  * @property {string} address
  * @property {string} whatsapp      "51916669004"
  * @property {string} email
- * @property {string} website       "https://nua-35u.pages.dev"
+ * @property {string} website       "https://nua-oficial.pages.dev"
  */
 
 /**

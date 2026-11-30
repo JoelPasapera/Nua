@@ -40,7 +40,7 @@ const IMAGES_DIR = "assets/productos";
 
 /**
  * Dirección pública de la tienda: la raíz del mismo sitio donde está el panel
- * (https://nua-35u.pages.dev/admin → https://nua-35u.pages.dev/).
+ * (https://nua-oficial.pages.dev/admin → https://nua-oficial.pages.dev/).
  * @returns {string}
  */
 function storeUrl() {

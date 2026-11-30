@@ -19,7 +19,7 @@ arriba a la derecha.
 
 ### Flujo de cada día
 
-1. Abre **https://nua-35u.pages.dev/admin** (guárdalo en favoritos). Sirve cualquier navegador de
+1. Abre **https://nua-oficial.pages.dev/admin** (guárdalo en favoritos). Sirve cualquier navegador de
    computadora; Chrome o Edge si además quieres «Guardar en una carpeta».
 2. Edita: productos nuevos, fotos, precios, stock, ofertas, borrar lo que ya no vendes.
 3. Pulsa **Publicar en la tienda** (o `Ctrl` + `S`). En 1 o 2 minutos Cloudflare actualiza la tienda.
@@ -126,7 +126,7 @@ Los `.xls` antiguos hay que guardarlos antes como `.xlsx`.
 
 ### Compartir productos con foto y precio
 
-El botón **Compartir** de cada producto da un enlace `https://nua-35u.pages.dev/p/<producto>`. Al
+El botón **Compartir** de cada producto da un enlace `https://nua-oficial.pages.dev/p/<producto>`. Al
 pegarlo en WhatsApp, Facebook o Instagram aparece una **tarjeta con la foto, el nombre, el precio y la
 oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
 
@@ -214,7 +214,7 @@ La tienda está preparada para aparecer en Google con páginas propias para cada
 **Lo que conviene hacer una vez:**
 
 1. **Google Search Console** (<https://search.google.com/search-console>) → *Agregar propiedad* →
-   *Prefijo de la URL* → `https://nua-35u.pages.dev/`. Para verificar, elige *Etiqueta HTML*, copia
+   *Prefijo de la URL* → `https://nua-oficial.pages.dev/`. Para verificar, elige *Etiqueta HTML*, copia
    el código y pídeme que lo añada a `index.html` (o súbelo tú como archivo HTML con el método
    *Archivo HTML*, en la raíz del repositorio).
 2. En Search Console → *Sitemaps*, envía `sitemap.xml`. En unos días verás qué páginas indexó.

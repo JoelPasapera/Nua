@@ -43,7 +43,7 @@ const MONTHS = Object.freeze([
 const JPEG_QUALITY = 0.85;
 
 /** Dirección pública de la tienda: la del propio sitio, salvo en local. */
-const PUBLIC_SITE = "https://nua-35u.pages.dev";
+const PUBLIC_SITE = "https://nua-oficial.pages.dev";
 
 /** @returns {string} */
 export function publicSiteUrl() {

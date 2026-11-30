@@ -21,7 +21,7 @@ import { loadBitmap, loadSvg } from "../media/image-loader.js";
  * @property {number} pageNumber   Desde 1.
  * @property {number} pageCount
  * @property {string} dateLabel    "noviembre de 2026"
- * @property {string} siteUrl      "https://nua-35u.pages.dev"
+ * @property {string} siteUrl      "https://nua-oficial.pages.dev"
  * @property {string} whatsapp     "51916669004"
  */
 

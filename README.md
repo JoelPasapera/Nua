@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://nua-35u.pages.dev/">
+  <a href="https://nua-oficial.pages.dev/">
     <img src="assets/img/compartir-tienda.jpg" alt="Núa: tienda virtual de aseo personal. Tu aseo de cada día, hecho con cuidado." width="820">
   </a>
 </p>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nua-35u.pages.dev/"><img src="https://img.shields.io/badge/Ver_la_tienda_en_vivo-nua--35u.pages.dev-2f6f1f?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Ver la tienda en vivo"></a>
+  <a href="https://nua-oficial.pages.dev/"><img src="https://img.shields.io/badge/Ver_la_tienda_en_vivo-nua--oficial.pages.dev-2f6f1f?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Ver la tienda en vivo"></a>
 </p>
 
 <p align="center">
