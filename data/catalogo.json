@@ -132,6 +132,26 @@
   ],
   "products": [
     {
+      "id": "p040",
+      "slug": "h",
+      "name": "H y S Shampoo Limpieza Profunda x 375",
+      "brand": "H y S",
+      "category": "shampoo",
+      "price": 1700,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 10,
+      "createdAt": "2026-11-30",
+      "tags": [],
+      "description": "",
+      "specs": [],
+      "thumbnail": "assets/productos/p040/3m6823-min.webp",
+      "images": [
+        "assets/productos/p040/3m6823.webp"
+      ],
+      "shareImage": "assets/productos/p040/compartir-p040.jpg"
+    },
+    {
       "id": "p039",
       "slug": "producto-nuevo",
       "name": "Toalla",
