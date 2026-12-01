@@ -5,14 +5,21 @@
  * Responsabilidad única: mostrar una imagen grande y miniaturas para cambiarla.
  *
  * Controles: clic en una miniatura, flechas ← → sobre la imagen grande o las
- * miniaturas, y deslizar con el dedo en pantallas táctiles.
+ * miniaturas, y deslizar con el dedo en pantallas táctiles. Tocar la foto (o
+ * su botón de lupa) la abre a pantalla completa para ampliarla (photo-zoom.js).
  */
 
 import { el } from "../../lib/dom.js";
+import { ZOOM_PATH } from "../../lib/icons.js";
+import { createIcon } from "./icon.js";
+import { openPhotoZoom } from "./photo-zoom.js";
 import { createProductImage } from "./product-image.js";
 
 /** Distancia mínima (px) de un gesto horizontal para cambiar de imagen. */
 const SWIPE_THRESHOLD = 40;
+
+/** Tras deslizar, el navegador puede enviar además un clic: durante este tiempo (ms) no abre el visor. */
+const CLICK_AFTER_SWIPE_MS = 400;
 
 /**
  * @param {readonly string[]} images
@@ -42,17 +49,54 @@ export function createGallery(images, productName) {
     }, [createProductImage(src, { size: 120 })]),
   );
 
+  /* ---- Ampliar ---- */
+  /** Momento del último deslizamiento que cambió de foto. */
+  let lastSwipeAt = 0;
+
+  /** Abre la foto actual a pantalla completa; al volver, la galería queda en la que se estaba viendo. */
+  function openZoom() {
+    openPhotoZoom({
+      images,
+      index: current,
+      productName,
+      onClose: (index) => {
+        if (index !== current) {
+          show(index);
+        }
+      },
+    });
+  }
+
+  const zoomButton = el("button", {
+    className: "gallery__zoom icon-button",
+    attrs: { type: "button", "aria-label": "Ampliar la foto", title: "Ampliar la foto" },
+    on: {
+      click: (event) => {
+        // El clic no sigue hasta el escenario: abriría el visor dos veces.
+        event.stopPropagation();
+        openZoom();
+      },
+    },
+  }, [createIcon(ZOOM_PATH)]);
+
+  stage.addEventListener("click", () => {
+    if (Date.now() - lastSwipeAt > CLICK_AFTER_SWIPE_MS) {
+      openZoom();
+    }
+  });
+
   /** @param {number} index */
   function show(index) {
     current = (index + total) % total;
 
     const image = createProductImage(images[current], {
       size: 800,
-      eager: true,
+      loading: "first",
       alt: total > 1 ? `${productName}, imagen ${current + 1} de ${total}` : productName,
       className: "product-img product-img--large",
     });
-    stage.replaceChildren(image);
+    // La foto va primero: así su recuadro sabe cómo pintarse (photo-frame.css).
+    stage.replaceChildren(image, zoomButton);
 
     thumbs.forEach((thumb, thumbIndex) => {
       thumb.setAttribute("aria-pressed", String(thumbIndex === current));
@@ -80,6 +124,7 @@ export function createGallery(images, productName) {
   stage.addEventListener("touchend", (event) => {
     const deltaX = (event.changedTouches[0]?.clientX ?? 0) - touchStartX;
     if (Math.abs(deltaX) >= SWIPE_THRESHOLD) {
+      lastSwipeAt = Date.now();
       show(deltaX < 0 ? current + 1 : current - 1);
     }
   });

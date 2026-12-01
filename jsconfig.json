@@ -19,6 +19,9 @@
     "sw.js",
     "server/**/*.js",
     "functions/**/*.js",
+    "tools/module-preload/list-module.js",
+    "tools/module-preload/module-graph.js",
+    "tools/module-preload/preload-markup.js",
     "types/**/*.d.ts"
   ]
 }

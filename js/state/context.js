@@ -3,7 +3,7 @@
 /**
  * @file Contexto de la aplicación.
  * Responsabilidad única: declarar el conjunto de servicios que reciben los
- * módulos de interfaz. Se construye una vez en js/main.js y se pasa por
+ * módulos de interfaz. Se construye una vez en js/store-app.js y se pasa por
  * parámetro (inyección de dependencias), sin variables globales.
  */
 

@@ -355,10 +355,6 @@
     }
   }
 
-  .admin-list__tools-wide {
-    grid-column: 1 / -1;
-  }
-
   /* Pedidos: filtros, líneas y pago. */
   /* overflow visible: con overflow hidden (de .segmented), la fila de la cuadrícula
      con desplazamiento se encogía hasta desaparecer. */
@@ -395,6 +391,12 @@
   .order-item__payment {
     font-size: var(--step--1);
     color: var(--color-text-muted);
+  }
+
+  /* Sus unidades ya se restaron del stock del catálogo (js/admin/stock/). */
+  .order-item__stock {
+    font-size: var(--step--2);
+    color: var(--color-accent);
   }
 
   .order-item--pagado {

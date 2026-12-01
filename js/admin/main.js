@@ -23,6 +23,7 @@ import { initCategoriesEditor } from "./ui/categories-dialog.js";
 import { initTour } from "./ui/tour.js";
 import { initComplaints } from "./ui/complaints-dialog.js";
 import { initOrders } from "./ui/orders-dialog.js";
+import { initStats } from "./ui/stats-dialog.js";
 import { initImageFallback } from "./ui/image-fallback.js";
 import { setRemoteImageSource } from "./media/image-loader.js";
 import { requireElement } from "../lib/dom.js";
@@ -51,7 +52,7 @@ async function main() {
   // Las tarjetas para compartir y el catálogo PDF dibujan fotos que quizá el sitio aún no despliega.
   setRemoteImageSource(loaded.client);
 
-  const admin = createAdminState(loaded.catalog, loaded.settings);
+  const admin = createAdminState(loaded.catalog, loaded.settings, loaded.stockLedger);
   initProductList(admin, toast);
   initProductForm(admin, toast);
   initStoreSettings(admin, toast);
@@ -60,7 +61,8 @@ async function main() {
   initImportExport(admin, toast);
   initCategoriesEditor(admin, toast);
   initComplaints(admin, toast);
-  initOrders(toast);
+  initOrders(admin, toast);
+  initStats(admin);
 
   const status = createSaveStatus(admin);
   const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });

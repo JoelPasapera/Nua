@@ -7,14 +7,13 @@
  * escuchador en la lista en lugar de uno por tarjeta.
  */
 
+import { isUnfiltered } from "../domain/catalog-query.js";
+import { cardPhotoLoading } from "../domain/storefront.js";
 import { requireElement } from "../lib/dom.js";
 import { createProductCard } from "./components/product-card.js";
 import { createProductImage } from "./components/product-image.js";
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
-
-/** Tarjetas cuya imagen se carga sin esperar (aprox. la primera fila en escritorio). */
-const EAGER_CARDS = 4;
 /** @typedef {import("./cart-commands.js").CartCommands} CartCommands */
 
 /**
@@ -28,16 +27,21 @@ export function initProductGrid(ctx, cartCommands) {
 
   /** Repinta solo cuando cambia algo que se ve en las tarjetas. */
   ctx.store.select(
-    (state) => ({ result: ctx.selectors.catalogResult(state), favorites: state.favorites }),
-    ({ result, favorites }) => {
+    (state) => ({
+      result: ctx.selectors.catalogResult(state),
+      favorites: state.favorites,
+      // Sin buscar ni filtrar, encima de las tarjetas está el escaparate (department-showcase.js).
+      showcaseVisible: isUnfiltered(state.query),
+    }),
+    ({ result, favorites, showcaseVisible }) => {
       const favoriteSet = new Set(favorites);
 
       const cards = result.items.map((product, index) =>
         createProductCard(product, {
           isFavorite: favoriteSet.has(product.id),
           categoryName: ctx.repository.categoriesById.get(product.category)?.name ?? "",
-          // Solo la primera fila se descarga de inmediato; el resto, al acercarse.
-          eager: index < EAGER_CARDS,
+          // Solo las que abren la página piden su foto de inmediato; el resto, al acercarse.
+          photoLoading: cardPhotoLoading(index, showcaseVisible),
         }),
       );
 
@@ -63,7 +67,7 @@ export function initProductGrid(ctx, cartCommands) {
       return;
     }
     media.dataset.hoverReady = "true";
-    media.appendChild(createProductImage(media.dataset.hoverSrc ?? "", { className: "product-img product-img--hover", eager: true, secondary: true }));
+    media.appendChild(createProductImage(media.dataset.hoverSrc ?? "", { className: "product-img product-img--hover", loading: "eager", secondary: true }));
   });
 
   grid.addEventListener("click", (event) => {

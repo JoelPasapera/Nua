@@ -10,6 +10,7 @@ import { readStored } from "../core/storage.js";
 import { DEFAULT_QUERY } from "../domain/catalog-query.js";
 import { RECENT_LIMIT } from "../data/commerce-rules.js";
 import { normalizeCart } from "../domain/cart.js";
+import { parsePastOrders } from "../domain/past-orders.js";
 
 /** @typedef {import("../types.js").AppState} AppState */
 /** @typedef {import("../types.js").CartLine} CartLine */
@@ -22,6 +23,7 @@ export const STORAGE_KEYS = Object.freeze({
   cart: "cart",
   favorites: "favorites",
   recent: "recent",
+  pastOrders: "past-orders",
   view: "view",
   theme: "theme",
 });
@@ -112,6 +114,8 @@ export function createInitialState(repository) {
     cart: normalizeCart(cart, repository),
     favorites: keepKnownIds(favorites, repository),
     recent: keepKnownIds(recent, repository).slice(0, RECENT_LIMIT),
+    // Tal como se enviaron: qué se puede repetir hoy se decide al ofrecerlo (js/domain/reorder.js).
+    pastOrders: parsePastOrders(readStored(STORAGE_KEYS.pastOrders, /** @type {unknown} */ ([]))),
     view: readStored(STORAGE_KEYS.view, /** @type {CatalogView} */ ("grid"), isView),
     theme: readBootTheme(),
     route: { name: "catalog", params: new URLSearchParams() },

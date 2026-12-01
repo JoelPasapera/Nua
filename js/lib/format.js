@@ -45,6 +45,16 @@ export function formatMoney(cents) {
 }
 
 /**
+ * Una cantidad entera con los miles separados por coma, como en los importes:
+ * 1284 → "1,284".
+ * @param {number} count
+ * @returns {string}
+ */
+export function formatCount(count) {
+  return String(Math.round(count)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/**
  * Valoración con un decimal y punto, como se escribe en Perú. Igual que los
  * importes, sin Intl: el navegador y el servidor deben escribir lo mismo.
  * @param {number} rating

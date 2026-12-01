@@ -17,14 +17,21 @@
     color: var(--color-text-muted);
   }
 
+  /* En una pantalla muy estrecha (320 px) el orden cede ancho antes que sacar la página de su sitio. */
   .catalog__controls {
     display: flex;
     gap: var(--space-2xs);
+    max-inline-size: 100%;
+  }
+
+  .catalog__sort {
+    flex: 0 1 auto;
+    min-inline-size: 0;
   }
 
   .catalog__sort .select {
-    inline-size: auto;
-    min-inline-size: 12rem;
+    inline-size: 100%;
+    min-inline-size: min(12rem, 100%);
   }
 
   /* ---- Rejilla ---- */
@@ -32,6 +39,17 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
     gap: var(--space-s);
+  }
+
+  /* En un teléfono, dos columnas: caben el doble de productos por pantalla y se
+     recorre el catálogo con la mitad de desplazamiento. La tarjeta se compacta
+     sola al estrecharse (product-card.css). A partir de 34rem la regla de arriba
+     ya coloca dos o más columnas por su cuenta. */
+  @media (width < 34rem) {
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2xs);
+    }
   }
 
   .product-grid[data-view="list"] {

@@ -12,18 +12,20 @@
  */
 
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
-import { countActiveFilters } from "../domain/catalog-query.js";
-import { showcaseTiles } from "../domain/storefront.js";
+import { isUnfiltered } from "../domain/catalog-query.js";
+import { showcasePhotoLoading, showcaseTiles } from "../domain/storefront.js";
 import { createProductImage } from "./components/product-image.js";
 
 /** @typedef {import("../state/context.js").AppContext} AppContext */
 /** @typedef {import("../domain/storefront.js").ShowcaseTile} ShowcaseTile */
+/** @typedef {import("../domain/storefront.js").PhotoLoading} PhotoLoading */
 
 /**
  * @param {ShowcaseTile} tile
+ * @param {PhotoLoading} photoLoading  Cuándo se piden las fotos de su collage.
  * @returns {HTMLLIElement}
  */
-function createTile(tile) {
+function createTile(tile, photoLoading) {
   return el("li", {}, [
     el("button", {
       className: "showcase__tile",
@@ -31,7 +33,7 @@ function createTile(tile) {
       dataset: { department: tile.id },
     }, [
       el("span", { className: "showcase__collage", attrs: { "aria-hidden": "true" } },
-        tile.thumbnails.map((thumbnail) => createProductImage(thumbnail, { size: 120 }))),
+        tile.thumbnails.map((thumbnail) => createProductImage(thumbnail, { size: 120, loading: photoLoading }))),
       el("span", { className: "showcase__name", text: tile.name }),
       tile.detail === "" ? null : el("span", { className: "showcase__detail", text: tile.detail }),
       el("span", { className: "showcase__count mono", text: tile.countLabel }),
@@ -47,7 +49,9 @@ export function initDepartmentShowcase(ctx) {
   const section = requireElement("[data-showcase]", HTMLElement);
   const list = requireElement("[data-showcase-list]", HTMLUListElement);
 
-  replaceChildren(list, showcaseTiles(ctx.repository).map(createTile));
+  // Si la página abre filtrada, el escaparate está oculto: sus fotos no se piden hasta que se muestre.
+  const visibleAtStart = isUnfiltered(ctx.store.getState().query);
+  replaceChildren(list, showcaseTiles(ctx.repository).map((tile, index) => createTile(tile, showcasePhotoLoading(index, visibleAtStart))));
 
   list.addEventListener("click", (event) => {
     const target = event.target;
@@ -60,9 +64,9 @@ export function initDepartmentShowcase(ctx) {
   });
 
   ctx.store.select(
-    (state) => state.query.text.trim() === "" && countActiveFilters(state.query) === 0,
-    (isPristine) => {
-      section.hidden = !isPristine;
+    (state) => isUnfiltered(state.query),
+    (unfiltered) => {
+      section.hidden = !unfiltered;
     },
   );
 }

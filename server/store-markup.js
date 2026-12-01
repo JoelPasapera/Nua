@@ -17,21 +17,35 @@
  *   departmentNavHtml ↔ js/ui/department-nav.js
  *   showcaseHtml      ↔ js/ui/department-showcase.js
  *   chipHtml          ↔ js/ui/catalog-toolbar.js
+ *   popularHtml       ↔ js/ui/popular-row.js (y miniCardHtml ↔ createMiniCard)
+ *   howToBuyHtml      ↔ js/ui/how-to-buy.js
+ *   purchaseNotesHtml ↔ js/ui/components/purchase-notes.js
  * Funciones puras: se prueban en Node.
  */
 
 import { escapeHtml, tag } from "./html.js";
 import { namedWithOwnBackground } from "../js/domain/photo-name.js";
-import { cardBadges, departmentNavItems, showcaseTiles, variantSummary, visibleDepartments } from "../js/domain/storefront.js";
+import { purchaseDetails, purchaseSteps } from "../js/domain/purchase-info.js";
+import {
+  cardBadges,
+  cardPhotoLoading,
+  departmentNavItems,
+  popularPhotoLoading,
+  popularRow,
+  showcasePhotoLoading,
+  showcaseTiles,
+  variantSummary,
+  visibleDepartments,
+} from "../js/domain/storefront.js";
 import { formatMoney, formatRating, ratingLabel } from "../js/lib/format.js";
 import { HEART_PATH } from "../js/lib/icons.js";
 import { categoryPagePath, productPath } from "../js/core/router.js";
 
 /** @typedef {import("../js/types.js").Product} Product */
 /** @typedef {import("../js/domain/catalog-repository.js").CatalogRepository} CatalogRepository */
-
-/** Tarjetas cuya foto se carga sin esperar (las mismas que en js/ui/product-grid.js). */
-export const EAGER_CARDS = 4;
+/** @typedef {import("../js/domain/storefront.js").PhotoLoading} PhotoLoading */
+/** @typedef {import("../js/domain/purchase-info.js").PurchaseDetail} PurchaseDetail */
+/** @typedef {import("../js/data/store-settings.js").StoreSettings} StoreSettings */
 
 /**
  * Foto de producto, como js/ui/components/product-image.js.
@@ -41,19 +55,19 @@ export const EAGER_CARDS = 4;
  * desde el primer momento, sin esperar al JavaScript.
  * @param {string} src
  * @param {number} size
- * @param {boolean} eager
+ * @param {PhotoLoading} loading  Cuándo se pide (js/domain/storefront.js).
  * @returns {string}
  */
-function productImageHtml(src, size, eager) {
+function productImageHtml(src, size, loading) {
   return tag("img", {
     class: "product-img",
     src,
     alt: "",
     width: size,
     height: size,
-    loading: eager ? "eager" : "lazy",
+    loading: loading === "lazy" ? "lazy" : "eager",
     decoding: "async",
-    fetchpriority: eager ? "high" : null,
+    fetchpriority: loading === "first" ? "high" : null,
     draggable: "false",
     "data-photo-bleed": namedWithOwnBackground(src) ? "true" : null,
   });
@@ -107,7 +121,7 @@ function variantSummaryHtml(product) {
 /**
  * Tarjeta de producto, idéntica a la que crea createProductCard().
  * @param {Product} product
- * @param {{ categoryName: string, eager: boolean }} options
+ * @param {{ categoryName: string, photoLoading: PhotoLoading }} options
  * @returns {string}
  */
 export function productCardHtml(product, options) {
@@ -125,7 +139,7 @@ export function productCardHtml(product, options) {
     "aria-hidden": "true",
     "data-hover-src": product.hoverThumbnail ?? null,
     "data-photo-frame": "",
-  }, productImageHtml(product.thumbnail, 360, options.eager) + tag("span", { class: "product-card__badges" }, badges));
+  }, productImageHtml(product.thumbnail, 360, options.photoLoading) + tag("span", { class: "product-card__badges" }, badges));
 
   const favorite = tag("button", {
     class: "product-card__fav icon-button",
@@ -162,14 +176,41 @@ export function productCardHtml(product, options) {
  * Tarjetas de una lista de productos, en orden.
  * @param {readonly Product[]} products
  * @param {CatalogRepository} repository
+ * @param {boolean} showcaseVisible  true si encima va el escaparate: entonces ninguna tarjeta adelanta su foto.
  * @returns {string}
  */
-export function productGridHtml(products, repository) {
+export function productGridHtml(products, repository, showcaseVisible) {
   return products
     .map((product, index) => productCardHtml(product, {
       categoryName: repository.categoriesById.get(product.category)?.name ?? "",
-      eager: index < EAGER_CARDS,
+      photoLoading: cardPhotoLoading(index, showcaseVisible),
     }))
+    .join("");
+}
+
+/**
+ * Tarjeta mínima (foto, nombre y precio), idéntica a la que crea createMiniCard().
+ * @param {Product} product
+ * @param {PhotoLoading} photoLoading
+ * @returns {string}
+ */
+export function miniCardHtml(product, photoLoading) {
+  return tag("li", { class: "mini-card" },
+    tag("a", { class: "mini-card__link", href: productPath(product.slug), "data-slug": product.slug },
+      tag("span", { class: "mini-card__media", "data-photo-frame": "" }, productImageHtml(product.thumbnail, 360, photoLoading))
+        + tag("span", { class: "mini-card__name" }, escapeHtml(product.name))
+        + priceHtml(product)));
+}
+
+/**
+ * Fila «Lo más pedido» (el contenido de su lista). "" si aún no hay datos suficientes.
+ * @param {CatalogRepository} repository
+ * @param {boolean} visible  false si la página abre filtrada: la fila va oculta y no debe descargar fotos.
+ * @returns {string}
+ */
+export function popularHtml(repository, visible) {
+  return popularRow(repository)
+    .map((product, index) => miniCardHtml(product, popularPhotoLoading(index, visible)))
     .join("");
 }
 
@@ -198,17 +239,18 @@ export function departmentNavHtml(repository, activeDepartment) {
 /**
  * Tarjetas del escaparate «Compra por categoría» (el contenido de su lista).
  * @param {CatalogRepository} repository
+ * @param {boolean} visible  false si la página abre filtrada: el escaparate va oculto y no debe descargar fotos.
  * @returns {string}
  */
-export function showcaseHtml(repository) {
+export function showcaseHtml(repository, visible) {
   return showcaseTiles(repository)
-    .map((tile) => tag("li", {}, tag("button", {
+    .map((tile, index) => tag("li", {}, tag("button", {
       class: "showcase__tile",
       type: "button",
       "aria-label": `${tile.name}: ${tile.countLabel}`,
       "data-department": tile.id,
     },
-    tag("span", { class: "showcase__collage", "aria-hidden": "true" }, tile.thumbnails.map((thumbnail) => productImageHtml(thumbnail, 120, false)).join(""))
+    tag("span", { class: "showcase__collage", "aria-hidden": "true" }, tile.thumbnails.map((thumbnail) => productImageHtml(thumbnail, 120, showcasePhotoLoading(index, visible))).join(""))
       + tag("span", { class: "showcase__name" }, escapeHtml(tile.name))
       + (tile.detail === "" ? "" : tag("span", { class: "showcase__detail" }, escapeHtml(tile.detail)))
       + tag("span", { class: "showcase__count mono" }, escapeHtml(tile.countLabel)))))
@@ -223,6 +265,43 @@ export function showcaseHtml(repository) {
 export function chipHtml(label) {
   return tag("li", {}, tag("button", { class: "chip", type: "button", "aria-label": `Quitar filtro: ${label}` },
     escapeHtml(label) + tag("span", { class: "chip__x", "aria-hidden": "true" }, "×")));
+}
+
+/**
+ * Datos de compra como lista de «dato: valor», igual que js/ui/components/purchase-notes.js.
+ * @param {readonly PurchaseDetail[]} details
+ * @returns {string} "" si no hay ningún dato.
+ */
+export function purchaseNotesHtml(details) {
+  if (details.length === 0) {
+    return "";
+  }
+  const rows = details.map((detail) => tag("div", { class: "purchase-notes__row" },
+    tag("dt", { class: "purchase-notes__label mono" }, escapeHtml(detail.label))
+      + tag("dd", { class: "purchase-notes__text" }, escapeHtml(detail.text))));
+  return tag("dl", { class: "purchase-notes" }, rows.join(""));
+}
+
+/**
+ * Bloque «Cómo comprar»: los pasos y, si la tienda los escribió, las entregas y pagos.
+ * Idéntico al que crea js/ui/how-to-buy.js.
+ * @param {StoreSettings} settings
+ * @returns {string}
+ */
+export function howToBuyHtml(settings) {
+  const steps = purchaseSteps(settings).map((step) => tag("li", { class: "how-to-buy__step" },
+    tag("strong", { class: "how-to-buy__step-title" }, escapeHtml(step.title))
+      + tag("span", { class: "how-to-buy__step-text" }, escapeHtml(step.text))));
+  const stepsBlock = tag("div", { class: "how-to-buy__steps-block" },
+    tag("h2", { class: "how-to-buy__title", id: "how-to-buy-title" }, "Cómo comprar")
+      + tag("ol", { class: "how-to-buy__steps" }, steps.join("")));
+
+  const notes = purchaseNotesHtml(purchaseDetails(settings.purchase));
+  const detailsBlock = notes === ""
+    ? ""
+    : tag("div", { class: "how-to-buy__details" }, tag("h3", { class: "how-to-buy__title" }, "Entregas y pagos") + notes);
+
+  return stepsBlock + detailsBlock;
 }
 
 /**

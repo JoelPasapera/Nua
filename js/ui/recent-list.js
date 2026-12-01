@@ -25,7 +25,7 @@ export function initRecentList(ctx) {
         .map((id) => ctx.repository.byId.get(id))
         .filter(/** @returns {product is Product} */ (product) => product !== undefined);
 
-      replaceChildren(list, products.map(createMiniCard));
+      replaceChildren(list, products.map((product) => createMiniCard(product)));
       section.hidden = products.length === 0;
     },
   );

@@ -16,14 +16,17 @@
  * Marcas de index.html:
  *   <!-- seo:base -->                      → <base href="/"> en /c/ y /p/
  *   <!-- seo:start --> … <!-- seo:end -->   → bloque de metadatos
+ *   <!--ssr:photo-preload-->               → en /p/, la foto de la ficha pedida por adelantado
  *   <!--ssr:departments-->                 → barra de departamentos
  *   <!--ssr:h1--> … <!--/ssr:h1-->          → encabezado principal
  *   <!--ssr:lead--> … <!--/ssr:lead-->      → entradilla
+ *   <!--ssr:popular-->                     → fila «Lo más pedido» (data-popular se oculta si no hay datos)
  *   <!--ssr:showcase-->                    → tarjetas del escaparate
  *   <!--ssr:filters-count-->               → n.º de filtros activos del botón «Filtros»
  *   <!--ssr:count-->                       → «38 productos»
  *   <!--ssr:chips-->                       → fichas de los filtros activos
  *   <!--ssr:grid-->                        → tarjetas de producto
+ *   <!--ssr:how-to-buy-->                  → bloque «Cómo comprar» (pasos, entregas y pagos)
  *   <!--ssr:footer-->                      → enlaces a las categorías
  * Y dos etiquetas que se ocultan o muestran por su atributo: data-showcase
  * (el escaparate solo se ve sin filtros) y data-active-chips.
@@ -32,8 +35,10 @@
 import { escapeHtml, fillMarker, setBooleanAttribute } from "./html.js";
 import { absoluteUrl, productStructuredData, shareDescription, STORE_NAME } from "./product-page.js";
 import { categoryPath, childrenOf, productsIn } from "./catalog-view.js";
-import { chipHtml, departmentNavHtml, footerLinksHtml, productGridHtml, showcaseHtml } from "./store-markup.js";
+import { chipHtml, departmentNavHtml, footerLinksHtml, howToBuyHtml, popularHtml, productGridHtml, showcaseHtml } from "./store-markup.js";
+import { DEFAULT_SETTINGS } from "../js/data/store-settings.js";
 import { HOME_DESCRIPTION, HOME_TITLE, categoryLead, categoryTitle, productTitle } from "../js/domain/seo-text.js";
+import { openingPhoto } from "../js/domain/product-photos.js";
 import { firstPage } from "../js/domain/storefront.js";
 import { PAGE_SIZE } from "../js/data/commerce-rules.js";
 import { pluralize } from "../js/lib/format.js";
@@ -41,6 +46,7 @@ import { pluralize } from "../js/lib/format.js";
 /** @typedef {import("./catalog-view.js").CatalogView} CatalogView */
 /** @typedef {import("../js/types.js").Product} Product */
 /** @typedef {import("../js/types.js").Category} Category */
+/** @typedef {import("../js/data/store-settings.js").StoreSettings} StoreSettings */
 
 /**
  * Datos de contacto que aparecen en los datos de la tienda (de data/tienda.json).
@@ -66,6 +72,7 @@ import { pluralize } from "../js/lib/format.js";
  * @property {OgImage} image
  * @property {Record<string, unknown>[]} jsonLd
  * @property {string} [extraHead]  Metas adicionales ya escapadas (precio del producto).
+ * @property {string} [openingPhoto]  Foto que se verá nada más cargar el JavaScript (la de la ficha): se pide por adelantado.
  */
 
 /**
@@ -147,15 +154,19 @@ export function buildHeadBlock(meta) {
  * @param {PageBody} body
  * @param {CatalogView} view
  * @param {boolean} needsBase  true en /c/ y /p/: las rutas relativas deben partir de la raíz.
+ * @param {StoreSettings} [store]  Datos de la tienda (data/tienda.json); por defecto, los de fábrica.
  * @returns {string}
  */
-export function renderPage(template, meta, body, view, needsBase) {
+export function renderPage(template, meta, body, view, needsBase, store = DEFAULT_SETTINGS) {
   const { repository } = view;
   const filtering = body.categoryId !== "";
   const activeDepartment = filtering ? repository.departmentOf(body.categoryId) ?? "" : "";
 
   let html = fillMarker(template, "<!-- seo:base -->", needsBase ? '<base href="/">' : "");
   html = replaceBetween(html, "<!-- seo:start -->", "<!-- seo:end -->", buildHeadBlock(meta));
+  // Con prioridad alta, como la pedirá la ficha: así el navegador reutiliza esta descarga.
+  const photoPreload = meta.openingPhoto === undefined ? "" : `<link rel="preload" as="image" href="${escapeHtml(meta.openingPhoto)}" fetchpriority="high">`;
+  html = fillMarker(html, "<!--ssr:photo-preload-->", photoPreload);
   html = fillMarker(html, "<!--ssr:departments-->", departmentNavHtml(repository, activeDepartment));
   if (body.heading !== null) {
     html = replaceBetween(html, "<!--ssr:h1-->", "<!--/ssr:h1-->", escapeHtml(body.heading));
@@ -165,8 +176,13 @@ export function renderPage(template, meta, body, view, needsBase) {
   }
 
   // El escaparate solo se ve sin filtros, igual que en la tienda (js/ui/department-showcase.js).
-  html = fillMarker(html, "<!--ssr:showcase-->", showcaseHtml(repository));
+  const showcaseVisible = !filtering;
+  html = fillMarker(html, "<!--ssr:showcase-->", showcaseHtml(repository, showcaseVisible));
   html = setBooleanAttribute(html, "data-showcase", "hidden", filtering);
+  // «Lo más pedido» va dentro del escaparate: sin datos de pedidos, su bloque queda oculto.
+  const popular = popularHtml(repository, showcaseVisible);
+  html = fillMarker(html, "<!--ssr:popular-->", popular);
+  html = setBooleanAttribute(html, "data-popular", "hidden", popular === "");
 
   // Con una categoría elegida, la barra muestra su ficha y el botón «Filtros» cuenta uno.
   const chips = filtering ? chipHtml(repository.categoryPath(body.categoryId).join(" › ")) : "";
@@ -175,7 +191,8 @@ export function renderPage(template, meta, body, view, needsBase) {
   html = fillMarker(html, "<!--ssr:filters-count-->", filtering ? "(1)" : "");
 
   html = fillMarker(html, "<!--ssr:count-->", body.total === null ? "" : escapeHtml(pluralize(body.total, "producto", "productos")));
-  html = fillMarker(html, "<!--ssr:grid-->", productGridHtml(body.products, repository));
+  html = fillMarker(html, "<!--ssr:grid-->", productGridHtml(body.products, repository, showcaseVisible));
+  html = fillMarker(html, "<!--ssr:how-to-buy-->", howToBuyHtml(store));
   html = fillMarker(html, "<!--ssr:footer-->", footerLinksHtml(repository));
   return html;
 }
@@ -304,9 +321,10 @@ function storeImage(origin, alt) {
  * @param {CatalogView} view
  * @param {string} origin
  * @param {StoreContact} contact
+ * @param {StoreSettings} [store]  Datos de la tienda, para el bloque «Cómo comprar».
  * @returns {string}
  */
-export function buildHomePage(template, view, origin, contact) {
+export function buildHomePage(template, view, origin, contact, store) {
   const page = firstPage(view.repository);
   /** @type {PageMeta} */
   const meta = {
@@ -317,7 +335,7 @@ export function buildHomePage(template, view, origin, contact) {
     image: storeImage(origin, `${STORE_NAME}, productos de aseo personal`),
     jsonLd: [storeStructuredData(origin, contact), websiteStructuredData(origin), itemListStructuredData(origin, page.items, page.total)],
   };
-  return renderPage(template, meta, { heading: null, lead: null, products: page.items, total: page.total, categoryId: "" }, view, false);
+  return renderPage(template, meta, { heading: null, lead: null, products: page.items, total: page.total, categoryId: "" }, view, false, store);
 }
 
 /**
@@ -326,9 +344,10 @@ export function buildHomePage(template, view, origin, contact) {
  * @param {CatalogView} view
  * @param {string} categoryId
  * @param {string} origin
+ * @param {StoreSettings} [store]  Datos de la tienda, para el bloque «Cómo comprar».
  * @returns {string | null}
  */
-export function buildCategoryPage(template, view, categoryId, origin) {
+export function buildCategoryPage(template, view, categoryId, origin, store) {
   const category = view.byId.get(categoryId);
   if (category === undefined) {
     return null;
@@ -361,7 +380,7 @@ export function buildCategoryPage(template, view, categoryId, origin) {
       itemListStructuredData(origin, page.items, page.total),
     ],
   };
-  return renderPage(template, meta, { heading: category.name, lead, products: page.items, total: page.total, categoryId }, view, true);
+  return renderPage(template, meta, { heading: category.name, lead, products: page.items, total: page.total, categoryId }, view, true, store);
 }
 
 /**
@@ -412,9 +431,10 @@ function productImage(product, view, origin) {
  * @param {CatalogView} view
  * @param {string} slug
  * @param {string} origin
+ * @param {StoreSettings} [store]  Datos de la tienda, para el bloque «Cómo comprar».
  * @returns {string | null}
  */
-export function buildProductPage(template, view, slug, origin) {
+export function buildProductPage(template, view, slug, origin, store) {
   const product = view.repository.bySlug.get(slug);
   if (product === undefined) {
     return null;
@@ -436,6 +456,8 @@ export function buildProductPage(template, view, slug, origin) {
     image: productImage(product, view, origin),
     extraHead: `<meta property="product:price:amount" content="${price}">\n  <meta property="product:price:currency" content="PEN">`
       + `\n  <meta property="product:availability" content="${product.stock > 0 ? "in stock" : "out of stock"}">`,
+    // La foto con la que se abrirá la ficha: cuando el JavaScript la muestre, ya estará descargada.
+    openingPhoto: openingPhoto(product),
     jsonLd: [
       productStructuredData(product, origin, path.map((category) => category.name).join(" › ") || undefined),
       breadcrumbStructuredData(origin, path, { name: product.name, url }),
@@ -449,5 +471,5 @@ export function buildProductPage(template, view, slug, origin) {
     total: view.products.length,
     categoryId: "",
   };
-  return renderPage(template, meta, body, view, true);
+  return renderPage(template, meta, body, view, true, store);
 }

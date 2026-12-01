@@ -1,0 +1,333 @@
+/* Estadísticas del panel: fichas de cifras, gráfico de columnas, listas con
+   barras y su globo. Un solo color de dato (las barras); todo lo demás usa los
+   colores de texto y de borde del sitio, para que lo único que destaque sean
+   los datos. */
+@layer components {
+  .stats {
+    /* Color de las barras, elegido aparte para cada tema y comprobado contra
+       su fondo (luminosidad, saturación y contraste de al menos 3:1). */
+    --chart-series: oklch(0.52 0.14 145);
+    --chart-series-active: oklch(0.44 0.13 147);
+    /* Sitio reservado a la derecha de cada barra horizontal para su cifra. */
+    --bar-value-room: 6.5rem;
+
+    display: grid;
+    gap: var(--space-s);
+    min-inline-size: 0;
+  }
+
+  :root[data-theme="dark"] .stats {
+    --chart-series: oklch(0.68 0.16 140);
+    --chart-series-active: oklch(0.76 0.16 138);
+  }
+
+  /* Doble clase: debe ganar a .admin-confirm (css/admin.css). */
+  .admin-confirm.admin-confirm--stats {
+    inline-size: min(60rem, calc(100vw - 2rem));
+  }
+
+  .stats__notices:empty {
+    display: none;
+  }
+
+  .stats__hint {
+    padding: var(--space-2xs) var(--space-xs);
+    border-inline-start: 4px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface-sunken);
+    font-size: var(--step--1);
+  }
+
+  .stats__footnote {
+    max-inline-size: 75ch;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .stats__content {
+    display: grid;
+    gap: var(--space-m);
+    min-inline-size: 0;
+    transition: opacity var(--duration-fast) ease-out;
+  }
+
+  /* Mientras llega el periodo nuevo, el anterior se queda en su sitio, atenuado. */
+  .stats__content[aria-busy="true"] {
+    opacity: 0.45;
+  }
+
+  .stats__pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    align-items: start;
+  }
+
+  /* ---- Fichas de cifras ---- */
+  .stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: var(--space-2xs);
+  }
+
+  .stat-tile {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+  }
+
+  .stat-tile__label {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* Cifras de ancho natural (no tabulares) y en la misma letra que el resto. */
+  .stat-tile__value {
+    font-family: var(--font-body);
+    font-size: var(--step-3);
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  .stat-tile__note {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Partes comunes de los gráficos ---- */
+  .chart {
+    display: grid;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .chart__title {
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  .chart__empty,
+  .chart__note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Gráfico de columnas ---- */
+  .chart__plot {
+    position: relative;
+    min-inline-size: 0;
+    border-radius: var(--radius-s);
+  }
+
+  .chart__canvas {
+    /* El alto lo fija el propio dibujo; el ancho, el contenedor. */
+    inline-size: 100%;
+    overflow: hidden;
+  }
+
+  .chart__svg {
+    display: block;
+  }
+
+  .chart__grid {
+    stroke: var(--color-grid);
+    stroke-width: 1;
+  }
+
+  .chart__baseline {
+    stroke: var(--color-border-strong);
+    stroke-width: 1;
+  }
+
+  .chart__axis {
+    fill: var(--color-text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart__cap {
+    fill: var(--color-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .chart__bar {
+    fill: var(--chart-series);
+  }
+
+  .chart__bar[data-active="true"] {
+    fill: var(--chart-series-active);
+  }
+
+  /* Zona que responde al puntero: toda la franja de la columna, transparente. */
+  .chart__hit {
+    fill: transparent;
+    pointer-events: all;
+  }
+
+  .chart__data {
+    font-size: var(--step--1);
+  }
+
+  .chart__data > summary {
+    inline-size: fit-content;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .chart__table {
+    margin-block-start: var(--space-2xs);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart__table :is(th, td) {
+    padding: 0.2rem var(--space-s) 0.2rem 0;
+    border-block-end: var(--border-hairline);
+    text-align: start;
+    font-weight: 400;
+  }
+
+  .chart__table thead th {
+    color: var(--color-text-muted);
+  }
+
+  .chart__table td,
+  .chart__table thead th:last-child {
+    text-align: end;
+    padding-inline-end: 0;
+  }
+
+  /* ---- Lista con barras ---- */
+  .bar-list {
+    position: relative;
+    border-radius: var(--radius-s);
+  }
+
+  .bar-list__rows {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bar-list__row {
+    display: grid;
+    grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2xs);
+    padding-block: 0.15rem;
+    font-size: var(--step--1);
+  }
+
+  .bar-list__label {
+    overflow-wrap: anywhere;
+  }
+
+  .bar-list__plot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-inline-size: 0;
+  }
+
+  /* Base recta (a la izquierda, de donde parten todas) y punta redondeada. */
+  .bar-list__bar {
+    flex: 0 0 auto;
+    inline-size: max(2px, calc(var(--share) * (100% - var(--bar-value-room))));
+    block-size: 12px;
+    border-radius: 0 4px 4px 0;
+    background: var(--chart-series);
+  }
+
+  .bar-list__bar--none {
+    inline-size: 0;
+  }
+
+  .bar-list__bar[data-active="true"] {
+    background: var(--chart-series-active);
+  }
+
+  .bar-list__value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* En pantallas estrechas el nombre va encima de su barra. */
+  @container (inline-size < 24rem) {
+    .bar-list__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+  }
+
+  .chart:has(.bar-list) {
+    container-type: inline-size;
+  }
+
+  /* ---- Globo ---- */
+  .chart-tip {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    gap: 0.1rem;
+    max-inline-size: min(18rem, 100%);
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    box-shadow: 0 4px 14px oklch(0.2 0.02 260 / 0.18);
+    font-size: var(--step--1);
+    line-height: 1.3;
+    pointer-events: none;
+  }
+
+  .chart-tip[hidden] {
+    display: none;
+  }
+
+  .chart-tip__value {
+    font-weight: 700;
+  }
+
+  .chart-tip__label {
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Fallos ---- */
+  .error-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .error-list__item {
+    display: grid;
+    gap: 0.1rem;
+    padding: var(--space-3xs) var(--space-2xs);
+    border-inline-start: 3px solid var(--color-border-strong);
+    font-size: var(--step--1);
+  }
+
+  .error-list__message {
+    overflow-wrap: anywhere;
+  }
+
+  .error-list__seen {
+    color: var(--color-text-muted);
+  }
+
+  /* El foco del gráfico entero (una sola parada del tabulador). */
+  :is(.chart__plot, .bar-list):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}

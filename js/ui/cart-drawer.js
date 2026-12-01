@@ -14,8 +14,13 @@ import { registerOrder } from "../data/orders-api.js";
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
 import { formatMoney, pluralize } from "../lib/format.js";
 import { createProductImage } from "./components/product-image.js";
+import { createPurchaseNotes } from "./components/purchase-notes.js";
+import { createReorderOffer } from "./components/reorder-offer.js";
+import { repeatOrder } from "./reorder-section.js";
 import { lineKey, maxQtyForLine } from "../domain/cart.js";
 import { formatListDate, formatListText } from "../domain/order-list.js";
+import { ORDER_DETAILS, purchaseDetails } from "../domain/purchase-info.js";
+import { latestReorderOffer } from "../domain/reorder.js";
 // El nombre de la tienda que encabeza el texto compartido (el mismo de los títulos de la página).
 import { STORE_NAME } from "../domain/seo-text.js";
 import { buildWhatsAppUrl } from "../domain/whatsapp.js";
@@ -56,6 +61,7 @@ export function initCartDrawer(ctx) {
       const cart = ctx.store.getState().cart;
       registerOrder(referenceForList(cart), cart, "yape", payerName);
       markListSent(cart);
+      ctx.actions.recordSentOrder(referenceForList(cart));
     },
     toast: ctx.toast,
   });
@@ -108,10 +114,25 @@ export function initCartDrawer(ctx) {
   }
 
   function createEmptyState() {
+    // A quien ya compró se le ofrece lo de la última vez: es lo que más se repite en una tienda de aseo.
+    const offer = latestReorderOffer(ctx.store.getState().pastOrders, ctx.repository);
+    const reorder = offer === null
+      ? null
+      : el("section", { className: "cart-empty__reorder", attrs: { "aria-label": "Tu último pedido" } }, [
+        el("h3", { className: "cart-empty__reorder-title", text: "¿Lo mismo de la última vez?" }),
+        createReorderOffer(offer, { repository: ctx.repository, onRepeat: () => repeatOrder(ctx, offer) }),
+      ]);
+
     return el("div", { className: "cart-empty" }, [
       el("p", { className: "cart-empty__title", text: "Tu lista está vacía." }),
       el("p", { text: "Añade productos desde el catálogo; aquí verás cantidades y total." }),
-      el("button", { className: "button", text: "Ver el catálogo", attrs: { type: "button" }, dataset: { dialogClose: "" } }),
+      reorder,
+      el("button", {
+        className: offer === null ? "button" : "button button--ghost",
+        text: "Ver el catálogo",
+        attrs: { type: "button" },
+        dataset: { dialogClose: "" },
+      }),
     ]);
   }
 
@@ -119,7 +140,7 @@ export function initCartDrawer(ctx) {
 
   /**
    * @param {ListSummary} summary
-   * @returns {HTMLElement[]}
+   * @returns {Array<HTMLElement | null>}  null donde una pieza no aplica (la tienda no escribió sus datos de entrega).
    */
   function createFoot(summary) {
     const canShare = typeof navigator.share === "function";
@@ -137,6 +158,8 @@ export function initCartDrawer(ctx) {
           ? "Envíanos tu pedido por WhatsApp, o págalo antes en línea con tarjeta o Yape."
           : "Envíanos tu pedido por WhatsApp. Si quieres, págalo antes con Yape y adjunta la captura.",
       }),
+      // Dónde entrega la tienda y cómo se paga, si lo escribió en el panel.
+      createPurchaseNotes(purchaseDetails(ctx.settings.purchase, ORDER_DETAILS), { compact: true }),
       el("div", { className: "list-actions" }, [
         // Enlace (y no botón): el navegador lo abre sin bloqueos de ventanas emergentes.
         el("a", {
@@ -288,6 +311,8 @@ export function initCartDrawer(ctx) {
     link.href = buildWhatsAppUrl(ctx.settings.whatsapp, listText());
     registerOrder(referenceForList(cart), cart, "whatsapp");
     markListSent(cart);
+    // Queda anotado en este navegador, para ofrecer repetirlo otro día.
+    ctx.actions.recordSentOrder(referenceForList(cart));
   }
 
   // Abrir el enlace con el botón central (pestaña nueva) también envía el pedido.

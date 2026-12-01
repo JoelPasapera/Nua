@@ -28,6 +28,7 @@ export function initPersistence(store) {
   store.select((state) => state.cart, (cart) => writeStored(STORAGE_KEYS.cart, cart), options);
   store.select((state) => state.favorites, (favorites) => writeStored(STORAGE_KEYS.favorites, favorites), options);
   store.select((state) => state.recent, (recent) => writeStored(STORAGE_KEYS.recent, recent), options);
+  store.select((state) => state.pastOrders, (pastOrders) => writeStored(STORAGE_KEYS.pastOrders, pastOrders), options);
   store.select((state) => state.view, (view) => writeStored(STORAGE_KEYS.view, view), options);
   store.select((state) => state.theme, (theme) => writeStored(STORAGE_KEYS.theme, theme), options);
 

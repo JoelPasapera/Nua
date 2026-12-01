@@ -82,14 +82,14 @@ function readShareImages(raw, repository) {
  */
 export function readCatalog(raw, now = new Date()) {
   /** @type {import("../js/data/catalog-loader.js").Catalog} */
-  let catalog = { categories: [], products: [] };
+  let catalog = { categories: [], products: [], popular: [] };
   try {
     // Los descartes ya los avisa la tienda en la consola del navegador; aquí no se registran en cada visita.
     catalog = parseCatalog(raw, { now, onDiscard: () => {} });
   } catch {
     // Catálogo ausente o sin las listas «categories» y «products».
   }
-  const repository = createCatalogRepository(catalog.products, catalog.categories);
+  const repository = createCatalogRepository(catalog.products, catalog.categories, catalog.popular);
   return {
     categories: catalog.categories,
     products: catalog.products,

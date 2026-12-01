@@ -5,10 +5,13 @@
  * Responsabilidad única: guardar en memoria las fotos subidas que aún no están
  * en la carpeta del proyecto, y dar una URL para verlas mientras tanto.
  *
- * Convención de nombres: cada foto grande "x.webp" tiene su miniatura
- * "x-min.webp" al lado. Así el catálogo solo guarda la ruta grande y la
- * miniatura se deduce.
+ * Convención de nombres: cada foto "x.webp" tiene su miniatura "x-min.webp"
+ * al lado y, si el original daba para ello, su versión para ampliar
+ * "x-max.webp". Así el catálogo solo guarda la ruta de la foto y las otras
+ * dos se deducen.
  */
+
+import { zoomPathOf } from "../domain/photo-name.js";
 
 /** @type {Map<string, Blob>} */
 const files = new Map();
@@ -26,15 +29,29 @@ export function thumbOf(path) {
 }
 
 /**
- * Registra una foto nueva (grande y miniatura).
- * @param {string} path   Ruta de la foto grande.
+ * Ruta de la versión para ampliar: "a/b.webp" → "a/b-max.webp".
+ * @param {string} path
+ * @returns {string}
+ */
+export function zoomOf(path) {
+  return zoomPathOf(path);
+}
+
+/**
+ * Registra una foto nueva: la de la ficha, su miniatura y, si la hay, la
+ * versión para ampliar.
+ * @param {string} path   Ruta de la foto de la ficha.
  * @param {Blob} full
  * @param {Blob} thumb
+ * @param {Blob | null} [zoom]
  * @returns {void}
  */
-export function addPendingImage(path, full, thumb) {
+export function addPendingImage(path, full, thumb, zoom = null) {
   files.set(path, full);
   files.set(thumbOf(path), thumb);
+  if (zoom !== null) {
+    files.set(zoomOf(path), zoom);
+  }
 }
 
 /**
@@ -66,7 +83,7 @@ export function pendingBlob(path) {
 
 /**
  * Fotos pendientes que sigue usando el catálogo (las descartadas no se guardan).
- * @param {ReadonlySet<string>} referenced  Rutas grandes y miniaturas en uso.
+ * @param {ReadonlySet<string>} referenced  Rutas en uso: fotos, miniaturas y versiones para ampliar.
  * @returns {Array<[string, Blob]>}
  */
 export function pendingFilesIn(referenced) {
@@ -83,11 +100,4 @@ export function clearPending() {
   }
   objectUrls.clear();
   files.clear();
-}
-
-/**
- * @returns {number}
- */
-export function pendingCount() {
-  return files.size / 2;
 }

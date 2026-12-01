@@ -6,6 +6,11 @@
  * (WhatsApp, Yape y Mercado Pago), filtrarlos por estado, mostrar el pago
  * conciliado y dejar al dueño marcarlos como pagados, entregados o cancelados.
  * Usa la misma clave de GitHub con la que se publica.
+ *
+ * Cada vez que lee los pedidos, y tras cada cambio de estado, recalcula «Lo
+ * más pedido» (js/admin/stats/popular-products.js) y deja que el stock
+ * automático haga su parte (js/admin/stock/stock-sync.js), avisando de lo que
+ * se descontó o se devolvió.
  */
 
 import { el, requireElement } from "../../lib/dom.js";
@@ -14,7 +19,11 @@ import { readGitHubConfig } from "../github/github-config.js";
 import { changeOrderStatus, fetchOrders } from "../../data/orders-api.js";
 import { ACTION_LABELS, CHANNEL_LABELS, MANUAL_TRANSITIONS, NEEDS_ACTION, STATUS_LABELS } from "../../domain/order-status.js";
 import { formatLimaDateTime } from "../../domain/complaint.js";
+import { popularProductIds } from "../stats/popular-products.js";
+import { describeStockMoves } from "../stock/stock-ledger.js";
+import { ordersWithStockTaken, stockIsAutomatic, syncStockWithOrders } from "../stock/stock-sync.js";
 
+/** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
 /** @typedef {import("../../data/orders-api.js").OrderView} OrderView */
 /** @typedef {import("../../domain/order-status.js").OrderStatus} OrderStatus */
@@ -83,13 +92,46 @@ export function paymentSummary(order) {
   return "Coordina el pago por WhatsApp.";
 }
 
+/** Lo que recuerda al dueño que un cambio de stock aún no está en la tienda. */
+const PUBLISH_REMINDER = "Pulsa «Publicar en la tienda» para que los clientes vean el stock nuevo.";
+
+/**
+ * Recalcula «Lo más pedido» con los pedidos tal como están ahora. La lista
+ * viaja en el catálogo y la tienda la muestra desde la siguiente publicación.
+ * @param {AdminStore} admin
+ * @param {readonly OrderView[]} orders
+ * @returns {void}
+ */
+function refreshPopular(admin, orders) {
+  const catalogIds = new Set(admin.store.getState().products.map((product) => product.id));
+  admin.setPopular(popularProductIds(orders, catalogIds, new Date()));
+}
+
+/**
+ * Pone al día lo que el panel deduce de los pedidos: «Lo más pedido» y, si
+ * está activo, el stock. Si se movió stock, lo cuenta.
+ * @param {AdminStore} admin
+ * @param {readonly OrderView[]} orders
+ * @param {Toaster} toast
+ * @returns {Promise<void>}
+ */
+async function syncStockAndTell(admin, orders, toast) {
+  refreshPopular(admin, orders);
+  const moves = await syncStockWithOrders(admin, orders);
+  const summary = describeStockMoves(moves);
+  if (summary !== "") {
+    toast.show(`${summary} ${PUBLISH_REMINDER}`, { tone: "success", durationMs: 12000 });
+  }
+}
+
 /**
  * Un pedido en la lista.
  * @param {OrderView} order
  * @param {(status: OrderStatus) => Promise<void>} onChange
+ * @param {boolean} stockTaken  true si sus unidades ya están descontadas del stock del catálogo.
  * @returns {HTMLDetailsElement}
  */
-function orderItem(order, onChange) {
+function orderItem(order, onChange, stockTaken) {
   const units = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const feedback = el("p", { className: "complaint-item__feedback", attrs: { role: "status" } });
   const actions = MANUAL_TRANSITIONS[order.status].map((status) => {
@@ -122,6 +164,7 @@ function orderItem(order, onChange) {
       ]))),
       el("p", { className: "order-item__total mono", text: `Total ${formatMoney(order.totalCents)} · ${units === 1 ? "1 unidad" : `${units} unidades`}` }),
       el("p", { className: "order-item__payment", text: paymentSummary(order) }),
+      stockTaken ? el("p", { className: "order-item__stock mono", text: "Stock: ya descontado." }) : null,
       el("div", { className: "complaint-item__actions" }, actions),
       feedback,
     ]),
@@ -130,11 +173,12 @@ function orderItem(order, onChange) {
 
 /**
  * Abre el diálogo de pedidos.
+ * @param {AdminStore} admin
  * @param {Toaster} toast
  * @param {(pending: number) => void} onCount
  * @returns {Promise<void>}
  */
-async function openOrdersDialog(toast, onCount) {
+async function openOrdersDialog(admin, toast, onCount) {
   const body = el("div", { className: "complaints-admin" }, [el("p", { text: "Cargando pedidos…" })]);
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Pedidos", attrs: { id: "orders-title" } }),
@@ -169,8 +213,18 @@ async function openOrdersDialog(toast, onCount) {
     }));
   }
 
+  notices.push(el("p", {
+    className: "field__optional",
+    text: stockIsAutomatic(admin)
+      ? "Stock automático activo: al marcar un pedido como pagado o entregado se descuentan sus unidades, y si se cancela, se devuelven."
+      : "¿Quieres que el stock se descuente solo con cada pedido pagado o entregado? Actívalo en «Datos de la tienda».",
+  }));
+
   /** @type {OrderView[]} */
   let orders = result.orders;
+  /** Códigos de los pedidos cuyo stock ya está descontado. */
+  /** @type {Set<string>} */
+  let stockTaken = new Set();
   let filter = FILTERS[0];
   const tabs = el("div", { className: "segmented order-filters", attrs: { role: "group", "aria-label": "Filtrar pedidos" } });
   const list = el("div", { className: "complaints-admin__list" });
@@ -197,20 +251,29 @@ async function openOrdersDialog(toast, onCount) {
       }
       orders = orders.map((item) => (item.reference === order.reference ? change.order : item));
       toast.show(`${order.reference}: ${STATUS_LABELS[change.order.status]}.`, { tone: "success" });
+      await refreshStock();
       render();
-    })));
+    }, stockTaken.has(order.reference))));
+  }
+
+  /** Cuadra el stock con los pedidos tal como están ahora y recuerda cuáles ya están descontados. */
+  async function refreshStock() {
+    await syncStockAndTell(admin, orders, toast);
+    stockTaken = await ordersWithStockTaken(admin, orders);
   }
 
   body.replaceChildren(...notices, tabs, summary, list);
+  await refreshStock();
   render();
 }
 
 /**
  * Conecta el botón «Pedidos» y muestra cuántos piden atención.
+ * @param {AdminStore} admin
  * @param {Toaster} toast
  * @returns {void}
  */
-export function initOrders(toast) {
+export function initOrders(admin, toast) {
   const button = requireElement("[data-orders]", HTMLButtonElement);
   const badge = requireElement("[data-orders-badge]", HTMLElement);
 
@@ -222,7 +285,7 @@ export function initOrders(toast) {
   };
 
   button.addEventListener("click", () => {
-    void openOrdersDialog(toast, showCount);
+    void openOrdersDialog(admin, toast, showCount);
   });
 
   const config = readGitHubConfig();
@@ -230,6 +293,8 @@ export function initOrders(toast) {
     void fetchOrders(config.token).then((result) => {
       if (result.ok) {
         showCount(pendingCount(result.orders));
+        // Un pago en línea se confirma solo, sin pasar por el panel: al abrirlo se descuenta su stock.
+        void syncStockAndTell(admin, result.orders, toast);
       }
     });
   }

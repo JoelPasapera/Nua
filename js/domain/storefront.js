@@ -107,6 +107,77 @@ export function showcaseTiles(repository) {
   return tiles;
 }
 
+/* ---------------------------- Lo más pedido ---------------------------- */
+
+/** Productos que caben en la fila. */
+const POPULAR_SHOWN = 8;
+
+/** Con menos de estos no hay fila: dos productos sueltos no son «lo más pedido». */
+const POPULAR_MIN_SHOWN = 3;
+
+/**
+ * Productos de la fila «Lo más pedido»: los que más se llevan según los
+ * pedidos reales (los calcula el panel), sin los agotados.
+ * @param {CatalogRepository} repository
+ * @returns {Product[]} Vacío si aún no hay datos suficientes: entonces la fila no se muestra.
+ */
+export function popularRow(repository) {
+  const inStock = repository.popular.filter((product) => product.stock > 0).slice(0, POPULAR_SHOWN);
+  return inStock.length >= POPULAR_MIN_SHOWN ? inStock : [];
+}
+
+/* ---------------------------- Qué fotos se piden primero ---------------------------- */
+
+/**
+ * Cuándo pide el navegador una foto.
+ * - "lazy":  al acercarse a la pantalla (lo normal).
+ * - "eager": sin esperar, porque está en lo primero que se ve.
+ * - "first": sin esperar y por delante de las demás: es la foto principal de la página.
+ * @typedef {"lazy" | "eager" | "first"} PhotoLoading
+ */
+
+/** Tarjetas del escaparate que caben en la primera pantalla de un teléfono (dos filas de dos). */
+const EAGER_SHOWCASE_TILES = 4;
+
+/** Tarjetas de producto que abren la página cuando no hay escaparate (la primera fila en escritorio). */
+const EAGER_CARDS = 4;
+
+/** Productos de «Lo más pedido» que se ven sin desplazar la fila en un teléfono. */
+const EAGER_POPULAR = 3;
+
+/**
+ * Cuándo pide sus fotos una tarjeta del escaparate.
+ * @param {number} index             Posición de la tarjeta.
+ * @param {boolean} showcaseVisible  false si la página abre filtrada: el escaparate está oculto y no debe descargar nada.
+ * @returns {PhotoLoading}
+ */
+export function showcasePhotoLoading(index, showcaseVisible) {
+  return showcaseVisible && index < EAGER_SHOWCASE_TILES ? "eager" : "lazy";
+}
+
+/**
+ * Cuándo pide su foto un producto de la fila «Lo más pedido», que va encima
+ * del escaparate y se oculta con él.
+ * @param {number} index             Posición en la fila.
+ * @param {boolean} showcaseVisible
+ * @returns {PhotoLoading}
+ */
+export function popularPhotoLoading(index, showcaseVisible) {
+  return showcaseVisible && index < EAGER_POPULAR ? "eager" : "lazy";
+}
+
+/**
+ * Cuándo pide su foto una tarjeta de producto.
+ * Con el escaparate a la vista, las tarjetas quedan más abajo y ninguna se
+ * adelanta. Sin él, las primeras son lo primero que se ve.
+ * @param {number} index             Posición de la tarjeta en la página.
+ * @param {boolean} showcaseVisible
+ * @returns {PhotoLoading}
+ */
+export function cardPhotoLoading(index, showcaseVisible) {
+  return !showcaseVisible && index < EAGER_CARDS ? "first" : "lazy";
+}
+
 /* ---------------------------- Tarjeta de producto ---------------------------- */
 
 /**

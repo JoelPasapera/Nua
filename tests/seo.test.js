@@ -125,7 +125,9 @@ test("la portada llega ya pintada: departamentos, escaparate, conteo y tarjetas 
   assert.match(html, /data-active-chips hidden><\/ul>/);
   // Tarjeta con la misma estructura y clases que js/ui/components/product-card.js.
   assert.match(html, /<li class="product-card" data-product-id="p002"><article class="product-card__inner" aria-labelledby="card-title-p002">/);
-  assert.match(html, /<img class="product-img" src="assets\/productos\/jabon-cafe\/a-min\.webp" alt="" width="360" height="360" loading="eager" decoding="async" fetchpriority="high" draggable="false">/);
+  // En la portada, lo primero que se ve es el escaparate: sus fotos se piden ya y las de las tarjetas, al acercarse.
+  assert.match(html, /<span class="showcase__collage" aria-hidden="true"><img class="product-img" src="[^"]+" alt="" width="120" height="120" loading="eager" decoding="async" draggable="false">/);
+  assert.match(html, /<img class="product-img" src="assets\/productos\/jabon-cafe\/a-min\.webp" alt="" width="360" height="360" loading="lazy" decoding="async" draggable="false">/);
   assert.match(html, /data-hover-src="assets\/productos\/jabon-cafe\/b-min\.webp" data-photo-frame="">/);
   assert.match(html, /<span class="badge badge--sale mono">Rebaja −16 %<\/span><span class="badge badge--warning mono">Quedan 4<\/span>/);
   assert.match(html, /<span class="price__current price__current--sale">S\/\u00a015\.90<\/span><s class="price__before"><span class="visually-hidden">Antes: <\/span>S\/\u00a018\.90<\/s>/);
@@ -186,7 +188,7 @@ test("las piezas compartidas dicen lo mismo en el navegador y en el servidor", (
   const colors = variantSummary(makeProduct({ id: "a", variants: [{ id: "r", label: "Rojo", color: "#ff0000" }, { id: "v", label: "Verde", color: "#00ff00" }] }));
   assert.deepEqual(colors, { kind: "dots", label: "2 colores: Rojo, Verde", dots: [{ title: "Rojo", color: "#ff0000" }, { title: "Verde", color: "#00ff00" }] });
   // Los puntos de color llegan del servidor sin color (es estilo); el navegador se lo pone.
-  const card = productCardHtml(makeProduct({ id: "a", variants: [{ id: "r", label: "Rojo", color: "#ff0000" }, { id: "v", label: "Verde", color: "#00ff00" }] }), { categoryName: "Cocina", eager: false });
+  const card = productCardHtml(makeProduct({ id: "a", variants: [{ id: "r", label: "Rojo", color: "#ff0000" }, { id: "v", label: "Verde", color: "#00ff00" }] }), { categoryName: "Cocina", photoLoading: "lazy" });
   assert.match(card, /<ul class="swatch-dots" aria-label="2 colores: Rojo, Verde"><li class="swatch-dots__dot" title="Rojo"><\/li>/);
   assert.equal(card.includes("style="), false, "la política de seguridad no admite estilos en línea");
 
@@ -204,7 +206,7 @@ test("las piezas compartidas dicen lo mismo en el navegador y en el servidor", (
   assert.equal(ratingLabel(4.7, 12), "Valoración 4.7 de 5, 12 reseñas");
   assert.equal(ratingLabel(5, 1), "Valoración 5.0 de 5, 1 reseña");
   assert.equal(ratingLabel(4.25), "Valoración 4.3 de 5");
-  const rated = productCardHtml(makeProduct({ id: "a", rating: 4.7, reviews: 1 }), { categoryName: "Cocina", eager: false });
+  const rated = productCardHtml(makeProduct({ id: "a", rating: 4.7, reviews: 1 }), { categoryName: "Cocina", photoLoading: "lazy" });
   assert.match(rated, /<p class="rating" aria-label="Valoración 4\.7 de 5, 1 reseña" role="img">/);
   assert.match(rated, /<span class="rating__value mono" aria-hidden="true">4\.7<\/span><span class="rating__count" aria-hidden="true">\(1\)<\/span>/);
 });

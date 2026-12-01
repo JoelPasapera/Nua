@@ -8,6 +8,8 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script src="js/theme-boot.js"></script>
+  <!-- Si se acaba de publicar una versión nueva del programa, recarga el panel una vez para usarla entera. -->
+  <script src="js/admin/update-boot.js"></script>
 
   <link rel="stylesheet" href="css/layers.css">
   <link rel="stylesheet" href="css/reset.css">
@@ -21,8 +23,106 @@
   <link rel="stylesheet" href="css/components/photo-frame.css">
   <link rel="stylesheet" href="css/complaints.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/components/stats.css">
   <link rel="stylesheet" href="css/utilities.css">
 
+  <!-- precarga:inicio · Lista generada por «npm run precarga»: el navegador pide todos los módulos a la vez. No la edites a mano. -->
+  <link rel="modulepreload" href="js/ui/toast.js">
+  <link rel="modulepreload" href="js/admin/admin-state.js">
+  <link rel="modulepreload" href="js/admin/catalog-source.js">
+  <link rel="modulepreload" href="js/admin/ui/product-list.js">
+  <link rel="modulepreload" href="js/admin/ui/product-form.js">
+  <link rel="modulepreload" href="js/admin/ui/save-status.js">
+  <link rel="modulepreload" href="js/admin/ui/github-publish.js">
+  <link rel="modulepreload" href="js/admin/ui/save-panel.js">
+  <link rel="modulepreload" href="js/admin/ui/save-shortcuts.js">
+  <link rel="modulepreload" href="js/admin/ui/store-settings-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/catalog-export-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/bulk-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/import-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/categories-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/tour.js">
+  <link rel="modulepreload" href="js/admin/ui/complaints-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/orders-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/stats-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/image-fallback.js">
+  <link rel="modulepreload" href="js/admin/media/image-loader.js">
+  <link rel="modulepreload" href="js/lib/dom.js">
+  <link rel="modulepreload" href="js/core/store.js">
+  <link rel="modulepreload" href="js/admin/slug.js">
+  <link rel="modulepreload" href="js/admin/stock/stock-ledger.js">
+  <link rel="modulepreload" href="js/data/catalog-loader.js">
+  <link rel="modulepreload" href="js/data/store-settings.js">
+  <link rel="modulepreload" href="js/admin/github/github-config.js">
+  <link rel="modulepreload" href="js/admin/github/github-publisher.js">
+  <link rel="modulepreload" href="js/lib/format.js">
+  <link rel="modulepreload" href="js/lib/text.js">
+  <link rel="modulepreload" href="js/ui/components/photo-backdrop.js">
+  <link rel="modulepreload" href="js/admin/image-store.js">
+  <link rel="modulepreload" href="js/admin/catalog-serializer.js">
+  <link rel="modulepreload" href="js/admin/ui/confirm-dialog.js">
+  <link rel="modulepreload" href="js/domain/sale-window.js">
+  <link rel="modulepreload" href="js/admin/media/photo-advice.js">
+  <link rel="modulepreload" href="js/admin/ui/image-manager.js">
+  <link rel="modulepreload" href="js/admin/ui/variants-editor.js">
+  <link rel="modulepreload" href="js/admin/ui/specs-editor.js">
+  <link rel="modulepreload" href="js/admin/ui/category-dialog.js">
+  <link rel="modulepreload" href="js/admin/media/share-cards.js">
+  <link rel="modulepreload" href="js/admin/github/git-blob.js">
+  <link rel="modulepreload" href="js/admin/github/publish-plan.js">
+  <link rel="modulepreload" href="js/admin/stock/stock-file.js">
+  <link rel="modulepreload" href="js/admin/ui/github-connect-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/validation-dialog.js">
+  <link rel="modulepreload" href="js/admin/project-folder.js">
+  <link rel="modulepreload" href="js/admin/zip-writer.js">
+  <link rel="modulepreload" href="js/domain/complaint.js">
+  <link rel="modulepreload" href="js/admin/image-processor.js">
+  <link rel="modulepreload" href="js/admin/catalog-export/catalog-export.js">
+  <link rel="modulepreload" href="js/admin/bulk/price-ops.js">
+  <link rel="modulepreload" href="js/admin/import/xlsx-reader.js">
+  <link rel="modulepreload" href="js/admin/import/csv-reader.js">
+  <link rel="modulepreload" href="js/admin/import/xlsx-writer.js">
+  <link rel="modulepreload" href="js/admin/import/catalog-sheet.js">
+  <link rel="modulepreload" href="js/admin/import/import-plan.js">
+  <link rel="modulepreload" href="js/admin/categories/category-ops.js">
+  <link rel="modulepreload" href="js/admin/tour/tour-steps.js">
+  <link rel="modulepreload" href="js/admin/tour/tour-position.js">
+  <link rel="modulepreload" href="js/data/complaints-api.js">
+  <link rel="modulepreload" href="js/domain/business-days.js">
+  <link rel="modulepreload" href="js/domain/seo-text.js">
+  <link rel="modulepreload" href="js/complaints/complaint-sheet.js">
+  <link rel="modulepreload" href="js/data/orders-api.js">
+  <link rel="modulepreload" href="js/domain/order-status.js">
+  <link rel="modulepreload" href="js/admin/stats/popular-products.js">
+  <link rel="modulepreload" href="js/admin/stock/stock-sync.js">
+  <link rel="modulepreload" href="js/data/events-api.js">
+  <link rel="modulepreload" href="js/admin/stats/stats-view.js">
+  <link rel="modulepreload" href="js/admin/ui/charts/bar-list.js">
+  <link rel="modulepreload" href="js/admin/ui/charts/column-chart.js">
+  <link rel="modulepreload" href="js/domain/order-items.js">
+  <link rel="modulepreload" href="js/domain/owner-mark.js">
+  <link rel="modulepreload" href="js/domain/store-repo.js">
+  <link rel="modulepreload" href="js/admin/github/github-client.js">
+  <link rel="modulepreload" href="js/lib/task-pool.js">
+  <link rel="modulepreload" href="js/domain/photo-name.js">
+  <link rel="modulepreload" href="js/lib/border-color.js">
+  <link rel="modulepreload" href="js/lib/idle-queue.js">
+  <link rel="modulepreload" href="js/lib/photo-extension.js">
+  <link rel="modulepreload" href="js/lib/photo-fit.js">
+  <link rel="modulepreload" href="js/domain/lima-date.js">
+  <link rel="modulepreload" href="js/admin/media/share-card.js">
+  <link rel="modulepreload" href="js/admin/catalog-export/catalog-layout.js">
+  <link rel="modulepreload" href="js/admin/catalog-export/catalog-renderer.js">
+  <link rel="modulepreload" href="js/admin/catalog-export/pdf-writer.js">
+  <link rel="modulepreload" href="js/lib/zip-reader.js">
+  <link rel="modulepreload" href="js/domain/analytics-events.js">
+  <link rel="modulepreload" href="js/admin/ui/charts/chart-tooltip.js">
+  <link rel="modulepreload" href="js/admin/ui/charts/mark-explorer.js">
+  <link rel="modulepreload" href="js/admin/stats/chart-scale.js">
+  <link rel="modulepreload" href="js/admin/ui/charts/svg.js">
+  <link rel="modulepreload" href="js/admin/media/canvas-text.js">
+  <link rel="modulepreload" href="js/admin/media/photo-draw.js">
+  <!-- precarga:fin -->
   <script type="module" src="js/admin/main.js"></script>
 </head>
 <body class="admin-body">
@@ -65,7 +165,8 @@
       <div class="admin-list__tools">
         <button class="button button--block" type="button" data-add-product>Nuevo producto</button>
         <div class="admin-list__tools-grid">
-          <button class="button button--ghost button--small admin-list__tools-wide" type="button" data-orders>Pedidos <span class="admin-badge" hidden data-orders-badge></span></button>
+          <button class="button button--ghost button--small" type="button" data-orders>Pedidos <span class="admin-badge" hidden data-orders-badge></span></button>
+          <button class="button button--ghost button--small" type="button" data-stats>Estadísticas</button>
           <button class="button button--ghost button--small" type="button" data-bulk-prices>Precios en bloque</button>
           <button class="button button--ghost button--small" type="button" data-import-excel>Excel</button>
           <button class="button button--ghost button--small" type="button" data-catalog-export>Catálogo PDF</button>

@@ -15,6 +15,7 @@
  * usa para preguntar a GitHub si quien la envía puede escribir en el repositorio.
  */
 
+import { OWNER_STORAGE_KEY } from "../../domain/owner-mark.js";
 import { STORE_REPO } from "../../domain/store-repo.js";
 
 /**
@@ -30,7 +31,7 @@ import { STORE_REPO } from "../../domain/store-repo.js";
  */
 export { STORE_REPO };
 
-const STORAGE_KEY = "nua:admin:github";
+const STORAGE_KEY = OWNER_STORAGE_KEY;
 
 /**
  * Conexión guardada en este navegador, o null si aún no se pegó la clave.

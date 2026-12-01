@@ -196,10 +196,10 @@ test("el panel aconseja al subir una foto pequeña o que no llenará el recuadro
     { name: "afiche.jpg", facts: { width: 800, height: 475, opaque: true } },
   ]);
   assert.deepEqual(notices.map((notice) => notice.tone), ["warning", "neutral"]);
-  assert.equal(notices[0].message, "«prestobarba.webp» mide 183 × 229 px y se verá borrosa. Sube fotos de 800 px o más; lo ideal es 1080 × 1080.");
+  assert.equal(notices[0].message, "«prestobarba.webp» mide 183 × 229 px y se verá borrosa. Sube fotos de 800 px o más; lo ideal es 1600 × 1600.");
   assert.equal(
     notices[1].message,
-    "«afiche.jpg» no es cuadrada (800 × 475 px): se mostrará entera y el recuadro se completará con el fondo de la propia foto. Para que lo llene sola, súbela cuadrada: 1080 × 1080 px.",
+    "«afiche.jpg» no es cuadrada (800 × 475 px): se mostrará entera y el recuadro se completará con el fondo de la propia foto. Para que lo llene sola, súbela cuadrada: 1600 × 1600 px.",
   );
 
   // Muchas a la vez: sigue siendo un solo aviso, que nombra dos y cuenta el resto.
@@ -208,7 +208,7 @@ test("el panel aconseja al subir una foto pequeña o que no llenará el recuadro
   assert.equal(many.length, 1);
   assert.ok(many[0].message.startsWith("«a.jpg», «b.jpg» y 2 más no son cuadradas: "));
   const two = uploadNotices(["a.jpg", "b.jpg"].map((name) => ({ name, facts: { width: 200, height: 200, opaque: false } })));
-  assert.equal(two[0].message, "«a.jpg» y «b.jpg» son pequeñas y se verán borrosas. Sube fotos de 800 px o más; lo ideal es 1080 × 1080.");
+  assert.equal(two[0].message, "«a.jpg» y «b.jpg» son pequeñas y se verán borrosas. Sube fotos de 800 px o más; lo ideal es 1600 × 1600.");
 });
 
 test("el panel sabe cómo era la foto original y la enseña como la verá el cliente", () => {
@@ -263,7 +263,7 @@ test("el nombre de una foto con fondo lo dice, y el servidor y la tienda la marc
   }
 
   // El servidor escribe la marca en la foto: ocupa su recuadro desde el primer pintado, sin JavaScript.
-  const options = { categoryName: "Shampoo", eager: true };
+  const options = /** @type {const} */ ({ categoryName: "Shampoo", photoLoading: "first" });
   const poster = productCardHtml(makeProduct({ id: "p041", thumbnail: "assets/productos/p041/k3x9.fondo-min.webp" }), options);
   assert.match(poster, /<img class="product-img" src="assets\/productos\/p041\/k3x9\.fondo-min\.webp"[^>]* data-photo-bleed="true">/);
   const cutout = productCardHtml(makeProduct({ id: "p001", thumbnail: "assets/productos/jabon/lavanda-min.webp" }), options);
@@ -272,4 +272,66 @@ test("el nombre de una foto con fondo lo dice, y el servidor y la tienda la marc
   // La tienda escribe la misma marca al crear la imagen, y la hoja de estilos la entiende antes de cargarla.
   assert.ok(read("js/ui/components/product-image.js").includes('dataset: namedWithOwnBackground(src) ? { photoBleed: "true" } : {},'));
   assert.ok(read("css/components/photo-frame.css").includes(':is([data-photo-backing="true"], [data-photo-frame]:has(> .product-img[data-photo-bleed="true"]:first-child)) {'));
+});
+
+test("una foto solo se mira cuando hace falta, y en los ratos libres del navegador", async () => {
+  const { fillsFrameAlone } = await import("../js/ui/components/photo-backdrop.js");
+  const { createIdleQueue } = await import("../js/lib/idle-queue.js");
+
+  // Cuadrada y con fondo propio (lo que guarda el panel de una foto bien preparada): no hay nada que mirar.
+  assert.equal(fillsFrameAlone("assets/productos/p041/k3x9.fondo.webp", 800, 800), true);
+  assert.equal(fillsFrameAlone("assets/productos/p041/k3x9.fondo-min.webp", 480, 479), true, "un píxel de redondeo no cuenta");
+  // Un afiche apaisado o vertical necesita que se le pinte lo que sobra: hay que mirarlo.
+  assert.equal(fillsFrameAlone("assets/productos/p041/k3x9.fondo.webp", 800, 419), false);
+  assert.equal(fillsFrameAlone("assets/productos/p041/k3x9.fondo.webp", 640, 800), false);
+  // Sin la marca en el nombre no se sabe si es un recorte: hay que mirarla.
+  assert.equal(fillsFrameAlone("assets/productos/jabon/lavanda.webp", 800, 800), false);
+  // Una foto que no cargó no llena nada.
+  assert.equal(fillsFrameAlone("assets/productos/p041/k3x9.fondo.webp", 0, 0), false);
+
+  // La cola: un planificador de prueba entrega los turnos a mano.
+  /** @type {Array<(turn: { timeRemaining: () => number }) => void>} */
+  const turns = [];
+  const queue = createIdleQueue((run) => {
+    turns.push(run);
+  });
+  /** @type {string[]} */
+  const done = [];
+  queue.push(() => done.push("a"));
+  queue.push(() => {
+    throw new Error("falla a propósito");
+  });
+  queue.push(() => done.push("c"));
+  queue.push(() => done.push("d"));
+  // Nada se ejecuta al añadirlo, y solo se pide un turno aunque haya varias tareas.
+  assert.deepEqual(done, []);
+  assert.equal(turns.length, 1);
+  assert.equal(queue.size(), 4);
+
+  // Sin tiempo de sobra: una tarea por turno, en orden, y se pide el siguiente.
+  const noTime = { timeRemaining: () => 0 };
+  /** @type {(turn: { timeRemaining: () => number }) => void} */ (turns.shift())(noTime);
+  assert.deepEqual(done, ["a"]);
+  assert.equal(turns.length, 1);
+
+  // Con tiempo: sigue con las demás; la que falla no detiene a las que van detrás.
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    /** @type {(turn: { timeRemaining: () => number }) => void} */ (turns.shift())({ timeRemaining: () => 10 });
+  } finally {
+    console.error = originalError;
+  }
+  assert.deepEqual(done, ["a", "c", "d"]);
+  assert.equal(queue.size(), 0);
+  assert.equal(turns.length, 0, "con la cola vacía no se piden más turnos");
+
+  // Una tarea añadida después vuelve a pedir turno.
+  queue.push(() => done.push("e"));
+  assert.equal(turns.length, 1);
+
+  // La tienda nunca mira una foto mientras se crea: lo deja para un rato libre.
+  const backdrop = readFileSync(new URL("../js/ui/components/photo-backdrop.js", import.meta.url), "utf8");
+  assert.ok(backdrop.includes("pending.push(() => {"));
+  assert.ok(backdrop.includes("if (knownLookOf(image) !== null) {"));
 });

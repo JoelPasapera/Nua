@@ -3,7 +3,8 @@
 /**
  * @file Datos de contacto y de pago de la tienda.
  * Responsabilidad única: leer, validar y escribir data/tienda.json, donde viven
- * el número de WhatsApp que recibe los pedidos y los datos de Yape.
+ * el número de WhatsApp que recibe los pedidos, los datos de Yape, lo que el
+ * cliente debe saber para comprar (entregas, horario, pagos) y los datos legales.
  *
  * Están en un JSON (y no en el código) para que se cambien desde el panel,
  * igual que los productos. Si el archivo falta o está mal, la tienda usa los
@@ -39,13 +40,37 @@
  */
 
 /**
+ * Lo que el cliente quiere saber antes de pedir: dónde y cuándo entrega la
+ * tienda y cómo se paga. Texto libre, en una línea; lo que quede vacío no se
+ * muestra (js/domain/purchase-info.js).
+ * @typedef {Object} PurchaseSettings
+ * @property {string} area      Zona de entrega ("Lima Metropolitana").
+ * @property {string} shipping  Plazo y costo del envío ("De 24 a 48 horas. Desde S/ 8 según el distrito.").
+ * @property {string} pickup    Recojo en persona ("Gratis en nuestro punto de entrega, previa coordinación.").
+ * @property {string} hours     Horario de atención ("Lunes a sábado, de 9 a. m. a 7 p. m.").
+ * @property {string} payment   Formas de pago ("Yape, Plin, transferencia o efectivo contra entrega.").
+ */
+
+/**
+ * Stock que se descuenta solo con los pedidos (lo hace el panel, js/admin/stock/).
+ * @typedef {Object} StockSettings
+ * @property {boolean} auto         true: cada pedido pagado o entregado resta sus unidades del stock.
+ * @property {string | null} since  Desde cuándo (fecha ISO): los pedidos anteriores no se descuentan. null si está apagado.
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
  * @property {PaymentSettings} pagos
+ * @property {PurchaseSettings} purchase
+ * @property {StockSettings} stock
  * @property {LegalSettings} legal
  * @property {QuoteSettings} quote
  */
+
+/** Largo máximo de cada dato de compra: una línea que se lee de un vistazo. */
+export const PURCHASE_TEXT_MAX = 160;
 
 /** Valores por defecto de Núa. */
 /** @type {Readonly<StoreSettings>} */
@@ -54,6 +79,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   yape: Object.freeze({ number: "916669004", holder: "Joel Pasapera", qr: null }),
   // Apagado hasta que la cuenta de Mercado Pago y la clave en Cloudflare estén listas.
   pagos: Object.freeze({ mercadoPago: false }),
+  // Vacíos hasta que la tienda los escriba en el panel: solo ella sabe dónde entrega y cómo cobra.
+  purchase: Object.freeze({ area: "", shipping: "", pickup: "", hours: "", payment: "" }),
+  // Apagado hasta que el dueño lo active: a partir de ese momento el panel cuadra el stock con los pedidos.
+  stock: Object.freeze({ auto: false, since: null }),
   // Se completan desde el panel («Datos de la tienda»).
   legal: Object.freeze({ businessName: "", ruc: "", address: "", email: "" }),
   quote: Object.freeze({ validityDays: 7, terms: "" }),
@@ -170,9 +199,16 @@ export function parseSettings(data) {
   const pagos = typeof record.pagos === "object" && record.pagos !== null ? /** @type {Record<string, unknown>} */ (record.pagos) : {};
   const legal = typeof record.legal === "object" && record.legal !== null ? /** @type {Record<string, unknown>} */ (record.legal) : {};
   const quote = typeof record.quote === "object" && record.quote !== null ? /** @type {Record<string, unknown>} */ (record.quote) : {};
+  const purchase = typeof record.purchase === "object" && record.purchase !== null ? /** @type {Record<string, unknown>} */ (record.purchase) : {};
+  const stock = typeof record.stock === "object" && record.stock !== null ? /** @type {Record<string, unknown>} */ (record.stock) : {};
+  // Sin una fecha de inicio válida no se sabe desde qué pedido contar: se trata como apagado.
+  const stockSince = typeof stock.since === "string" && !Number.isNaN(Date.parse(stock.since)) ? stock.since : null;
+  const stockAuto = stock.auto === true && stockSince !== null;
   const validityDays = Number.isInteger(quote.validityDays) ? /** @type {number} */ (quote.validityDays) : DEFAULT_SETTINGS.quote.validityDays;
   /** @param {unknown} value */
   const text = (value) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "");
+  /** @param {unknown} value */
+  const purchaseText = (value) => text(value).slice(0, PURCHASE_TEXT_MAX);
 
   const whatsapp = typeof record.whatsapp === "string" ? normalizeWhatsApp(record.whatsapp) : DEFAULT_SETTINGS.whatsapp;
   const number = typeof yape.number === "string" ? normalizeYapeNumber(yape.number) : DEFAULT_SETTINGS.yape.number;
@@ -183,6 +219,14 @@ export function parseSettings(data) {
     whatsapp,
     yape: { number, holder, qr },
     pagos: { mercadoPago: pagos.mercadoPago === true },
+    purchase: {
+      area: purchaseText(purchase.area),
+      shipping: purchaseText(purchase.shipping),
+      pickup: purchaseText(purchase.pickup),
+      hours: purchaseText(purchase.hours),
+      payment: purchaseText(purchase.payment),
+    },
+    stock: { auto: stockAuto, since: stockAuto ? stockSince : null },
     legal: {
       businessName: text(legal.businessName),
       ruc: onlyDigits(text(legal.ruc)),
@@ -208,11 +252,12 @@ export function serializeSettings(settings) {
 /**
  * Descarga los datos de la tienda. Nunca falla: si no se pueden leer, devuelve los de por defecto.
  * @param {string} url
+ * @param {Promise<Response>} [underway]  La respuesta, si ya se pidió por adelantado (js/boot/early-data.js).
  * @returns {Promise<StoreSettings>}
  */
-export async function loadStoreSettings(url) {
+export async function loadStoreSettings(url, underway) {
   try {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    const response = await (underway ?? fetch(url, { headers: { Accept: "application/json" } }));
     if (!response.ok) {
       return structuredClone(DEFAULT_SETTINGS);
     }

@@ -13,6 +13,8 @@ import { formatSaleEnd } from "../domain/sale-window.js";
 import { el, isPlainClick, requireElement } from "../lib/dom.js";
 import { discountPercent } from "../lib/format.js";
 import { maxQtyFor } from "../domain/cart.js";
+import { galleryPhotos } from "../domain/product-photos.js";
+import { DELIVERY_DETAILS, purchaseDetails } from "../domain/purchase-info.js";
 import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
 import { createRating } from "./components/rating.js";
@@ -20,6 +22,7 @@ import { createPrice } from "./components/price.js";
 import { createQuantityStepper } from "./components/quantity-stepper.js";
 import { createHeartIcon, createMiniCard } from "./components/product-card.js";
 import { createGallery } from "./components/gallery.js";
+import { createPurchaseNotes } from "./components/purchase-notes.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").ProductVariant} ProductVariant */
@@ -104,21 +107,6 @@ function createSpecs(product) {
     el("dd", { text: value }),
   ]);
   return el("dl", { className: "specs" }, rows);
-}
-
-/**
- * Fotos de la galería para una variante: su foto propia primero y después el
- * resto de fotos del producto (la de grupo o el acercamiento).
- * @param {Product} product
- * @param {ProductVariant} variant
- * @returns {string[]}
- */
-function imagesFor(product, variant) {
-  if (variant.image === undefined) {
-    return product.images;
-  }
-  const others = product.images.filter((src) => src !== variant.image && src !== product.variants[0].image);
-  return [variant.image, ...others];
 }
 
 /**
@@ -217,13 +205,13 @@ export function initProductDialog(ctx, cartCommands) {
     let variant = product.variants[0];
     const soldOut = product.stock <= 0;
 
-    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(imagesFor(product, variant), product.name)]);
+    const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(galleryPhotos(product, variant), product.name)]);
 
     const picker = createVariantPicker(product, variant, (next) => {
       variant = next;
       // Si la variante tiene foto propia (otro aroma, otro color), la galería cambia.
       if (next.image !== undefined) {
-        mediaFrame.replaceChildren(createGallery(imagesFor(product, next), `${product.name}, ${next.label}`));
+        mediaFrame.replaceChildren(createGallery(galleryPhotos(product, next), `${product.name}, ${next.label}`));
       }
     });
 
@@ -279,6 +267,8 @@ export function initProductDialog(ctx, cartCommands) {
       createStockNote(product),
       picker,
       el("div", { className: "product-detail__buy" }, [soldOut ? null : stepper.element, addButton, favoriteButton, createShareButton(ctx, product)]),
+      // Si llega a mi zona, cuánto tarda y cuánto cuesta: lo que se pregunta quien está a punto de pedir.
+      createPurchaseNotes(purchaseDetails(ctx.settings.purchase, DELIVERY_DETAILS), { compact: true }),
       product.description.trim() === "" ? null : el("p", { className: "product-detail__desc", text: product.description }),
       createSpecs(product),
     ]);
@@ -288,7 +278,7 @@ export function initProductDialog(ctx, cartCommands) {
       ? null
       : el("section", { className: "product-detail__related", attrs: { "aria-labelledby": "related-title" } }, [
         el("h3", { className: "product-detail__related-title", text: "También te puede servir", attrs: { id: "related-title" } }),
-        el("ul", { className: "mini-grid" }, related.map(createMiniCard)),
+        el("ul", { className: "mini-grid" }, related.map((item) => createMiniCard(item))),
       ]);
 
     return el("div", { className: "product-detail" }, [

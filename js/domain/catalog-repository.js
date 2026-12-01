@@ -36,14 +36,17 @@
  * @property {(product: Product, variantId: string) => ProductVariant} variantOf
  *   Devuelve la variante pedida o, si no existe, la primera.
  * @property {(product: Product, limit: number) => Product[]} related
+ * @property {readonly Product[]} popular
+ *   Los más pedidos según los pedidos reales, del más al menos pedido (vacío si aún no hay datos).
  */
 
 /**
  * @param {readonly Product[]} products
  * @param {readonly Category[]} categories
+ * @param {readonly string[]} [popularIds]  Ids de los más pedidos, en orden (los calcula el panel y van en el catálogo).
  * @returns {CatalogRepository}
  */
-export function createCatalogRepository(products, categories) {
+export function createCatalogRepository(products, categories, popularIds = []) {
   const byId = new Map(products.map((product) => [product.id, product]));
   const bySlug = new Map(products.map((product) => [product.slug, product]));
   const categoriesById = new Map(categories.map((category) => [category.id, category]));
@@ -116,6 +119,9 @@ export function createCatalogRepository(products, categories) {
     categoryPath,
     variantOf,
     related: (product, limit) => findRelated(products, product, limit, departmentOf),
+    popular: popularIds
+      .map((id) => byId.get(id))
+      .filter(/** @returns {product is Product} */ (product) => product !== undefined),
   };
 }
 

@@ -30,10 +30,13 @@ export function fakeD1() {
   return {
     prepare,
     batch: async (statements) => {
+      /** @type {Array<{ results: Array<Record<string, unknown>> }>} */
+      const outcomes = [];
       for (const statement of statements) {
-        await statement.run();
+        // all() también ejecuta las sentencias que no devuelven filas.
+        outcomes.push(await statement.all());
       }
-      return [];
+      return outcomes;
     },
   };
 }

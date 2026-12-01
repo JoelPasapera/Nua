@@ -65,9 +65,9 @@
     }
   }
 
-  /* ---- Vistos recientemente ---- */
+  /* ---- Secciones del final que dependen del cliente: «Tu último pedido» y «Vistos hace poco» ---- */
   .recent {
-    padding-block-end: var(--space-xl);
+    padding-block: var(--space-l) var(--space-xl);
   }
 
   .recent__title {

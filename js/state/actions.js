@@ -11,6 +11,7 @@
 
 import * as cart from "../domain/cart.js";
 import { DEFAULT_QUERY } from "../domain/catalog-query.js";
+import { withSentOrder } from "../domain/past-orders.js";
 import { RECENT_LIMIT } from "../data/commerce-rules.js";
 
 /** @typedef {import("../types.js").AppState} AppState */
@@ -198,6 +199,17 @@ export function createActions(store, repository) {
           ? state.favorites.filter((id) => id !== productId)
           : [productId, ...state.favorites];
         return { ...state, favorites };
+      });
+    },
+
+    /**
+     * Anota que la lista actual se acaba de enviar, para poder repetirla otro día.
+     * @param {string} reference  Código del pedido con el que se envió.
+     */
+    recordSentOrder(reference) {
+      store.update((state) => {
+        const pastOrders = withSentOrder(state.pastOrders, { reference, sentAt: Date.now(), lines: state.cart });
+        return pastOrders === state.pastOrders ? state : { ...state, pastOrders };
       });
     },
 

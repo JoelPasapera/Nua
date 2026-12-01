@@ -179,7 +179,17 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
 
   assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
   const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
-  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" } });
+  const emptyPurchase = { area: "", shipping: "", pickup: "", hours: "", payment: "" };
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, purchase: emptyPurchase, stock: { auto: false, since: null }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" } });
+
+  // Datos de compra: texto libre en una línea, recortado; lo que no sea texto queda vacío.
+  const purchase = settings.parseSettings({ purchase: { area: "  Lima   Metropolitana ", shipping: "De 24 a 48 horas.\nDesde S/ 8.", pickup: 5, payment: "x".repeat(400) } }).purchase;
+  assert.equal(purchase.area, "Lima Metropolitana");
+  assert.equal(purchase.shipping, "De 24 a 48 horas. Desde S/ 8.");
+  assert.equal(purchase.pickup, "");
+  assert.equal(purchase.hours, "");
+  assert.equal(purchase.payment.length, settings.PURCHASE_TEXT_MAX);
+  assert.deepEqual(settings.parseSettings({ purchase: "mal" }).purchase, emptyPurchase);
 
   assert.deepEqual(settings.validateSettings(settings.parseSettings(null)), []);
   const emptyLegal = { businessName: "", ruc: "", address: "", email: "" };
@@ -191,4 +201,71 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
   assert.deepEqual(settings.missingLegalData(emptyLegal), ["razón social", "RUC", "dirección", "correo para reclamos"]);
   assert.deepEqual(settings.missingLegalData(legal), []);
   assert.deepEqual(settings.parseSettings(JSON.parse(settings.serializeSettings(parsed))), parsed);
+});
+
+test("«Cómo comprar»: tres pasos siempre, y solo los datos de entrega y pago que la tienda escribió", async () => {
+  const { DEFAULT_SETTINGS, parseSettings } = await import("../js/data/store-settings.js");
+  const { DELIVERY_DETAILS, ORDER_DETAILS, purchaseDetails, purchaseSteps } = await import("../js/domain/purchase-info.js");
+  const { howToBuyHtml, purchaseNotesHtml } = await import("../server/store-markup.js");
+  const { buildCategoryPage, buildHomePage, buildProductPage } = await import("../server/store-page.js");
+  const { readCatalog } = await import("../server/catalog-view.js");
+  const { readFileSync } = await import("node:fs");
+
+  // Los pasos no dependen de lo que escriba la tienda; el segundo menciona el pago en línea solo si está activo.
+  const steps = purchaseSteps(DEFAULT_SETTINGS);
+  assert.deepEqual(steps.map((step) => step.title), ["Arma tu lista", "Envíanos el pedido", "Coordinamos la entrega"]);
+  assert.match(steps[1].text, /págalo antes con Yape\.$/);
+  const online = parseSettings({ pagos: { mercadoPago: true } });
+  assert.match(purchaseSteps(online)[1].text, /págalo antes en línea con tarjeta o Yape\.$/);
+
+  // Sin datos escritos no se inventa nada.
+  assert.deepEqual(purchaseDetails(DEFAULT_SETTINGS.purchase), []);
+  assert.equal(purchaseNotesHtml([]), "");
+  const bare = howToBuyHtml(DEFAULT_SETTINGS);
+  assert.match(bare, /^<div class="how-to-buy__steps-block"><h2 class="how-to-buy__title" id="how-to-buy-title">Cómo comprar<\/h2><ol class="how-to-buy__steps">/);
+  assert.equal((bare.match(/class="how-to-buy__step"/g) ?? []).length, 3);
+  assert.equal(bare.includes("how-to-buy__details"), false);
+
+  // Con datos: salen en orden, los vacíos se saltan y cada sitio enseña los que le tocan.
+  const store = parseSettings({
+    purchase: { payment: "Yape, Plin o efectivo.", area: "Lima Metropolitana", hours: "Lunes a sábado, de 9 a 7.", shipping: "24 a 48 h <desde S/ 8>" },
+  });
+  assert.deepEqual(purchaseDetails(store.purchase).map((detail) => detail.id), ["area", "shipping", "hours", "payment"]);
+  assert.deepEqual(purchaseDetails(store.purchase, DELIVERY_DETAILS).map((detail) => detail.label), ["Zona de entrega", "Plazo y costo del envío"]);
+  assert.deepEqual(purchaseDetails(store.purchase, ORDER_DETAILS).map((detail) => detail.id), ["area", "shipping", "payment"]);
+
+  const full = howToBuyHtml(store);
+  assert.match(full, /<div class="how-to-buy__details"><h3 class="how-to-buy__title">Entregas y pagos<\/h3><dl class="purchase-notes">/);
+  assert.match(full, /<div class="purchase-notes__row"><dt class="purchase-notes__label mono">Zona de entrega<\/dt><dd class="purchase-notes__text">Lima Metropolitana<\/dd><\/div>/);
+  assert.match(full, /24 a 48 h &lt;desde S\/ 8&gt;/, "lo que escribe la tienda no puede romper el HTML");
+  assert.equal(full.includes("Recojo"), false);
+
+  // Las tres páginas de la tienda lo traen ya escrito, en su sitio, y la marca se consume.
+  const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const common = { brand: "Núa", category: "jabones", rating: 0, reviews: 0, createdAt: "2026-06-01", tags: [], description: "Hecho a mano." };
+  const view = readCatalog({
+    categories: [{ id: "jabones", name: "Jabones" }],
+    products: [{ ...common, id: "p001", slug: "jabon", name: "Jabón", price: 1290, stock: 9, images: ["assets/productos/jabon/a.webp"] }],
+  }, new Date("2026-11-30T12:00:00Z"));
+  const origin = "https://nua.pages.dev";
+  const pages = [
+    buildHomePage(template, view, origin, {}, store),
+    /** @type {string} */ (buildCategoryPage(template, view, "jabones", origin, store)),
+    /** @type {string} */ (buildProductPage(template, view, "jabon", origin, store)),
+  ];
+  for (const page of pages) {
+    assert.match(page, /<div class="how-to-buy__inner container" data-how-to-buy-content><div class="how-to-buy__steps-block">/);
+    assert.match(page, /Lima Metropolitana<\/dd>/);
+    assert.equal(page.includes("<!--ssr:how-to-buy-->"), false);
+  }
+  // Sin datos de la tienda (o con una plantilla antigua, sin la marca) la página sale igualmente.
+  assert.match(buildHomePage(template, view, origin, {}), /how-to-buy__steps/);
+  assert.match(buildHomePage(template.replace("<!--ssr:how-to-buy-->", ""), view, origin, {}, store), /<title>/);
+
+  // El navegador crea las mismas piezas con las mismas clases (js/ui/how-to-buy.js).
+  const client = readFileSync(new URL("../js/ui/how-to-buy.js", import.meta.url), "utf8");
+  for (const className of ["how-to-buy__steps-block", "how-to-buy__title", "how-to-buy__steps", "how-to-buy__step", "how-to-buy__step-title", "how-to-buy__step-text", "how-to-buy__details"]) {
+    assert.ok(client.includes(`"${className}"`), className);
+    assert.ok(full.includes(`class="${className}"`), className);
+  }
 });

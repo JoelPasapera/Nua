@@ -21,7 +21,9 @@
  * Lo que se usa de una base D1.
  * @typedef {Object} D1Database
  * @property {(sql: string) => D1Statement} prepare
- * @property {(statements: D1Statement[]) => Promise<unknown>} batch
+ * @property {(statements: D1Statement[]) => Promise<Array<{ results: Array<Record<string, unknown>> }>>} batch
+ *   Ejecuta varias sentencias seguidas, en una sola ida y vuelta. Devuelve, en el
+ *   mismo orden, las filas de cada una (las de un SELECT o las de un RETURNING).
  */
 
 /**

@@ -25,7 +25,11 @@ import { effectivePrice, isValidDate } from "../domain/sale-window.js";
  * @typedef {Object} Catalog
  * @property {Category[]} categories
  * @property {Product[]} products
+ * @property {string[]} popular  Ids de los productos más pedidos, del más al menos pedido (lo calcula el panel).
  */
+
+/** Tope de productos en «popular»: lo que el panel publica como mucho (js/admin/stats/popular-products.js). */
+const POPULAR_MAX = 12;
 
 /** Variante implícita de los productos sin opciones. */
 const SINGLE_VARIANT = Object.freeze({ id: "unica", label: "Única" });
@@ -236,11 +240,12 @@ function parseProduct(raw, categoryIds, now) {
 /**
  * Descarga y valida el catálogo.
  * @param {string} url
+ * @param {Promise<Response>} [underway]  La respuesta, si ya se pidió por adelantado (js/boot/early-data.js).
  * @returns {Promise<Catalog>}
  * @throws {Error} si no se puede descargar o la estructura general es inválida.
  */
-export async function loadCatalog(url) {
-  const response = await fetch(url, { headers: { Accept: "application/json" } });
+export async function loadCatalog(url, underway) {
+  const response = await (underway ?? fetch(url, { headers: { Accept: "application/json" } }));
   if (!response.ok) {
     throw new Error(`No se pudo cargar el catálogo (${response.status}).`);
   }
@@ -299,5 +304,26 @@ export function parseCatalog(data, options = {}) {
     }
   });
 
-  return { categories, products };
+  return { categories, products, popular: parsePopular(data.popular, seenIds) };
+}
+
+/**
+ * Lee la lista de productos más pedidos: solo ids de productos que existen,
+ * sin repetir. Un catálogo que no la trae (o la trae mal) no tiene ninguno.
+ * @param {unknown} raw
+ * @param {ReadonlySet<unknown>} productIds
+ * @returns {string[]}
+ */
+function parsePopular(raw, productIds) {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  /** @type {string[]} */
+  const popular = [];
+  for (const id of raw) {
+    if (typeof id === "string" && productIds.has(id) && !popular.includes(id)) {
+      popular.push(id);
+    }
+  }
+  return popular.slice(0, POPULAR_MAX);
 }

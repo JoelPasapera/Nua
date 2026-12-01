@@ -18,10 +18,21 @@
  * No hace falta guardar nada en el catálogo: se mira la propia foto, en un
  * lienzo diminuto, una vez por foto.
  *
+ * Mirar una foto obliga al navegador a descodificarla en el hilo principal
+ * (unos milisegundos por foto; en un teléfono modesto, bastantes más). Por eso:
+ *   - no se mira la que no hace falta: una foto cuadrada cuyo nombre ya dice
+ *     que trae fondo propio llena su recuadro sola y no necesita nada más;
+ *   - las demás se miran de una en una, en los ratos libres del navegador
+ *     (js/lib/idle-queue.js), y nunca mientras la tienda arranca;
+ *   - el resultado se recuerda: la misma foto en otra tarjeta, en la ficha o
+ *     tras filtrar se marca al instante.
+ *
  * También lo usa el panel, para enseñar cada foto como la verá el cliente.
  */
 
+import { namedWithOwnBackground } from "../../domain/photo-name.js";
 import { borderSummary } from "../../lib/border-color.js";
+import { createIdleQueue } from "../../lib/idle-queue.js";
 import { buildPhotoExtension } from "../../lib/photo-extension.js";
 import { squareExtensionSize } from "../../lib/photo-fit.js";
 
@@ -49,18 +60,62 @@ const FRAME_SELECTOR = "[data-photo-frame]";
 /** @type {PhotoLook} */
 const CUTOUT = Object.freeze({ bleed: false, color: "", extension: null, squareSize: "" });
 
+/**
+ * Foto cuadrada con fondo propio: llena su recuadro (siempre cuadrado) sin
+ * que sobre nada, así que no necesita ni color ni prolongación.
+ * @type {PhotoLook}
+ */
+const FULL_SQUARE = Object.freeze({ bleed: true, color: "", extension: null, squareSize: "" });
+
+/** Diferencia máxima entre ancho y alto (px) para tratar una foto como cuadrada. */
+const SQUARE_TOLERANCE_PX = 1;
+
 /** Resultado por foto (una misma foto aparece en tarjeta, ficha y lista). */
 /** @type {Map<string, PhotoLook>} */
 const cache = new Map();
 
+/** Fotos que esperan a ser miradas en un rato libre. */
+const pending = createIdleQueue();
+
 /**
- * Decide el tratamiento de una foto ya cargada.
+ * ¿Llena la foto su recuadro ella sola? Es así cuando su nombre dice que trae
+ * fondo propio (js/domain/photo-name.js) y además es cuadrada, como el
+ * recuadro: no sobra nada que pintar, y no hace falta mirarla.
+ * @param {string} src     Ruta o URL de la foto.
+ * @param {number} width   Ancho real, en píxeles.
+ * @param {number} height  Alto real.
+ * @returns {boolean}
+ */
+export function fillsFrameAlone(src, width, height) {
+  const isSquare = width > 0 && Math.abs(width - height) <= SQUARE_TOLERANCE_PX;
+  return isSquare && namedWithOwnBackground(src);
+}
+
+/**
+ * Tratamiento de una foto que se sabe sin mirar sus píxeles: ya se miró antes,
+ * o su nombre y su forma lo dicen todo.
+ * @param {HTMLImageElement} image  Ya cargada.
+ * @returns {PhotoLook | null} null si hay que mirarla.
+ */
+function knownLookOf(image) {
+  const remembered = cache.get(image.currentSrc);
+  if (remembered !== undefined) {
+    return remembered;
+  }
+  if (fillsFrameAlone(image.currentSrc, image.naturalWidth, image.naturalHeight)) {
+    return FULL_SQUARE;
+  }
+  return null;
+}
+
+/**
+ * Decide el tratamiento de una foto ya cargada, mirándola si hace falta.
  * @param {HTMLImageElement} image
  * @returns {PhotoLook}
  */
 function lookOf(image) {
-  const known = cache.get(image.currentSrc);
-  if (known !== undefined) {
+  const known = knownLookOf(image);
+  if (known !== null) {
     return known;
   }
 
@@ -172,6 +227,7 @@ function apply(image, paintsFrame) {
 
 /**
  * Vigila una foto: al cargar (o al cambiar de foto), aplica su tratamiento.
+ * Si para decidirlo hay que mirar la foto, se deja para un rato libre.
  *
  * El recuadro lo decide su foto principal. Una foto secundaria superpuesta
  * (la segunda foto de la tarjeta) solo se marca a sí misma: si también tocara
@@ -182,8 +238,26 @@ function apply(image, paintsFrame) {
  */
 export function watchPhotoBackdrop(image, options = {}) {
   const paintsFrame = options.paintsFrame !== false;
-  image.addEventListener("load", () => apply(image, paintsFrame));
+
+  /** La foto acaba de cargar (o ya lo estaba): se marca ahora si se puede y, si no, en un rato libre. */
+  const onLoaded = () => {
+    if (image.naturalWidth === 0) {
+      return;
+    }
+    if (knownLookOf(image) !== null) {
+      apply(image, paintsFrame);
+      return;
+    }
+    pending.push(() => {
+      // Si entretanto la tarjeta se volvió a dibujar, esta foto ya no está: la nueva pedirá su turno.
+      if (image.isConnected) {
+        apply(image, paintsFrame);
+      }
+    });
+  };
+
+  image.addEventListener("load", onLoaded);
   if (image.complete) {
-    apply(image, paintsFrame);
+    onLoaded();
   }
 }

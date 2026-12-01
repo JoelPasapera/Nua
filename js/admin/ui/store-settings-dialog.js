@@ -3,13 +3,15 @@
 /**
  * @file «Datos de la tienda» en el panel.
  * Responsabilidad única: editar el número de WhatsApp que recibe los pedidos,
- * los datos de Yape (celular, titular y QR) y los datos legales del Libro de
+ * los datos de Yape (celular, titular y QR), lo que el cliente debe saber para
+ * comprar (entregas, horario, pagos) y los datos legales del Libro de
  * Reclamaciones, validarlos y dejarlos en el estado del panel para que se
  * publiquen junto con el catálogo.
  */
 
 import { el, requireElement } from "../../lib/dom.js";
-import { formatPhone, normalizeWhatsApp, normalizeYapeNumber, validateSettings } from "../../data/store-settings.js";
+import { PURCHASE_TEXT_MAX, formatPhone, normalizeWhatsApp, normalizeYapeNumber, validateSettings } from "../../data/store-settings.js";
+import { formatLimaDateTime } from "../../domain/complaint.js";
 import { processImage } from "../image-processor.js";
 import { addPendingImage, displayUrl } from "../image-store.js";
 import { randomSuffix } from "../slug.js";
@@ -74,7 +76,25 @@ function openSettingsDialog(admin, toast) {
   const qrPreview = el("div", { className: "settings-qr__preview" });
   const qrRemove = el("button", { className: "link-button link-button--danger", text: "Quitar QR", attrs: { type: "button" } });
   const onlineInput = el("input", { attrs: { id: "set-online", type: "checkbox", checked: draft.pagos.mercadoPago } });
+  const stockInput = el("input", { attrs: { id: "set-stock-auto", type: "checkbox", checked: draft.stock.auto } });
   const error = el("p", { className: "field__error", attrs: { role: "alert" } });
+
+  /**
+   * Campo de un dato de compra: una línea de texto libre, con un ejemplo de lo que se suele escribir.
+   * @param {string} id
+   * @param {string} value
+   * @param {string} example
+   * @returns {HTMLInputElement}
+   */
+  const purchaseInput = (id, value, example) => el("input", {
+    className: "input",
+    attrs: { id, type: "text", autocomplete: "off", maxlength: String(PURCHASE_TEXT_MAX), placeholder: example, value },
+  });
+  const areaInput = purchaseInput("set-area", draft.purchase.area, "Lima Metropolitana");
+  const shippingInput = purchaseInput("set-shipping", draft.purchase.shipping, "De 24 a 48 horas. Desde S/ 8 según el distrito.");
+  const pickupInput = purchaseInput("set-pickup", draft.purchase.pickup, "Gratis en nuestro punto de entrega, previa coordinación.");
+  const hoursInput = purchaseInput("set-hours", draft.purchase.hours, "Lunes a sábado, de 9 a. m. a 7 p. m.");
+  const paymentInput = purchaseInput("set-payment", draft.purchase.payment, "Yape, Plin, transferencia o efectivo contra entrega.");
 
   /**
    * Campo de texto de los datos legales.
@@ -160,6 +180,28 @@ function openSettingsDialog(admin, toast) {
       ]),
     ]),
 
+    el("h3", { className: "settings__group", text: "Stock automático" }),
+    el("label", { className: "settings-toggle", attrs: { for: "set-stock-auto" } }, [
+      stockInput,
+      el("span", {}, [
+        el("strong", { text: "Descontar el stock con cada pedido pagado o entregado" }),
+        el("span", {
+          className: "field__optional",
+          text: draft.stock.auto && draft.stock.since !== null
+            ? `Activo desde el ${formatLimaDateTime(draft.stock.since)}. El panel resta las unidades de cada pedido que marcas como pagado o entregado (o que Mercado Pago confirma) y las devuelve si se cancela. Después publica para que la tienda muestre el stock nuevo.`
+            : "El panel restará las unidades de cada pedido que marques como pagado o entregado (o que Mercado Pago confirme) y las devolverá si se cancela. Cuenta solo los pedidos que lleguen desde que lo actives; después de cada cambio, publica para que la tienda muestre el stock nuevo.",
+        }),
+      ]),
+    ]),
+
+    el("h3", { className: "settings__group", text: "Cómo comprar y entregas" }),
+    el("p", { className: "field__optional", text: "Lo que todo cliente pregunta antes de pedir. Aparece al final de la tienda, en «Mi lista» y en la ficha de cada producto. Lo que dejes vacío no se muestra." }),
+    field("set-area", "Zona de entrega", areaInput, "Dónde entregas: distritos, ciudad o «todo el Perú»."),
+    field("set-shipping", "Plazo y costo del envío", shippingInput, "Cuánto tarda y cuánto cuesta; si hay envío gratis desde cierto monto, dilo aquí."),
+    field("set-pickup", "Recojo", pickupInput, "Solo si el cliente puede pasar a recoger."),
+    field("set-hours", "Horario de atención", hoursInput, "Cuándo respondes los pedidos por WhatsApp."),
+    field("set-payment", "Formas de pago", paymentInput, "Todas las que aceptas, además de Yape."),
+
     el("h3", { className: "settings__group", text: "Libro de Reclamaciones" }),
     el("p", { className: "field__optional", text: "La ley exige que cada hoja de reclamación muestre quién vende. Estos datos aparecen en la página del Libro de Reclamaciones y en la copia que recibe el cliente." }),
     field("set-business", "Razón social", businessInput, "Si vendes como persona natural con negocio, tu nombre completo, tal como figura en tu RUC."),
@@ -192,6 +234,22 @@ function openSettingsDialog(admin, toast) {
     draft.yape.number = normalizeYapeNumber(yapeInput.value);
     draft.yape.holder = holderInput.value.trim();
     draft.pagos.mercadoPago = onlineInput.checked;
+    // El stock automático cuenta desde que se enciende: lo anterior lo llevaba el dueño a mano.
+    const wasAutomatic = draft.stock.auto && draft.stock.since !== null;
+    if (!stockInput.checked) {
+      draft.stock = { auto: false, since: null };
+    } else if (!wasAutomatic) {
+      draft.stock = { auto: true, since: new Date().toISOString() };
+    }
+    /** Una línea limpia: sin espacios de sobra ni saltos. */
+    const oneLine = (/** @type {string} */ value) => value.trim().replace(/\s+/g, " ").slice(0, PURCHASE_TEXT_MAX);
+    draft.purchase = {
+      area: oneLine(areaInput.value),
+      shipping: oneLine(shippingInput.value),
+      pickup: oneLine(pickupInput.value),
+      hours: oneLine(hoursInput.value),
+      payment: oneLine(paymentInput.value),
+    };
     draft.legal = {
       businessName: businessInput.value.trim().replace(/\s+/g, " "),
       ruc: rucInput.value.replace(/\D+/g, ""),

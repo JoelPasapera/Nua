@@ -16,6 +16,7 @@ import { buildShareCards } from "../media/share-cards.js";
 import { serializeSettings } from "../../data/store-settings.js";
 import { pendingFilesIn } from "../image-store.js";
 import { canWriteFolders, deleteFile, getProjectFolder, listFiles, rememberedFolderName, writeFile } from "../project-folder.js";
+import { stockLedgerFile } from "../stock/stock-file.js";
 import { createZip } from "../zip-writer.js";
 import { confirmAction } from "./confirm-dialog.js";
 import { ensureValid } from "./validation-dialog.js";
@@ -119,7 +120,12 @@ export function initSavePanel(admin, toast, status) {
       }
       status.progress("Guardando catálogo…");
       await writeFile(root, SETTINGS_PATH, new Blob([serializeSettings(state.settings)], { type: "application/json" }));
-      await writeFile(root, CATALOG_PATH, new Blob([serializeCatalog(state.products, state.categories, cards.paths)], { type: "application/json" }));
+      // La cuenta de pedidos ya descontados se guarda con el stock al que corresponde.
+      const ledgerFile = stockLedgerFile(state);
+      if (ledgerFile !== null) {
+        await writeFile(root, ledgerFile.path, ledgerFile.data);
+      }
+      await writeFile(root, CATALOG_PATH, new Blob([serializeCatalog(state.products, state.categories, cards.paths, state.popular)], { type: "application/json" }));
     } catch (error) {
       status.finish();
       toast.show(`No se pudo guardar: ${error instanceof Error ? error.message : String(error)}`, { tone: "warning", durationMs: 9000 });
@@ -184,11 +190,13 @@ export function initSavePanel(admin, toast, status) {
     try {
       const cards = await buildShareCards(state.products, new Map(), (done, total) => status.progress(`Tarjetas para compartir: ${done} de ${total}…`));
       const files = pendingFilesIn(referencedFiles(state.products, state.settings, cards.paths.values()));
+      const ledgerFile = stockLedgerFile(state);
       zip = await createZip([
         ...files.map(([path, data]) => ({ path, data })),
         ...cards.files,
         { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)]) },
-        { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories, cards.paths)]) },
+        ...(ledgerFile === null ? [] : [ledgerFile]),
+        { path: CATALOG_PATH, data: new Blob([serializeCatalog(state.products, state.categories, cards.paths, state.popular)]) },
       ]);
     } catch (error) {
       status.finish();

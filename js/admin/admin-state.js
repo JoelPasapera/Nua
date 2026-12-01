@@ -11,16 +11,21 @@
 
 import { createStore } from "../core/store.js";
 import { nextProductId, slugify, uniqueSlug } from "./slug.js";
+import { EMPTY_LEDGER } from "./stock/stock-ledger.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
 /** @typedef {import("../data/store-settings.js").StoreSettings} StoreSettings */
+/** @typedef {import("./stock/stock-ledger.js").StockLedger} StockLedger */
 
 /**
  * @typedef {Object} AdminState
  * @property {Category[]} categories
  * @property {Product[]} products
  * @property {StoreSettings} settings  WhatsApp y Yape (data/tienda.json).
+ * @property {StockLedger} stockLedger  Pedidos cuyo stock ya se descontó (data/stock-pedidos.json).
+ * @property {readonly string[]} popular
+ *   Ids de los productos más pedidos, en orden (js/admin/stats/popular-products.js). Se publica con el catálogo.
  * @property {string | null} selectedId
  * @property {boolean} dirty         Hay cambios sin guardar.
  * @property {string | null} savedAt Fecha ISO del último guardado de esta sesión.
@@ -87,14 +92,17 @@ export function normalizeForEditing(product) {
 }
 
 /**
- * @param {{ categories: Category[], products: Product[] }} catalog
+ * @param {{ categories: Category[], products: Product[], popular?: readonly string[] }} catalog
  * @param {StoreSettings} settings
+ * @param {StockLedger} [stockLedger]  Pedidos ya descontados del stock; vacío si la tienda aún no lo usa.
  */
-export function createAdminState(catalog, settings) {
+export function createAdminState(catalog, settings, stockLedger = EMPTY_LEDGER) {
   const store = createStore(/** @type {AdminState} */ ({
     categories: structuredClone(catalog.categories),
     products: structuredClone(catalog.products).map(normalizeForEditing),
     settings: structuredClone(settings),
+    stockLedger,
+    popular: [...(catalog.popular ?? [])],
     selectedId: catalog.products[0]?.id ?? null,
     dirty: false,
     savedAt: null,
@@ -333,6 +341,34 @@ export function createAdminState(catalog, settings) {
     },
 
     /**
+     * Guarda la lista de productos más pedidos recién calculada.
+     *
+     * No cuenta como «cambio sin publicar»: es un dato que sale solo de los
+     * pedidos, no algo que el dueño haya editado. Viaja con la próxima
+     * publicación, sea cual sea su motivo.
+     * @param {readonly string[]} popular
+     * @returns {void}
+     */
+    setPopular(popular) {
+      store.update((state) => {
+        const unchanged = state.popular.length === popular.length && state.popular.every((id, index) => id === popular[index]);
+        return unchanged ? state : { ...state, popular: [...popular] };
+      });
+    },
+
+    /**
+     * Deja el stock cuadrado con los pedidos: los productos con su stock nuevo
+     * y la cuenta de pedidos ya descontados van juntos, en un solo cambio,
+     * para que nunca se guarde uno sin el otro (js/admin/stock/stock-ledger.js).
+     * @param {Product[]} products
+     * @param {StockLedger} stockLedger
+     * @returns {void}
+     */
+    applyStockMoves(products, stockLedger) {
+      store.update((state) => ({ ...state, products, stockLedger, dirty: true, revision: state.revision + 1 }));
+    },
+
+    /**
      * Reemplaza categorías y productos de una vez (editor de categorías).
      * Devuelve lo anterior, para poder deshacer.
      * @param {Category[]} categories
@@ -352,7 +388,7 @@ export function createAdminState(catalog, settings) {
      * Publicar tarda unos segundos y el formulario sigue abierto: si en ese
      * rato se cambió algo más, eso no se subió y sigue pendiente. Como el
      * estado es inmutable, «mismas listas» equivale a «mismo contenido».
-     * @param {Pick<AdminState, "products" | "categories" | "settings">} published  El estado que se guardó.
+     * @param {Pick<AdminState, "products" | "categories" | "settings" | "stockLedger">} published  El estado que se guardó.
      * @returns {boolean} true si no quedó nada pendiente.
      */
     markSaved(published) {
@@ -360,7 +396,8 @@ export function createAdminState(catalog, settings) {
       store.update((state) => {
         const nothingNewer = state.products === published.products
           && state.categories === published.categories
-          && state.settings === published.settings;
+          && state.settings === published.settings
+          && state.stockLedger === published.stockLedger;
         return { ...state, dirty: !nothingNewer, savedAt: new Date().toISOString() };
       });
       return !store.getState().dirty;

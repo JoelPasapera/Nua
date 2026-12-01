@@ -1,0 +1,130 @@
+/* Visor de fotos a pantalla completa (js/ui/components/photo-zoom.js).
+   Siempre oscuro, con cualquier tema: una foto se mira mejor sobre negro y los
+   controles blancos se leen sobre cualquier afiche. */
+@layer components {
+  .photo-zoom {
+    --zoom-ink: oklch(0.97 0 0);
+    --zoom-ground: oklch(0.16 0.01 255);
+    --zoom-control: oklch(0.24 0.01 255 / 0.82);
+
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--zoom-ground);
+    color: var(--zoom-ink);
+    overflow: hidden;
+  }
+
+  .photo-zoom::backdrop {
+    background: var(--zoom-ground);
+  }
+
+  /* Toda la pantalla recibe los gestos; el navegador no los interpreta por su cuenta. */
+  .photo-zoom__stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: zoom-in;
+  }
+
+  .photo-zoom[data-zoomed="true"] .photo-zoom__stage {
+    cursor: grab;
+  }
+
+  /* El tamaño lo fija el visor al encajar la foto; la vista se aplica con transform. */
+  .photo-zoom__img {
+    max-inline-size: none;
+    transform-origin: center;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-zoom[data-animate="true"] .photo-zoom__img {
+      transition: transform 180ms var(--ease-out);
+    }
+  }
+
+  /* Barra superior: contador a la izquierda y herramientas a la derecha. Deja
+     pasar los gestos por donde no hay botones. */
+  .photo-zoom__bar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    padding: max(var(--space-2xs), env(safe-area-inset-top)) max(var(--space-2xs), env(safe-area-inset-right)) var(--space-2xs) max(var(--space-s), env(safe-area-inset-left));
+    pointer-events: none;
+  }
+
+  .photo-zoom__tools {
+    display: flex;
+    gap: var(--space-2xs);
+    margin-inline-start: auto;
+    pointer-events: auto;
+  }
+
+  .photo-zoom__counter {
+    font-size: var(--step--1);
+  }
+
+  .photo-zoom__button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid oklch(1 0 0 / 0.22);
+    border-radius: 50%;
+    background: var(--zoom-control);
+    color: var(--zoom-ink);
+  }
+
+  .photo-zoom__button:hover:not(:disabled) {
+    background: oklch(0.32 0.01 255 / 0.92);
+  }
+
+  .photo-zoom__button:disabled {
+    opacity: 0.45;
+  }
+
+  .photo-zoom__button:focus-visible {
+    outline-color: var(--zoom-ink);
+  }
+
+  .photo-zoom__button svg {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Anterior y siguiente, a media altura. */
+  .photo-zoom__nav {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+
+  .photo-zoom__nav--previous {
+    inset-inline-start: max(var(--space-2xs), env(safe-area-inset-left));
+  }
+
+  .photo-zoom__nav--next {
+    inset-inline-end: max(var(--space-2xs), env(safe-area-inset-right));
+  }
+}

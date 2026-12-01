@@ -8,10 +8,12 @@
  */
 
 import { readCatalog } from "./catalog-view.js";
+import { parseSettings } from "../js/data/store-settings.js";
 
 /** @typedef {{ ASSETS: { fetch: (input: Request | string | URL) => Promise<Response> } }} AssetsEnv */
 /** @typedef {import("./catalog-view.js").CatalogView} CatalogView */
 /** @typedef {import("./store-page.js").StoreContact} StoreContact */
+/** @typedef {import("../js/data/store-settings.js").StoreSettings} StoreSettings */
 
 /**
  * @param {AssetsEnv} env
@@ -62,6 +64,16 @@ export async function loadCatalogView(env, origin) {
 export async function loadStoreSettings(env, origin) {
   const data = await fetchJson(env, origin, "/data/tienda.json");
   return typeof data === "object" && data !== null ? /** @type {Record<string, unknown>} */ (data) : {};
+}
+
+/**
+ * Los datos de la tienda ya validados, con la misma lectura tolerante que usa
+ * la tienda (js/data/store-settings.js): lo que falte toma su valor por defecto.
+ * @param {Record<string, unknown>} settings  Lo que devolvió loadStoreSettings().
+ * @returns {StoreSettings}
+ */
+export function storeFrom(settings) {
+  return parseSettings(settings);
 }
 
 /**

@@ -151,6 +151,10 @@ export function initPaymentResult(ctx, openList) {
       // «Vaciar mi lista» solo tiene sentido si lo pagado es la lista de este navegador
       // (el pago pudo abrirse en otro dispositivo y terminar aquí).
       const paidThisList = saved !== null && saved.reference === payment.reference;
+      if (verified && paidThisList && lines.length > 0) {
+        // Un pedido pagado en línea también cuenta para «Repetir mi último pedido».
+        ctx.actions.recordSentOrder(payment.reference);
+      }
       const clear = verified && paidThisList && lines.length > 0
         ? el("button", {
           className: "link-button",

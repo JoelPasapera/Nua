@@ -1,0 +1,64 @@
+/* «Tu último pedido»: lo que el cliente llevó la última vez y el botón para
+   repetirlo. Aparece en «Mi lista» cuando está vacía y en una sección al final
+   de la tienda (js/ui/components/reorder-offer.js). */
+@layer components {
+  .reorder {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  .reorder__when {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+
+  .reorder__lines {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  .reorder__more,
+  .reorder__note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .reorder__total {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  /* En «Mi lista» vacía: un recuadro propio, para que no se confunda con el mensaje de lista vacía. */
+  .cart-empty__reorder {
+    display: grid;
+    gap: var(--space-2xs);
+    inline-size: 100%;
+    margin-block: var(--space-2xs);
+    padding: var(--space-s);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-sunken);
+  }
+
+  .cart-empty__reorder-title {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  /* Sección del final: las fotos del pedido y, debajo, el resumen con el botón.
+     Si detrás viene «Vistos hace poco», esa sección ya trae su propio aire arriba. */
+  .reorder-section:has(+ .recent:not([hidden])) {
+    padding-block-end: 0;
+  }
+
+  .reorder-section__body {
+    display: grid;
+    gap: var(--space-s);
+  }
+}

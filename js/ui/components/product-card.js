@@ -16,6 +16,7 @@ import { el } from "../../lib/dom.js";
 import { HEART_PATH } from "../../lib/icons.js";
 import { productPath } from "../../core/router.js";
 import { cardBadges, variantSummary } from "../../domain/storefront.js";
+import { createIcon } from "./icon.js";
 import { createProductImage } from "./product-image.js";
 import { createRating } from "./rating.js";
 import { createPrice } from "./price.js";
@@ -26,7 +27,7 @@ import { createPrice } from "./price.js";
  * @typedef {Object} CardOptions
  * @property {boolean} isFavorite
  * @property {string} categoryName
- * @property {boolean} [eager]  true para las primeras tarjetas visibles (mejora el LCP).
+ * @property {import("../../domain/storefront.js").PhotoLoading} [photoLoading]  Cuándo se pide su foto; por defecto, al acercarse a la pantalla.
  */
 
 /**
@@ -34,13 +35,7 @@ import { createPrice } from "./price.js";
  * @returns {SVGSVGElement}
  */
 export function createHeartIcon() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", HEART_PATH);
-  svg.appendChild(path);
-  return svg;
+  return createIcon(HEART_PATH);
 }
 
 /**
@@ -90,7 +85,7 @@ export function createProductCard(product, options) {
     mediaDataset.hoverSrc = product.hoverThumbnail;
   }
   const media = el("a", { className: "product-card__media", attrs: { href, tabindex: -1, "aria-hidden": "true" }, dataset: { ...mediaDataset, photoFrame: "" } }, [
-    createProductImage(product.thumbnail, { eager: options.eager }),
+    createProductImage(product.thumbnail, { loading: options.photoLoading }),
     el("span", { className: "product-card__badges" }, createBadges(product)),
   ]);
 
@@ -140,14 +135,17 @@ export function createProductCard(product, options) {
 }
 
 /**
- * Tarjeta mínima (dibujo, nombre y precio) para relacionados y vistos hace poco.
+ * Tarjeta mínima (dibujo, nombre y precio) para relacionados, vistos hace poco y «Lo más pedido».
+ * El servidor escribe la misma en server/store-markup.js (miniCardHtml).
  * @param {Product} product
+ * @param {{ photoLoading?: import("../../domain/storefront.js").PhotoLoading }} [options]
+ *   photoLoading: cuándo se pide su foto; por defecto, al acercarse a la pantalla.
  * @returns {HTMLLIElement}
  */
-export function createMiniCard(product) {
+export function createMiniCard(product, options = {}) {
   return el("li", { className: "mini-card" }, [
     el("a", { className: "mini-card__link", attrs: { href: productPath(product.slug) }, dataset: { slug: product.slug } }, [
-      el("span", { className: "mini-card__media", dataset: { photoFrame: "" } }, [createProductImage(product.thumbnail)]),
+      el("span", { className: "mini-card__media", dataset: { photoFrame: "" } }, [createProductImage(product.thumbnail, { loading: options.photoLoading })]),
       el("span", { className: "mini-card__name", text: product.name }),
       createPrice(product),
     ]),

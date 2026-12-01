@@ -10,7 +10,10 @@
  *     de producto o de categoría que nunca se visitó se abre, sin red, desde la
  *     portada guardada (que ya trae todo el catálogo); cualquier otra muestra
  *     un aviso de «sin conexión».
- *   - Panel de administración: siempre red, nunca caché.
+ *   - Panel de administración: siempre red, nunca caché. Vale para todo lo que
+ *     pide una pestaña del panel, también los módulos y estilos que comparte
+ *     con la tienda: con una copia vieja de uno solo de ellos, el panel nuevo
+ *     no arranca o edita con reglas antiguas.
  *   - Catálogo, código y estilos: copia guardada al instante y actualización en
  *     segundo plano (stale-while-revalidate). La próxima visita ya tiene lo nuevo.
  *   - Imágenes y fuentes: caché primero (no cambian; si cambian, cambia su nombre).
@@ -20,7 +23,7 @@
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
-const VERSION = "v25";
+const VERSION = "v26";
 const SHELL_CACHE = `nua-shell-${VERSION}`;
 const MEDIA_CACHE = `nua-media-${VERSION}`;
 
@@ -181,6 +184,59 @@ function isAdmin(url) {
   return url.pathname.endsWith("/admin.html") || url.pathname.endsWith("/admin") || url.pathname.includes("/js/admin/") || url.pathname.endsWith("/css/admin.css");
 }
 
+/** Pestañas del panel abiertas, por su identificador de cliente. */
+/** @type {Set<string>} */
+const adminClients = new Set();
+
+/** Identificadores que se recuerdan como mucho (cada vez que se abre el panel hay uno nuevo). */
+const ADMIN_CLIENTS_KEPT = 50;
+
+/**
+ * Apunta una pestaña como del panel.
+ * @param {string} clientId
+ * @returns {void}
+ */
+function rememberAdminClient(clientId) {
+  if (clientId === "") {
+    return;
+  }
+  if (adminClients.size >= ADMIN_CLIENTS_KEPT) {
+    adminClients.clear();
+  }
+  adminClients.add(clientId);
+}
+
+/**
+ * ¿Lo pide una pestaña del panel? Entonces va a la red tal cual, sea lo que sea.
+ *
+ * No basta con mirar la dirección de lo pedido: el panel usa módulos y estilos
+ * que también usa la tienda (js/lib/…, js/domain/…, css/tokens.css), y esos
+ * están guardados. La pestaña se apunta cuando abre el panel; si este service
+ * worker se reinició desde entonces y ya no la recuerda, se la reconoce por
+ * quién hace la petición (la página del panel o uno de sus módulos).
+ * @param {FetchEvent} event
+ * @param {URL} url  Dirección de lo que se pide.
+ * @returns {boolean}
+ */
+function askedByAdmin(event, url) {
+  const { request } = event;
+  if (request.mode === "navigate") {
+    if (!isAdmin(url)) {
+      return false;
+    }
+    rememberAdminClient(event.resultingClientId);
+    return true;
+  }
+  if (adminClients.has(event.clientId)) {
+    return true;
+  }
+  if (request.referrer !== "" && isAdmin(new URL(request.referrer))) {
+    rememberAdminClient(event.clientId);
+    return true;
+  }
+  return false;
+}
+
 /**
  * Responde con la copia guardada y la renueva en segundo plano.
  * @param {Request} request
@@ -210,6 +266,22 @@ async function staleWhileRevalidate(request, event) {
 }
 
 /**
+ * ¿La respuesta trae de verdad la imagen o la fuente que se pidió?
+ *
+ * Cloudflare Pages contesta a la dirección de un archivo que no existe con la
+ * portada y un «200». Pasa al pedir la versión para ampliar de una foto que no
+ * la tiene (js/ui/components/photo-zoom.js). Guardada como si fuera la foto,
+ * esa página ocuparía en la caché el sitio de una foto de verdad.
+ * @param {Response} response
+ * @returns {boolean}
+ */
+function carriesMedia(response) {
+  const contentType = (response.headers.get("Content-Type") ?? "").toLowerCase();
+  const isPage = contentType.startsWith("text/html");
+  return response.ok && !isPage;
+}
+
+/**
  * Caché primero, con límite de entradas (se descartan las más antiguas).
  * @param {Request} request
  * @returns {Promise<Response>}
@@ -223,7 +295,7 @@ async function cacheFirst(request) {
 
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (carriesMedia(response)) {
       await cache.put(request, response.clone());
       const keys = await cache.keys();
       if (keys.length > MEDIA_LIMIT) {
@@ -245,8 +317,10 @@ sw.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Panel y API de pagos: siempre a la red, sin caché.
-  if (isAdmin(url) || url.pathname.includes("/api/")) {
+  // Panel (y todo lo que pide una pestaña del panel) y API: siempre a la red, sin caché.
+  // askedByAdmin se consulta siempre, aunque la dirección ya sea del panel: es quien apunta la pestaña.
+  const fromPanel = askedByAdmin(event, url);
+  if (fromPanel || isAdmin(url) || url.pathname.includes("/api/")) {
     return;
   }
 

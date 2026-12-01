@@ -8,6 +8,17 @@
  */
 
 /**
+ * Registra el service worker.
+ * @returns {void}
+ */
+function register() {
+  navigator.serviceWorker.register("sw.js").catch((error) => {
+    console.warn("[sin conexión] No se pudo registrar el service worker:", error);
+  });
+}
+
+/**
+ * Activa el funcionamiento sin conexión.
  * @returns {void}
  */
 export function registerServiceWorker() {
@@ -18,10 +29,13 @@ export function registerServiceWorker() {
     return;
   }
 
-  // Tras la carga, para no competir con las descargas de la primera visita.
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch((error) => {
-      console.warn("[sin conexión] No se pudo registrar el service worker:", error);
-    });
-  }, { once: true });
+  // Se registra tras la carga, para no competir con las descargas de la primera
+  // visita. La tienda arranca después del primer pintado (js/main.js), así que
+  // la página puede haber terminado ya de cargar: en ese caso el aviso de
+  // «load» no volverá a darse y hay que registrarlo ahora.
+  if (document.readyState === "complete") {
+    register();
+    return;
+  }
+  window.addEventListener("load", register, { once: true });
 }

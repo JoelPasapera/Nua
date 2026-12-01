@@ -57,11 +57,22 @@
   <link rel="stylesheet" href="css/components/dialog.css">
   <link rel="stylesheet" href="css/components/product-detail.css">
   <link rel="stylesheet" href="css/components/gallery.css">
+  <link rel="stylesheet" href="css/components/photo-zoom.css">
   <link rel="stylesheet" href="css/components/cart.css">
   <link rel="stylesheet" href="css/components/yape.css">
+  <link rel="stylesheet" href="css/components/purchase-info.css">
+  <link rel="stylesheet" href="css/components/reorder.css">
   <link rel="stylesheet" href="css/components/toast.css">
   <link rel="stylesheet" href="css/utilities.css">
 
+  <!-- En la página de un producto, el servidor pide aquí la foto con la que se abrirá su ficha
+       (server/store-page.js). Va detrás de los estilos y de los guiones de arranque: no debe adelantarlos. -->
+  <!--ssr:photo-preload-->
+  <!-- precarga:inicio · Lista generada por «npm run precarga»: el navegador pide todos los módulos a la vez. No la edites a mano. -->
+  <link rel="modulepreload" href="js/boot/early-data.js">
+  <link rel="modulepreload" href="js/boot/staged-start.js">
+  <link rel="modulepreload" href="js/boot/store-modules.js">
+  <!-- precarga:fin -->
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -126,6 +137,12 @@
 
     <!-- ========================= Escaparate ========================= -->
     <section class="showcase container" aria-labelledby="showcase-title" data-showcase>
+      <!-- Lo más pedido: los productos que más se llevan según los pedidos reales (los calcula el panel).
+           Oculto mientras no haya datos suficientes. -->
+      <div class="popular" hidden data-popular>
+        <h2 class="showcase__title">Lo más pedido</h2>
+        <ul class="popular__list" data-popular-list><!--ssr:popular--></ul>
+      </div>
       <h2 id="showcase-title" class="showcase__title">Compra por categoría</h2>
       <ul class="showcase__list" data-showcase-list><!--ssr:showcase--></ul>
     </section>
@@ -191,6 +208,23 @@
     </div>
 
     <!-- ========================= Vistos recientemente ========================= -->
+    <!-- ========================= Cómo comprar ========================= -->
+    <!-- Los pasos para pedir y, si la tienda los escribió en el panel, entregas y pagos.
+         El servidor lo trae ya escrito; js/ui/how-to-buy.js lo rehace con los mismos datos. -->
+    <section class="how-to-buy" aria-labelledby="how-to-buy-title" data-how-to-buy>
+      <div class="how-to-buy__inner container" data-how-to-buy-content><!--ssr:how-to-buy--></div>
+    </section>
+
+    <!-- Las dos secciones siguientes dependen de lo que este cliente hizo antes (lo guarda su navegador),
+         así que el servidor no puede traerlas escritas. Van al final para que, al aparecer, no empujen nada. -->
+
+    <!-- ========================= Tu último pedido ========================= -->
+    <section class="recent reorder-section container" aria-labelledby="reorder-title" hidden data-reorder>
+      <h2 id="reorder-title" class="recent__title">Tu último pedido</h2>
+      <div class="reorder-section__body" data-reorder-body></div>
+    </section>
+
+    <!-- ========================= Vistos hace poco ========================= -->
     <section class="recent container" aria-labelledby="recent-title" hidden data-recent>
       <h2 id="recent-title" class="recent__title">Vistos hace poco</h2>
       <ul class="recent__list" data-recent-list></ul>

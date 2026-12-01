@@ -20,6 +20,7 @@ import { gitBlobSha } from "../github/git-blob.js";
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
 import { openRepository, publishToGitHub, readSnapshot } from "../github/github-publisher.js";
 import { findOrphans } from "../github/publish-plan.js";
+import { stockLedgerFile } from "../stock/stock-file.js";
 import { confirmAction } from "./confirm-dialog.js";
 import { openGitHubConnectDialog } from "./github-connect-dialog.js";
 import { ensureValid } from "./validation-dialog.js";
@@ -157,9 +158,11 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       status.progress("Revisando las tarjetas para compartir…");
       const cards = await buildShareCards(state.products, snapshot.files, (done, total) => status.progress(`Tarjetas nuevas para compartir: ${done} de ${total}…`));
       const referenced = referencedFiles(state.products, state.settings, cards.paths.values());
-      const catalogText = serializeCatalog(state.products, state.categories, cards.paths);
+      const catalogText = serializeCatalog(state.products, state.categories, cards.paths, state.popular);
       const catalogBlob = new Blob([catalogText], { type: "application/json" });
       const photos = pendingFilesIn(referenced);
+      // La cuenta de pedidos ya descontados va en la misma publicación que el stock al que corresponde.
+      const ledgerFile = stockLedgerFile(state);
 
       /** Fotos borradas en esta publicación, para contarlas en el aviso. */
       let orphanCount = 0;
@@ -168,6 +171,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
           ...photos.map(([path, data]) => ({ path, data })),
           ...cards.files,
           { path: SETTINGS_PATH, data: new Blob([serializeSettings(state.settings)], { type: "application/json" }) },
+          ...(ledgerFile === null ? [] : [ledgerFile]),
           { path: CATALOG_PATH, data: catalogBlob },
         ],
         // Las fotos que ya no usa ningún producto se quitan: siguen en el historial de GitHub por si hicieran falta.

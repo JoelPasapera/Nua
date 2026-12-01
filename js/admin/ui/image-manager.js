@@ -155,7 +155,7 @@ export function createImageManager(options) {
         // El nombre guarda si la foto trae fondo propio: la tienda la pinta a sangre sin tener que mirarla antes.
         const fileName = photoFileName(randomSuffix(), result.extension, result.source.opaque);
         const path = `assets/productos/${options.folderName()}/${fileName}`;
-        addPendingImage(path, result.full, result.thumb);
+        addPendingImage(path, result.full, result.thumb, result.zoom);
         images = [...images, path];
         options.onChange([...images]);
         uploaded.push({ name: file.name, facts: result.source });

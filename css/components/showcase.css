@@ -9,6 +9,35 @@
     font-size: var(--step-2);
   }
 
+  /* ---- Lo más pedido: una fila que se desliza con el dedo ---- */
+  .popular {
+    padding-block-end: var(--space-m);
+  }
+
+  .popular__list {
+    display: grid;
+    grid-auto-flow: column;
+    /* En el teléfono se ven dos productos y medio: el medio que asoma dice que la fila sigue. */
+    grid-auto-columns: minmax(8.5rem, 1fr);
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0 0 var(--space-2xs);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    /* Los textos solo para lectores de pantalla («Antes: …») van con posición absoluta: sin esto no los
+       recortaría la fila, sino la página, y los productos que quedan fuera de la vista la ensancharían. */
+    position: relative;
+  }
+
+  .popular__list > .mini-card {
+    scroll-snap-align: start;
+    /* En pantallas anchas la fila no se estira más que una tarjeta del catálogo. */
+    max-inline-size: 13rem;
+  }
+
   .showcase__list {
     display: grid;
     /* auto-fit: las tarjetas se estiran y ocupan toda la fila, sin huecos al final. */

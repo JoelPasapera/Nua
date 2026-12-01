@@ -196,6 +196,51 @@
     place-items: center;
   }
 
+  /* El corazón queda sobre la esquina del texto: la primera línea le deja sitio. */
+  .product-grid[data-view="list"] .product-card__meta {
+    padding-inline-end: 2.5rem;
+  }
+
+  /* ---- Tarjeta estrecha (dos columnas en un teléfono) ----
+     Todo sigue ahí, más junto: menos relleno, el precio encima del botón y el
+     botón a lo ancho, que es más fácil de acertar con el pulgar. La categoría se
+     omite: en una columna de 10rem no cabe junto a la marca y la página ya dice
+     en qué categoría se está. */
+  @container (width < 13rem) {
+    .product-card__media {
+      padding: var(--space-2xs);
+    }
+
+    .product-card__body {
+      gap: 0.3rem;
+      padding: var(--space-2xs) var(--space-2xs) var(--space-xs);
+    }
+
+    .product-card__category {
+      display: none;
+    }
+
+    .product-card__title {
+      font-size: var(--step--1);
+    }
+
+    .product-card__foot {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.4rem;
+    }
+
+    .product-card__fav {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+    }
+
+    .product-card__badges {
+      inset-block-start: 0.3rem;
+      inset-inline-start: 0.3rem;
+    }
+  }
+
   @container (width >= 36rem) {
     .product-card__desc {
       display: block;

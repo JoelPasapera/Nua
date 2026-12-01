@@ -9,7 +9,7 @@
  */
 
 import { buildProductPage, plainPage } from "../../server/store-page.js";
-import { loadCatalogView, loadTemplate } from "../../server/site-assets.js";
+import { loadCatalogView, loadStoreSettings, loadTemplate, storeFrom } from "../../server/site-assets.js";
 import { htmlHeaders } from "../../server/security-headers.js";
 import { decodeUriPart } from "../../js/lib/uri.js";
 
@@ -21,7 +21,11 @@ export async function onRequestGet(context) {
   const origin = new URL(context.request.url).origin;
   // Un enlace mal copiado ("%E0%A4") no se puede decodificar: va a la portada, sin error.
   const slug = decodeUriPart(String(context.params.slug ?? ""));
-  const [template, view] = await Promise.all([loadTemplate(context.env, origin), loadCatalogView(context.env, origin)]);
+  const [template, view, settings] = await Promise.all([
+    loadTemplate(context.env, origin),
+    loadCatalogView(context.env, origin),
+    loadStoreSettings(context.env, origin),
+  ]);
   if (template === null || slug === null) {
     return Response.redirect(`${origin}/`, 302);
   }
@@ -29,7 +33,7 @@ export async function onRequestGet(context) {
   /** @type {string | null} */
   let html;
   try {
-    html = buildProductPage(template, view, slug, origin);
+    html = buildProductPage(template, view, slug, origin, storeFrom(settings));
   } catch (error) {
     // La tienda sigue funcionando con la plantilla sin rellenar: el JavaScript abre la ficha.
     console.error("[producto]", error);

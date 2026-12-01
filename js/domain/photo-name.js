@@ -17,11 +17,14 @@
  * (js/ui/components/photo-backdrop.js): la marca solo adelanta la decisión.
  */
 
-/** Marca en el nombre del archivo, justo antes de la extensión (o de "-min"). */
+/** Marca en el nombre del archivo, justo antes de la extensión (o de "-min" y "-max"). */
 export const OWN_BACKGROUND_MARK = ".fondo";
 
-/** "….fondo.webp" o "….fondo-min.webp", con cualquier extensión. */
-const MARKED_NAME = /\.fondo(?:-min)?\.[a-z0-9]+$/i;
+/** "….fondo.webp", "….fondo-min.webp" o "….fondo-max.webp", con cualquier extensión. */
+const MARKED_NAME = /\.fondo(?:-min|-max)?\.[a-z0-9]+$/i;
+
+/** La extensión del archivo, con su punto: lo último del nombre. */
+const EXTENSION = /(\.[a-z0-9]+)$/i;
 
 /**
  * ¿El nombre dice que la foto trae fondo propio?
@@ -32,6 +35,20 @@ export function namedWithOwnBackground(path) {
   // Una URL puede traer consulta o fragmento detrás del nombre.
   const name = path.split(/[?#]/)[0];
   return MARKED_NAME.test(name);
+}
+
+/**
+ * Ruta de la versión grande de una foto, la que se usa al ampliarla:
+ * "a/k3x9.webp" → "a/k3x9-max.webp".
+ *
+ * El panel la guarda junto a la foto cuando el original trae más detalle que
+ * la foto de la ficha. No todas las fotos la tienen (las subidas antes, o las
+ * pequeñas): quien la pide debe estar preparado para que no exista.
+ * @param {string} path  Ruta de la foto de la ficha.
+ * @returns {string}
+ */
+export function zoomPathOf(path) {
+  return path.replace(EXTENSION, "-max$1");
 }
 
 /**

@@ -125,6 +125,8 @@
  * @property {CartLine[]} cart       «Mi lista»: lo que el cliente quiere pedir.
  * @property {string[]} favorites  ids de producto.
  * @property {string[]} recent     ids de producto, el más reciente primero.
+ * @property {readonly import("./domain/past-orders.js").PastOrder[]} pastOrders
+ *   Pedidos ya enviados desde este navegador, el más reciente primero (para «Repetir mi último pedido»).
  * @property {CatalogView} view
  * @property {Theme} theme
  * @property {Route} route

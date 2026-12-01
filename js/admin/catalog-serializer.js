@@ -7,7 +7,7 @@
  * Funciones puras, sin DOM.
  */
 
-import { thumbOf } from "./image-store.js";
+import { thumbOf, zoomOf } from "./image-store.js";
 import { isSaleActive } from "../domain/sale-window.js";
 
 /** @typedef {import("../types.js").Product} Product */
@@ -149,9 +149,14 @@ function serializeProduct(product, shareImage) {
  * @param {readonly Product[]} products
  * @param {readonly Category[]} categories
  * @param {ReadonlyMap<string, string>} [shareImages]  id del producto → ruta de su tarjeta para compartir.
+ * @param {readonly string[]} [popular]  Ids de los productos más pedidos, en orden (js/admin/stats/popular-products.js).
  * @returns {string}
  */
-export function serializeCatalog(products, categories, shareImages = new Map()) {
+export function serializeCatalog(products, categories, shareImages = new Map(), popular = []) {
+  const productIds = new Set(products.map((product) => product.id));
+  // Un producto borrado después de calcular la lista no puede quedarse en ella.
+  const stillSold = popular.filter((id) => productIds.has(id));
+  /** @type {Record<string, unknown>} */
   const catalog = {
     version: 2,
     currency: "PEN",
@@ -160,26 +165,40 @@ export function serializeCatalog(products, categories, shareImages = new Map()) 
     categories,
     products: products.map((product) => serializeProduct(product, shareImages.get(product.id))),
   };
+  // Solo si hay datos: una tienda sin pedidos conserva el archivo de siempre.
+  if (stillSold.length > 0) {
+    catalog.popular = stillSold;
+  }
   return `${JSON.stringify(catalog, null, 2)}\n`;
 }
 
 /**
- * Todas las rutas de imagen que usa el catálogo (fotos grandes y miniaturas).
+ * Todas las rutas de imagen que usa el catálogo: cada foto, su miniatura y su
+ * versión para ampliar.
+ *
+ * La versión para ampliar no existe para todas las fotos (image-store.js).
+ * Incluirla siempre es inofensivo: esta lista decide qué fotos nuevas se
+ * suben y cuáles de las publicadas se conservan, y nombrar un archivo que no
+ * existe no hace ninguna de las dos cosas.
  * @param {readonly Product[]} products
  * @returns {Set<string>}
  */
 export function referencedImages(products) {
   /** @type {Set<string>} */
   const paths = new Set();
+  /** @param {string} image */
+  const addWithSizes = (image) => {
+    paths.add(image);
+    paths.add(thumbOf(image));
+    paths.add(zoomOf(image));
+  };
   for (const product of products) {
     for (const image of product.images) {
-      paths.add(image);
-      paths.add(thumbOf(image));
+      addWithSizes(image);
     }
     for (const variant of product.variants) {
       if (variant.image !== undefined) {
-        paths.add(variant.image);
-        paths.add(thumbOf(variant.image));
+        addWithSizes(variant.image);
       }
     }
   }

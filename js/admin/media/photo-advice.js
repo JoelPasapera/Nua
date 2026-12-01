@@ -9,8 +9,12 @@
  * El recuadro de la tienda es cuadrado (DESIGN.md, «Fotos de producto»).
  */
 
-/** Lado, en píxeles, de la foto cuadrada que se recomienda subir. */
-export const IDEAL_SIDE = 1080;
+/**
+ * Lado, en píxeles, de la foto cuadrada que se recomienda subir: el de la
+ * versión para ampliar (ZOOM_SIZE en image-processor.js). Con menos, la foto se
+ * ve bien pero al ampliarla no hay más detalle que enseñar.
+ */
+export const IDEAL_SIDE = 1600;
 
 /**
  * Lado mayor mínimo para que la foto se vea nítida. Coincide con el tamaño al

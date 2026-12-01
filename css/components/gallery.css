@@ -11,6 +11,19 @@
   .gallery__stage {
     padding: var(--space-m);
     touch-action: pan-y;
+    cursor: zoom-in;
+  }
+
+  /* Lupa en la esquina: abre la foto a pantalla completa. Fondo propio, para
+     que se lea igual sobre el papel que sobre un afiche. */
+  .gallery__zoom {
+    position: absolute;
+    inset-block-end: var(--space-2xs);
+    inset-inline-end: var(--space-2xs);
+    z-index: 1;
+    border-color: var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
   }
 
   /* Con miniaturas debajo, la separación de la galería hace de margen inferior. */

@@ -18,13 +18,15 @@ import { namedWithOwnBackground } from "../../domain/photo-name.js";
 import { el } from "../../lib/dom.js";
 import { watchPhotoBackdrop } from "./photo-backdrop.js";
 
+/** @typedef {import("../../domain/storefront.js").PhotoLoading} PhotoLoading */
+
 /**
  * @typedef {Object} ImageOptions
- * @property {string} [alt]          Vacío = decorativa (el nombre ya está en el texto).
- * @property {number} [size]         Tamaño intrínseco declarado, en px.
- * @property {boolean} [eager]       true para la imagen principal visible al cargar.
+ * @property {string} [alt]            Vacío = decorativa (el nombre ya está en el texto).
+ * @property {number} [size]           Tamaño intrínseco declarado, en px.
+ * @property {PhotoLoading} [loading]  Cuándo se pide; por defecto "lazy", al acercarse a la pantalla.
  * @property {string} [className]
- * @property {boolean} [secondary]   true para una foto superpuesta a la principal: no decide el fondo del recuadro.
+ * @property {boolean} [secondary]     true para una foto superpuesta a la principal: no decide el fondo del recuadro.
  */
 
 /**
@@ -34,7 +36,7 @@ import { watchPhotoBackdrop } from "./photo-backdrop.js";
  */
 export function createProductImage(src, options = {}) {
   const size = options.size ?? 360;
-  const eager = options.eager === true;
+  const loading = options.loading ?? "lazy";
 
   const image = el("img", {
     className: options.className ?? "product-img",
@@ -43,10 +45,10 @@ export function createProductImage(src, options = {}) {
       alt: options.alt ?? "",
       width: size,
       height: size,
-      loading: eager ? "eager" : "lazy",
+      loading: loading === "lazy" ? "lazy" : "eager",
       decoding: "async",
-      // Prioridad alta solo para la foto principal visible; la superpuesta no compite con ella.
-      fetchpriority: eager && options.secondary !== true ? "high" : false,
+      // Prioridad alta solo para la foto principal de la página.
+      fetchpriority: loading === "first" ? "high" : false,
       draggable: "false",
     },
     // Marcada antes de cargar: ocupa su recuadro desde el primer pintado (el servidor escribe lo mismo).

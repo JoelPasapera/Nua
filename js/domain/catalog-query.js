@@ -282,3 +282,13 @@ export function countActiveFilters(query) {
   if (query.favoritesOnly) count += 1;
   return count;
 }
+
+/**
+ * ¿Se está viendo la tienda tal como abre, sin buscar ni filtrar?
+ * Solo entonces se muestra el escaparate «Compra por categoría».
+ * @param {CatalogQuery} query
+ * @returns {boolean}
+ */
+export function isUnfiltered(query) {
+  return query.text.trim() === "" && countActiveFilters(query) === 0;
+}

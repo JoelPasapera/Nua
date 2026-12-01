@@ -10,9 +10,18 @@
  * extra que descargar.
  */
 
-/** Tamaños que usa la tienda: foto de la ficha y miniatura de las tarjetas. */
+/**
+ * Tamaños que guarda el panel de cada foto (lado mayor, en píxeles):
+ *   - miniatura: la de las tarjetas. En un teléfono la tarjeta mide unos 175 px
+ *     y la pantalla triplica los píxeles: 480 la deja nítida sin pesar de más;
+ *   - ficha: la foto grande del producto;
+ *   - zoom: la que se descarga solo cuando alguien amplía la foto, para leer la
+ *     letra pequeña de un afiche. Nunca se agranda una foto: si el original no
+ *     trae más detalle que la de la ficha, no se guarda.
+ */
+export const THUMB_SIZE = 480;
 export const FULL_SIZE = 800;
-export const THUMB_SIZE = 360;
+export const ZOOM_SIZE = 1600;
 const QUALITY = 0.82;
 
 /** Fotos más grandes se rechazan para no colgar el teléfono al decodificarlas. */
@@ -24,6 +33,7 @@ const MAX_FILE_BYTES = 30 * 1024 * 1024;
  * @typedef {Object} ProcessedImage
  * @property {Blob} full
  * @property {Blob} thumb
+ * @property {Blob | null} zoom   Versión para ampliar; null si el original no da para más que la de la ficha.
  * @property {string} extension  "webp" o, si el navegador no codifica WebP, "png".
  * @property {PhotoFacts} source  Cómo era la foto original (medidas y si trae fondo propio).
  */
@@ -55,19 +65,37 @@ function getWorker() {
       request.reject(new Error(message));
       return;
     }
-    /** @type {Array<{ size: number, blob: Blob }>} */
+    /** @type {Array<{ size: number, blob: Blob, width: number, height: number }>} */
     const list = outputs;
     const full = list.find((output) => output.size === FULL_SIZE);
     const thumb = list.find((output) => output.size === THUMB_SIZE);
+    const zoom = list.find((output) => output.size === ZOOM_SIZE);
     if (full === undefined || thumb === undefined) {
       request.reject(new Error("El procesado no devolvió todos los tamaños."));
       return;
     }
     // Safari no codifica WebP y devuelve PNG: la extensión sigue al formato real.
     const extension = full.blob.type === "image/webp" ? "webp" : "png";
-    request.resolve({ full: full.blob, thumb: thumb.blob, extension, source });
+    request.resolve({
+      full: full.blob,
+      thumb: thumb.blob,
+      zoom: zoom !== undefined && addsDetail(zoom, full) ? zoom.blob : null,
+      extension,
+      source,
+    });
   });
   return worker;
+}
+
+/**
+ * ¿La versión para ampliar trae más píxeles que la de la ficha? El worker nunca
+ * agranda una foto, así que de un original pequeño salen las dos iguales.
+ * @param {{ width: number, height: number }} zoom
+ * @param {{ width: number, height: number }} full
+ * @returns {boolean}
+ */
+export function addsDetail(zoom, full) {
+  return Math.max(zoom.width, zoom.height) > Math.max(full.width, full.height);
 }
 
 /**
@@ -92,6 +120,6 @@ export function processImage(file) {
       resolve,
       reject: (error) => reject(new Error(`No se pudo leer «${file.name}». Prueba con JPG, PNG o WebP. (${error.message})`)),
     });
-    getWorker().postMessage({ id, file, sizes: [FULL_SIZE, THUMB_SIZE], quality: QUALITY });
+    getWorker().postMessage({ id, file, sizes: [FULL_SIZE, THUMB_SIZE, ZOOM_SIZE], quality: QUALITY });
   });
 }

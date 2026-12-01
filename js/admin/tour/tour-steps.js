@@ -62,6 +62,11 @@ export const TOUR_STEPS = Object.freeze([
     body: "Cada pedido que llega por WhatsApp, Yape o Mercado Pago queda registrado con su código (NUA-…). Los pagos en línea se confirman solos, solo si el monto coincide; los de Yape los marcas tú tras verlos en tu app. Aquí también los marcas entregados o cancelados. El número rojo indica cuántos esperan algo de ti.",
   },
   {
+    target: "[data-stats]",
+    title: "Estadísticas",
+    body: "Cuántas visitas tiene la tienda, qué productos se miran y se añaden más, cuántas visitas terminan en pedido y qué busca la gente sin encontrarlo (buena pista de qué ofrecer). Son contadores anónimos: no se guarda quién visita.",
+  },
+  {
     target: "[data-bulk-prices]",
     title: "Precios en bloque",
     body: "Sube o baja precios de muchos productos a la vez (por porcentaje o en soles), o pon una categoría entera en oferta. Ves cada cambio antes de aplicarlo.",
@@ -84,7 +89,7 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: "[data-store-settings]",
     title: "Datos de la tienda",
-    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta y los datos legales (razón social, RUC y dirección) que exige el Libro de Reclamaciones.",
+    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta, cómo comprar y a dónde entregas, el stock que se descuenta solo con cada pedido y los datos legales (razón social, RUC y dirección) que exige el Libro de Reclamaciones.",
   },
   {
     target: "[data-complaints]",

@@ -59,10 +59,25 @@ con pestañas en forma de píldora da acceso directo a cada sección.
 
 Alineación a la izquierda; rejilla de catálogo con `auto-fill` y consultas de contenedor en la tarjeta.
 
+- **En el teléfono, dos columnas.** Caben el doble de productos por pantalla y se compara sin
+  tanto deslizar; la tarjeta estrecha recoloca su precio y su botón (consulta de contenedor en
+  `css/components/product-card.css`).
+- **«Lo más pedido»**: una fila que se desliza de lado, sobre el escaparate de la portada, con los
+  productos que más se han pedido de verdad. Solo aparece cuando hay pedidos suficientes; no se
+  rellena con suposiciones.
+- **«Cómo comprar»**: las instrucciones al pie de la hoja de pedido. Tres pasos numerados (aquí sí
+  son una secuencia) y, a su lado, la zona de entrega, el horario y las formas de pago que el dueño
+  escribe en el panel. Los mismos datos, en pequeño, acompañan a «Mi lista» y a la ficha.
+- **Foto a pantalla completa**: tocar la foto de la ficha la abre sola, sobre fondo oscuro, para
+  ampliarla con dos dedos, la rueda o un doble toque. Es el único sitio donde la foto sale de la
+  hoja: ahí lo que importa es leer la etiqueta.
+
 ## Fotos de producto: dos tratamientos
 
-El recuadro de la foto es **cuadrado (1:1)**. Medida recomendada: **1080 × 1080 px** (mínimo 800 × 800;
-el panel guarda 800 px y una miniatura de 360 px). La tienda mira el borde de cada foto y elige sola:
+El recuadro de la foto es **cuadrado (1:1)**. Medida recomendada: **1600 × 1600 px o más** (mínimo
+800 × 800). El panel guarda tres versiones: 480 px para las tarjetas (nítida en la pantalla de un
+teléfono, que triplica los píxeles), 800 px para la ficha y, si la foto da para ello, 1600 px para
+ampliarla. La tienda mira el borde de cada foto y elige sola:
 
 | La foto… | Tratamiento | Se ve así |
 |---|---|---|
@@ -112,6 +127,22 @@ Reglas del tratamiento a sangre:
    propio ocupan su recuadro entero, como una estampa pegada en la hoja.
 2. La hoja cuadriculada es el lienzo; todo lo demás (tarjetas, botones) es sobrio: borde fino, sin sombras.
 3. El rojo se gasta solo en el margen y en las rebajas; el azul tinta marca lo accionable.
+
+## Gráficos del panel («Estadísticas»)
+
+Los datos son lo único que puede llamar la atención; el resto del gráfico se retira.
+
+- **Un solo color de dato**, el verde de la marca, elegido aparte para cada tema y comprobado
+  contra su fondo: `oklch(0.52 0.14 145)` en claro y `oklch(0.68 0.16 140)` en oscuro (el verde
+  lima de los botones del tema oscuro deslumbra en una superficie grande). Los textos nunca van en
+  ese color: usan los de texto del sitio.
+- **Columnas finas** (24 px como mucho, aunque sobre sitio), con la punta redondeada y la base
+  recta sobre el eje, separadas por al menos 2 px. Las barras horizontales, de 12 px.
+- **Pocas cifras escritas**: sobre la columna más alta y sobre la última; las demás se leen con el
+  eje, al señalarlas (ratón, dedo o flechas del teclado) o en la tabla que acompaña al gráfico.
+- Eje y líneas de referencia finos y continuos, en los grises del sitio; marcas del eje enteras y
+  redondas (no existe «media visita»).
+- Las cifras de cabecera son fichas con número grande, no gráficos: un número solo no necesita ejes.
 
 ## Descartes
 
