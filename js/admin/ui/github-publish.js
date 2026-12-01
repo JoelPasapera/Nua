@@ -17,6 +17,7 @@ import { serializeSettings } from "../../data/store-settings.js";
 import { buildShareCards } from "../media/share-cards.js";
 import { pendingFilesIn } from "../image-store.js";
 import { gitBlobSha } from "../github/git-blob.js";
+import { MONTHLY_BUILDS, budgetLevel, budgetText, daysToNextMonth, monthStart } from "../github/deploy-budget.js";
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
 import { openRepository, publishToGitHub, readSnapshot } from "../github/github-publisher.js";
 import { findOrphans } from "../github/publish-plan.js";
@@ -28,6 +29,8 @@ import { ensureValid } from "./validation-dialog.js";
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
 /** @typedef {import("./save-status.js").SaveStatus} SaveStatus */
+/** @typedef {import("./review-dialog.js").CatalogReview} CatalogReview */
+/** @typedef {import("../github/github-client.js").GitHubClient} GitHubClient */
 
 /**
  * @typedef {Object} GitHubPublish
@@ -61,15 +64,51 @@ function commitMessage(products) {
  * @param {AdminStore} admin
  * @param {Toaster} toast
  * @param {SaveStatus} status
- * @param {{ catalogSha: string | null }} loaded  sha del catálogo con el que se abrió el panel.
+ * @param {{ catalogSha: string | null, client: GitHubClient | null }} loaded
+ *   sha del catálogo con el que se abrió el panel y, si ya había conexión, el cliente con el que se leyó.
+ * @param {CatalogReview} review  Avisa de lo que conviene revisar antes de publicar.
  * @returns {GitHubPublish}
  */
-export function initGitHubPublish(admin, toast, status, loaded) {
+export function initGitHubPublish(admin, toast, status, loaded, review) {
   const button = requireElement("[data-publish]", HTMLButtonElement);
   const info = requireElement("[data-github-info]", HTMLElement);
 
   /** Versión del catálogo que el panel conoce; sirve para detectar ediciones desde otra computadora. */
   let knownCatalogSha = loaded.catalogSha;
+
+  /**
+   * Publicaciones de este mes en la rama principal, y de qué mes es la cuenta.
+   * null mientras no se sabe (sin conexión, o GitHub no respondió): el panel funciona igual.
+   * @type {{ count: number, month: number } | null}
+   */
+  let budget = null;
+
+  /**
+   * Publicaciones de este mes, si se conocen. Una cuenta del mes pasado ya no vale.
+   * @returns {number | null}
+   */
+  function publishedThisMonth() {
+    if (budget === null || budget.month !== monthStart(new Date()).getTime()) {
+      return null;
+    }
+    return budget.count;
+  }
+
+  /**
+   * Pregunta a GitHub cuántas publicaciones van este mes.
+   * @param {GitHubClient} client
+   * @returns {Promise<void>}
+   */
+  async function refreshBudget(client) {
+    const month = monthStart(new Date());
+    try {
+      budget = { count: await client.countCommitsSince(month), month: month.getTime() };
+    } catch {
+      // Es un dato de apoyo: si no se puede leer, simplemente no se muestra.
+      budget = null;
+    }
+    renderInfo();
+  }
 
   function renderInfo() {
     const config = readGitHubConfig();
@@ -80,12 +119,20 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       ]);
       return;
     }
-    replaceChildren(info, [
+    /** @type {Array<HTMLElement | string>} */
+    const parts = [
       "Clave de GitHub guardada en este dispositivo · ",
       el("button", { className: "link-button", text: "Cambiar clave", attrs: { type: "button" }, on: { click: () => void connect() } }),
       " · ",
       el("button", { className: "link-button", text: "Quitar clave", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
-    ]);
+    ];
+    const count = publishedThisMonth();
+    if (count !== null) {
+      // El alojamiento gratuito vuelve a construir la tienda un número limitado de veces al mes.
+      // Va en su propia línea (admin.css), debajo de la de la clave.
+      parts.push(el("span", { className: "admin-save__budget", text: budgetText(count, new Date()), dataset: { level: budgetLevel(count), publishBudget: "" } }));
+    }
+    replaceChildren(info, parts);
   }
 
   /** @returns {Promise<boolean>} true si quedó conectado. */
@@ -130,9 +177,31 @@ export function initGitHubPublish(admin, toast, status, loaded) {
     });
   }
 
+  /**
+   * Si este mes ya se alcanzó el tope de publicaciones del alojamiento, lo dice
+   * antes de gastar otra: el cambio se guardaría, pero puede que no se vea.
+   * @param {GitHubClient} client
+   * @returns {Promise<boolean>}  true si se sigue adelante.
+   */
+  async function confirmIfOverBudget(client) {
+    if (publishedThisMonth() === null) {
+      await refreshBudget(client);
+    }
+    const count = publishedThisMonth();
+    if (count === null || budgetLevel(count) !== "over") {
+      return true;
+    }
+    const days = daysToNextMonth(new Date());
+    return confirmAction({
+      title: "Tope de publicaciones del mes",
+      message: `Este mes ya van ${count} publicaciones, y el plan gratuito de Cloudflare vuelve a construir la tienda hasta ${MONTHLY_BUILDS} veces al mes. Tus cambios se guardarán en GitHub, pero puede que la tienda no los muestre hasta que empiece el mes siguiente (${days === 1 ? "mañana" : `faltan ${days} días`}) o hasta que amplíes el plan en Cloudflare.`,
+      confirmLabel: "Publicar de todos modos",
+    });
+  }
+
   /** @returns {Promise<void>} */
   async function publish() {
-    if (status.isBusy() || !ensureValid(admin)) {
+    if (status.isBusy() || !ensureValid(admin) || !(await review.confirmBeforeSaving("Publicar"))) {
       return;
     }
     let config = readGitHubConfig();
@@ -150,7 +219,7 @@ export function initGitHubPublish(admin, toast, status, loaded) {
       // Primero se lee el repositorio: así se sabe qué tarjetas ya están al día y no se redibujan.
       const { client } = await openRepository(config);
       const snapshot = await readSnapshot(client, (seconds) => status.progress(`GitHub pide una pausa: se reanuda en ${seconds} s…`));
-      if (!(await confirmOverwriteIfChanged(snapshot.files))) {
+      if (!(await confirmOverwriteIfChanged(snapshot.files)) || !(await confirmIfOverBudget(client))) {
         status.finish();
         return;
       }
@@ -194,8 +263,15 @@ export function initGitHubPublish(admin, toast, status, loaded) {
         toast.show(`No había cambios: la tienda ya está al día.${pendingNote}`, { tone: "success" });
         return;
       }
+      // Una publicación más este mes: se cuenta aquí, sin volver a preguntar a GitHub.
+      if (budget !== null && publishedThisMonth() !== null) {
+        budget = { ...budget, count: budget.count + 1 };
+        renderInfo();
+      }
+      const published = publishedThisMonth();
+      const budgetNote = published !== null && budgetLevel(published) !== "ok" ? ` Van ${published} de ${MONTHLY_BUILDS} publicaciones este mes.` : "";
       const cleanup = orphanCount > 0 ? ` Se quitaron ${pluralize(orphanCount, "foto", "fotos")} que ya no se usaban.` : "";
-      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}${pendingNote}`, {
+      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}${budgetNote}${pendingNote}`, {
         tone: "success",
         durationMs: 9000,
         action: { label: "Abrir tienda", onClick: () => window.open(storeUrl(), "_blank", "noopener") },
@@ -208,6 +284,9 @@ export function initGitHubPublish(admin, toast, status, loaded) {
 
   button.addEventListener("click", () => void publish());
   renderInfo();
+  if (loaded.client !== null) {
+    void refreshBudget(loaded.client);
+  }
 
   return {
     isConnected: () => readGitHubConfig() !== null,

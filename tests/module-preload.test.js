@@ -142,7 +142,7 @@ test("la lista se escribe entre sus marcas y se vuelve a leer igual", () => {
 });
 
 test("la lista de módulos de cada página está al día (si falla: «npm run precarga»)", () => {
-  assert.deepEqual(PAGES_WITH_LIST, ["admin.html", "index.html", "libro-de-reclamaciones.html"]);
+  assert.deepEqual(PAGES_WITH_LIST, ["admin.html", "index.html", "libro-de-reclamaciones.html", "privacidad.html"]);
   for (const page of PAGES_WITH_LIST) {
     const html = read(page);
     const entry = entryModuleOf(html);

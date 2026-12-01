@@ -7,7 +7,7 @@
  */
 
 import { buildSitemap } from "../server/sitemap.js";
-import { loadCatalogView } from "../server/site-assets.js";
+import { loadCatalogView, loadStoreSettings, publicOrigin, storeFrom } from "../server/site-assets.js";
 
 /**
  * @param {{ request: Request, env: import("../server/site-assets.js").AssetsEnv }} context
@@ -15,8 +15,9 @@ import { loadCatalogView } from "../server/site-assets.js";
  */
 export async function onRequestGet(context) {
   const origin = new URL(context.request.url).origin;
-  const view = await loadCatalogView(context.env, origin);
-  return new Response(buildSitemap(view, origin), {
+  const [view, settings] = await Promise.all([loadCatalogView(context.env, origin), loadStoreSettings(context.env, origin)]);
+  // Con dominio propio, el mapa lista las direcciones de ese dominio, que son las que Google debe guardar.
+  return new Response(buildSitemap(view, publicOrigin(storeFrom(settings), origin)), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

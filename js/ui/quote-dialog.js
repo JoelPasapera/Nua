@@ -149,8 +149,9 @@ export function createQuoteDialog(options) {
     const file = await generate();
     if (file !== null) {
       download(file);
-      toast.show("Cotización descargada.", { tone: "success" });
+      // Primero se cierra: el aviso sale en «Mi lista», que es lo que queda a la vista.
       closeDialog(dialog);
+      toast.show("Cotización descargada.", { tone: "success" });
     }
   });
 

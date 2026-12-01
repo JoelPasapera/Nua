@@ -24,6 +24,7 @@ import { ensureValid } from "./validation-dialog.js";
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
 /** @typedef {import("./save-status.js").SaveStatus} SaveStatus */
+/** @typedef {import("./review-dialog.js").CatalogReview} CatalogReview */
 
 /**
  * @typedef {Object} LocalSave
@@ -38,9 +39,10 @@ const IMAGES_DIR = "assets/productos";
  * @param {AdminStore} admin
  * @param {Toaster} toast
  * @param {SaveStatus} status
+ * @param {CatalogReview} review  Avisa de lo que conviene revisar antes de guardar.
  * @returns {LocalSave}
  */
-export function initSavePanel(admin, toast, status) {
+export function initSavePanel(admin, toast, status, review) {
   const saveButton = requireElement("[data-save-folder]", HTMLButtonElement);
   const zipButton = requireElement("[data-save-zip]", HTMLButtonElement);
   const folderInfo = requireElement("[data-folder-info]", HTMLElement);
@@ -78,7 +80,7 @@ export function initSavePanel(admin, toast, status) {
    * @returns {Promise<void>}
    */
   async function save(options = {}) {
-    if (status.isBusy() || !ensureValid(admin)) {
+    if (status.isBusy() || !ensureValid(admin) || !(await review.confirmBeforeSaving("Guardar"))) {
       return;
     }
 
@@ -180,7 +182,7 @@ export function initSavePanel(admin, toast, status) {
    * @returns {Promise<void>}
    */
   async function downloadZip() {
-    if (status.isBusy() || !ensureValid(admin)) {
+    if (status.isBusy() || !ensureValid(admin) || !(await review.confirmBeforeSaving("Descargar"))) {
       return;
     }
     status.start("Preparando ZIP…");

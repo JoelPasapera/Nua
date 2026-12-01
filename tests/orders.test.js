@@ -19,6 +19,7 @@ import { priceOrder } from "../server/checkout.js";
 import { guarded } from "../server/http.js";
 import { reconcile } from "../server/orders/reconcile.js";
 import { registerOrder, listOrdersForAdmin, sameItems, updateOrderStatus } from "../server/orders/order-api.js";
+import { PAYER_KEEP_DAYS, TRACE_KEEP_DAYS, countRecentOrders, forgetOldPayers, insertOrder, listOrders } from "../server/orders/order-db.js";
 import { onRequestPost as createCheckout } from "../functions/api/pago/crear.js";
 import { onRequestGet as paymentStatus } from "../functions/api/pago/estado.js";
 import { onRequestPost as webhook, paymentIdFromNotice } from "../functions/api/pago/webhook.js";
@@ -509,4 +510,48 @@ test("un fallo inesperado en una ruta responde JSON, no la página de error de C
   assert.equal(response.status, 500);
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.deepEqual(await response.json(), { error: "No se pudo." });
+});
+
+/* ---------------- Lo que deja de hacer falta, se suelta ---------------- */
+
+test("la huella de quien hizo el pedido se borra a los pocos días; el pedido queda", async () => {
+  const db = fakeD1();
+  const day = (/** @type {number} */ offset) => new Date(Date.UTC(2026, 10, 1 + offset, 15));
+  /** @param {string} reference */
+  const order = (reference) => ({ reference, channel: /** @type {const} */ ("whatsapp"), status: /** @type {const} */ ("nuevo"), items: [], totalCents: 1000, payerName: "" });
+  /** @param {string} reference */
+  const trace = async (reference) => (await db.prepare("SELECT client_key FROM pedidos WHERE reference = ?").bind(reference).first())?.client_key;
+
+  await insertOrder(db, order("NUA-AAA222"), "huella-del-dia-1", day(0));
+  await insertOrder(db, order("NUA-BBB333"), "huella-del-dia-2", day(1));
+  // Al día siguiente todavía sirven para el límite por hora.
+  assert.equal(await trace("NUA-AAA222"), "huella-del-dia-1");
+  assert.equal(await countRecentOrders(db, "huella-del-dia-2", day(0)), 1);
+
+  // Un pedido nuevo, pasados más de TRACE_KEEP_DAYS, limpia las huellas viejas.
+  await insertOrder(db, order("NUA-CCC444"), "huella-del-dia-4", day(TRACE_KEEP_DAYS + 2));
+  assert.equal(await trace("NUA-AAA222"), "");
+  assert.equal(await trace("NUA-BBB333"), "");
+  assert.equal(await trace("NUA-CCC444"), "huella-del-dia-4");
+  assert.equal((await listOrders(db, 10)).length, 3, "los pedidos siguen todos ahí");
+});
+
+test("el nombre del Yape se borra del pedido pasado el plazo de reclamos", async () => {
+  const db = fakeD1();
+  const now = new Date(Date.UTC(2026, 11, 1, 15));
+  const daysAgo = (/** @type {number} */ days) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  /**
+   * @param {string} reference
+   * @param {string} payerName
+   */
+  const yape = (reference, payerName) => ({ reference, channel: /** @type {const} */ ("yape"), status: /** @type {const} */ ("nuevo"), items: [], totalCents: 2500, payerName });
+
+  await insertOrder(db, yape("NUA-VVV222", "Ana Torres"), "k1", daysAgo(PAYER_KEEP_DAYS + 3));
+  await insertOrder(db, yape("NUA-NNN333", "Luis Rojas"), "k2", daysAgo(PAYER_KEEP_DAYS - 3));
+  await forgetOldPayers(db, now);
+
+  const byReference = new Map((await listOrders(db, 10)).map((item) => [item.reference, item]));
+  assert.equal(byReference.get("NUA-VVV222")?.payerName, "", "el antiguo ya no dice de quién era");
+  assert.equal(byReference.get("NUA-VVV222")?.totalCents, 2500, "pero conserva lo que se pidió");
+  assert.equal(byReference.get("NUA-NNN333")?.payerName, "Luis Rojas", "el reciente sigue igual");
 });

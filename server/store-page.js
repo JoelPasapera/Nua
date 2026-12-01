@@ -335,6 +335,11 @@ export function buildHomePage(template, view, origin, contact, store) {
     image: storeImage(origin, `${STORE_NAME}, productos de aseo personal`),
     jsonLd: [storeStructuredData(origin, contact), websiteStructuredData(origin), itemListStructuredData(origin, page.items, page.total)],
   };
+  // Google Search Console busca su etiqueta en la portada para comprobar de quién es la tienda.
+  const verification = store === undefined ? "" : store.site.googleVerification;
+  if (verification !== "") {
+    meta.extraHead = `<meta name="google-site-verification" content="${escapeHtml(verification)}">`;
+  }
   return renderPage(template, meta, { heading: null, lead: null, products: page.items, total: page.total, categoryId: "" }, view, false, store);
 }
 

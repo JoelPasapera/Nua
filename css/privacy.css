@@ -1,0 +1,86 @@
+/* Política de privacidad: un documento para leer, con el mismo marco que el Libro de Reclamaciones. */
+@layer components {
+  .policy__updated {
+    margin-block-start: var(--space-3xs);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  /* Lo esencial, antes del detalle. */
+  .policy__summary {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-s);
+    border: var(--border-hairline);
+    border-inline-start: 4px solid var(--color-accent);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .policy__section {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .policy__section > h2 {
+    font-size: var(--step-1);
+  }
+
+  .policy__section > h3 {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step-0);
+  }
+
+  .policy__list {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 65ch;
+    padding-inline-start: 1.2rem;
+    list-style: disc;
+  }
+
+  /* Plazos: qué dato y cuánto dura, en dos columnas cuando hay sitio. */
+  .policy__terms {
+    display: grid;
+    max-inline-size: 65ch;
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .policy__terms > div {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) 1fr;
+    gap: var(--space-3xs) var(--space-s);
+    padding: var(--space-2xs) var(--space-s);
+    border-block-end: var(--border-hairline);
+  }
+
+  .policy__terms > div:last-child {
+    border-block-end: 0;
+  }
+
+  .policy__terms dt {
+    font-weight: 700;
+  }
+
+  .policy__back {
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-hairline);
+    font-size: var(--step--1);
+  }
+
+  @media (width < 34rem) {
+    .policy__terms > div {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .complaints-header .link-button,
+    .policy__back,
+    .skip-link {
+      display: none;
+    }
+  }
+}

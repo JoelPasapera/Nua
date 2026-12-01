@@ -8,13 +8,18 @@
  * - Va dentro de un <dialog> modal: el resto del panel queda inerte mientras
  *   dura, y Esc lo cierra de forma nativa.
  * - El foco es un recuadro con una sombra enorme que oscurece todo lo demás.
+ * - Antes de señalar algo lo deja a la vista y recorta el foco a lo que se ve:
+ *   la lista de productos es más alta que la barra que la contiene, y ni la
+ *   cabecera ni el buscador, que se quedan fijos, deben quedar bajo el foco.
  * - Se abre solo la primera vez (marca en localStorage) y se repite con el botón
  *   «Tutorial».
  */
 
 import { el, requireElement } from "../../lib/dom.js";
+import { bringIntoView, visiblePart } from "../../lib/viewing-area.js";
 import { TOUR_STEPS } from "../tour/tour-steps.js";
 import { padRect, placeCard } from "../tour/tour-position.js";
+import { findPinnedPieces } from "./pinned-heights.js";
 
 /** @typedef {import("../tour/tour-steps.js").TourStep} TourStep */
 /** @typedef {import("../tour/tour-position.js").Rect} Rect */
@@ -66,21 +71,6 @@ function resolveSteps(steps) {
 }
 
 /**
- * Rectángulo de un elemento recortado a la ventana (un elemento muy alto, como la
- * lista de productos, no debe dejar el foco fuera de la pantalla).
- * @param {HTMLElement} element
- * @returns {Rect}
- */
-function visibleRect(element) {
-  const rect = element.getBoundingClientRect();
-  const top = Math.max(rect.top, 0);
-  const left = Math.max(rect.left, 0);
-  const bottom = Math.min(rect.bottom, window.innerHeight);
-  const right = Math.min(rect.right, window.innerWidth);
-  return { top, left, width: Math.max(right - left, 0), height: Math.max(bottom - top, 0) };
-}
-
-/**
  * Lee la marca de «tutorial visto» (localStorage puede fallar en modo privado).
  * @returns {boolean}
  */
@@ -113,6 +103,8 @@ export function startTour() {
   if (steps.length === 0) {
     return;
   }
+  // La cabecera y el buscador se pintan encima del contenido: el foco evita lo que tapan.
+  const pinnedPieces = findPinnedPieces();
   let index = 0;
 
   const spotlight = el("div", { className: "tour__spotlight", attrs: { "aria-hidden": "true" } });
@@ -143,7 +135,7 @@ export function startTour() {
     /** @type {Rect | null} */
     let target = null;
     if (current.element !== null) {
-      target = padRect(visibleRect(current.element), SPOTLIGHT_PAD);
+      target = padRect(visiblePart(current.element, pinnedPieces), SPOTLIGHT_PAD);
       spotlight.hidden = false;
       spotlight.style.setProperty("--tour-top", `${target.top}px`);
       spotlight.style.setProperty("--tour-left", `${target.left}px`);
@@ -175,7 +167,9 @@ export function startTour() {
     next.textContent = isLast ? "Terminar" : "Siguiente";
     skip.hidden = isLast;
 
-    current.element?.scrollIntoView({ block: "center", inline: "nearest" });
+    if (current.element !== null) {
+      bringIntoView(current.element);
+    }
     layout();
     next.focus();
   }

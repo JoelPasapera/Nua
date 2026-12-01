@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { base64ToText, bytesToBase64, gitBlobSha } from "../js/admin/github/git-blob.js";
 import { findOrphans, planPublish } from "../js/admin/github/publish-plan.js";
 import { GitHubError, createGitHubClient, rateLimitWait } from "../js/admin/github/github-client.js";
+import { MONTHLY_BUILDS, budgetLevel, budgetText, daysToNextMonth, monthStart, totalFromLink } from "../js/admin/github/deploy-budget.js";
 import { friendlyError } from "../js/admin/ui/github-connect-dialog.js";
 
 /**
@@ -206,4 +207,67 @@ test("el cliente de GitHub reintenta cortes de red y errores 5xx, pero no una fa
   const offline = scriptedClient([new TypeError("network")]);
   await assert.rejects(offline.client.request("", { onWait: () => {} }), (error) => error instanceof GitHubError && error.status === 0);
   assert.equal(offline.calls(), 4);
+});
+
+/* ---------------------- Publicaciones del mes ---------------------- */
+
+test("el total de una lista pedida de uno en uno sale de la cabecera Link", () => {
+  const link = '<https://api.github.com/repositories/1/commits?sha=main&since=2026-12-01&per_page=1&page=2>; rel="next", <https://api.github.com/repositories/1/commits?sha=main&since=2026-12-01&per_page=1&page=37>; rel="last"';
+  assert.equal(totalFromLink(link, 1), 37);
+  // Sin cabecera solo hay una página: el total es lo que trajo (ninguno o uno).
+  assert.equal(totalFromLink(null, 0), 0);
+  assert.equal(totalFromLink(null, 1), 1);
+  // Una cabecera sin «last» (o que no se entiende) no se inventa un total.
+  assert.equal(totalFromLink('<https://api.github.com/x?page=2>; rel="prev"', 1), 1);
+  assert.equal(totalFromLink("", 0), 0);
+});
+
+test("el mes se cuenta en UTC, del día 1 al último", () => {
+  assert.equal(monthStart(new Date("2026-12-01T09:19:00Z")).toISOString(), "2026-12-01T00:00:00.000Z");
+  assert.equal(monthStart(new Date("2026-11-30T23:59:59Z")).toISOString(), "2026-11-01T00:00:00.000Z");
+  assert.equal(daysToNextMonth(new Date("2026-12-01T00:00:00Z")), 31);
+  assert.equal(daysToNextMonth(new Date("2026-12-31T22:00:00Z")), 1);
+  // Diciembre → enero cambia de año.
+  assert.equal(daysToNextMonth(new Date("2026-12-30T12:00:00Z")), 2);
+});
+
+test("el contador avisa al acercarse al tope y al alcanzarlo", () => {
+  const now = new Date("2026-12-20T12:00:00Z");
+  assert.equal(MONTHLY_BUILDS, 500);
+  assert.equal(budgetLevel(0), "ok");
+  assert.equal(budgetLevel(399), "ok");
+  assert.equal(budgetLevel(400), "near");
+  assert.equal(budgetLevel(499), "near");
+  assert.equal(budgetLevel(500), "over");
+  assert.equal(budgetLevel(640), "over");
+
+  assert.equal(budgetText(37, now), "Publicaciones este mes: 37 de 500.");
+  assert.match(budgetText(412, now), /^Publicaciones este mes: 412 de 500\. Junta varios cambios en cada publicación: el contador vuelve a cero en 12 días\.$/);
+  assert.match(budgetText(500, now), /Cloudflare puede dejar de actualizar la tienda hasta el mes que viene/);
+  assert.match(budgetText(500, new Date("2026-12-31T12:00:00Z")), /mañana vuelve a cero/);
+});
+
+test("contar los commits del mes cuesta una sola petición pequeña", async () => {
+  /** @type {string[]} */
+  const urls = [];
+  /** @param {Response} reply */
+  const clientFor = (reply) => createGitHubClient({ owner: "JoelPasapera", repo: "Nua", token: "ghp_x", branch: "main" }, {
+    fetcher: /** @type {typeof fetch} */ (async (input) => {
+      urls.push(String(input));
+      return reply;
+    }),
+    sleep: async () => {},
+    now: () => 0,
+  });
+
+  const since = new Date("2026-12-01T00:00:00Z");
+  const many = new Response(JSON.stringify([{ sha: "a" }]), { headers: { link: '<https://api.github.com/x?page=2>; rel="next", <https://api.github.com/x?page=39>; rel="last"' } });
+  assert.equal(await clientFor(many).countCommitsSince(since), 39);
+  assert.equal(urls.length, 1);
+  const url = new URL(urls[0]);
+  assert.equal(url.pathname, "/repos/JoelPasapera/Nua/commits");
+  assert.deepEqual([url.searchParams.get("sha"), url.searchParams.get("since"), url.searchParams.get("per_page")], ["main", "2026-12-01T00:00:00.000Z", "1"]);
+
+  assert.equal(await clientFor(new Response("[]")).countCommitsSince(since), 0);
+  assert.equal(await clientFor(new Response(JSON.stringify([{ sha: "a" }]))).countCommitsSince(since), 1);
 });

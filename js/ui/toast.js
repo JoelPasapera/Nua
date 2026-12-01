@@ -25,6 +25,9 @@ import { el, requireElement } from "../lib/dom.js";
 const MAX_VISIBLE = 3;
 const DEFAULT_DURATION_MS = 4200;
 
+/** Tiempo mínimo que un aviso sigue a la vista después de que el cursor o el foco lo dejan. */
+const GRACE_AFTER_LEAVING_MS = 1800;
+
 /**
  * @returns {Toaster}
  */
@@ -38,7 +41,8 @@ export function initToaster() {
    * @returns {HTMLElement}
    */
   function currentRegion() {
-    const openDialogs = [...document.querySelectorAll("dialog[open]")];
+    // Un diálogo que ya se está cerrando no cuenta: el aviso se iría con él.
+    const openDialogs = [...document.querySelectorAll('dialog[open]:not([data-closing="true"])')];
     const top = openDialogs[openDialogs.length - 1];
     if (!(top instanceof HTMLDialogElement)) {
       return pageRegion;
@@ -101,12 +105,24 @@ export function initToaster() {
     }
 
     // El temporizador se pausa mientras el cursor o el foco están en el aviso.
-    let timer = setTimeout(() => dismiss(toast), options.durationMs ?? DEFAULT_DURATION_MS);
-    const pause = () => clearTimeout(timer);
+    /** Momento en que el aviso debe retirarse. */
+    let deadline = Date.now() + (options.durationMs ?? DEFAULT_DURATION_MS);
+    /** Tiempo que le quedaba al pausarlo. */
+    let remaining = 0;
+    let timer = setTimeout(() => dismiss(toast), deadline - Date.now());
+    const pause = () => {
+      clearTimeout(timer);
+      remaining = Math.max(deadline - Date.now(), 0);
+    };
     const resume = () => {
       // Se cancela el anterior: el cursor y el foco pueden «reanudar» a la vez y dejar dos temporizadores.
       clearTimeout(timer);
-      timer = setTimeout(() => dismiss(toast), 1800);
+      // Al reanudar sigue con el tiempo que le quedaba, nunca con menos: un aviso que
+      // aparece justo debajo del cursor no debe irse en cuanto el cursor se aparta
+      // (con él se iría su botón «Deshacer»).
+      const wait = Math.max(remaining, GRACE_AFTER_LEAVING_MS);
+      deadline = Date.now() + wait;
+      timer = setTimeout(() => dismiss(toast), wait);
     };
     toast.addEventListener("pointerenter", pause);
     toast.addEventListener("pointerleave", resume);

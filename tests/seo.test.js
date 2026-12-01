@@ -24,6 +24,8 @@ import { CONTENT_SECURITY_POLICY } from "../server/security-headers.js";
 import { onRequestGet as productFunction } from "../functions/p/[slug].js";
 import { onRequestGet as categoryFunction } from "../functions/c/[id].js";
 import { onRequestGet as homeFunction } from "../functions/index.js";
+import { onRequestGet as sitemapFunction } from "../functions/sitemap.xml.js";
+import { onRequestGet as robotsFunction } from "../functions/robots.txt.js";
 import { categoryPagePath, parseHash, pathToHash, productPath } from "../js/core/router.js";
 import { decodeUriPart } from "../js/lib/uri.js";
 import { categoryLead, joinSpanish } from "../js/domain/seo-text.js";
@@ -83,6 +85,10 @@ test("index.html tiene todas las marcas que rellena el servidor", () => {
   assert.match(TEMPLATE, /<ul[^>]*\sdata-active-chips hidden>/, "sin filtros, la lista de fichas no ocupa sitio");
   // Enlace permanente al Libro de Reclamaciones (Ley 32495).
   assert.match(TEMPLATE, /href="libro-de-reclamaciones"/);
+  // Y a la política de privacidad (deber de informar, Ley 29733).
+  assert.match(TEMPLATE, /href="privacidad"/);
+  // La nota sobre fotos de ejemplo no se ve hasta saber que queda alguna.
+  assert.match(TEMPLATE, /<p[^>]*\shidden data-sample-credits>/);
 });
 
 test("replaceBetween sustituye entre marcas y tolera marcas ausentes", () => {
@@ -285,6 +291,7 @@ test("el mapa del sitio lista portada, categorías con productos, productos con 
   assert.equal(xml.includes("/c/vacia"), false);
   assert.match(xml, /<loc>https:\/\/nua\.pages\.dev\/p\/jabon-cafe<\/loc><priority>0\.6<\/priority><image:image><image:loc>https:\/\/nua\.pages\.dev\/assets\/productos\/jabon-cafe\/a\.webp<\/image:loc>/);
   assert.match(xml, /libro-de-reclamaciones/);
+  assert.match(xml, /<loc>https:\/\/nua\.pages\.dev\/privacidad<\/loc>/);
 });
 
 test("rutas públicas y rutas internas coinciden", () => {
@@ -350,7 +357,58 @@ test("las funciones responden la página o redirigen a la portada", async () => 
   assert.match(await category.text(), /<title>Toallas en Lima \| Núa<\/title>/);
 
   const home = await homeFunction({ request: new Request(`${ORIGIN}/`), env, next: async () => new Response("fallback") });
-  assert.match(await home.text(), /"@type":"OnlineStore"/);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /"@type":"OnlineStore"/);
+  // Sin dominio propio ni código de Google, la tienda se presenta con la dirección de la visita y sin etiqueta de verificación.
+  assert.match(homeHtml, /<link rel="canonical" href="https:\/\/nua\.pages\.dev\/">/);
+  assert.equal(homeHtml.includes("google-site-verification"), false);
+});
+
+test("con dominio propio y código de Google, las páginas se presentan con esa dirección", async () => {
+  const code = "AbC123_def-456ghiJKL789mnoPQR012stuVWX345yz";
+  /** @type {string[]} */
+  const asked = [];
+  const env = {
+    ASSETS: {
+      fetch: async (/** @type {URL} */ url) => {
+        asked.push(String(url));
+        const path = new URL(url).pathname;
+        if (path === "/") {
+          return new Response(TEMPLATE);
+        }
+        if (path === "/data/catalogo.json") {
+          return new Response(JSON.stringify(CATALOG));
+        }
+        return new Response(JSON.stringify({ whatsapp: "51916669004", site: { url: "https://nua.pe/", googleVerification: `<meta name="google-site-verification" content="${code}" />` } }));
+      },
+    },
+  };
+
+  // La visita llega por la dirección de Cloudflare; lo que se escribe en la página es el dominio propio.
+  const home = await (await homeFunction({ request: new Request(`${ORIGIN}/`), env, next: async () => new Response("fallback") })).text();
+  assert.match(home, /<link rel="canonical" href="https:\/\/nua\.pe\/">/);
+  assert.match(home, /<meta property="og:url" content="https:\/\/nua\.pe\/">/);
+  assert.match(home, /<meta property="og:image" content="https:\/\/nua\.pe\/assets\/img\/compartir-tienda\.jpg">/);
+  assert.match(home, new RegExp(`<meta name="google-site-verification" content="${code}">`));
+  assert.equal(home.includes("nua.pages.dev"), false, "en la portada no queda ninguna dirección de Cloudflare");
+
+  const product = await (await productFunction({ request: new Request(`${ORIGIN}/p/jabon-cafe`), env, params: { slug: "jabon-cafe" } })).text();
+  assert.match(product, /<link rel="canonical" href="https:\/\/nua\.pe\/p\/jabon-cafe">/);
+  assert.equal(product.includes("google-site-verification"), false, "la etiqueta de Google va solo en la portada");
+
+  const category = await (await categoryFunction({ request: new Request(`${ORIGIN}/c/toallas`), env, params: { id: "toallas" } })).text();
+  assert.match(category, /<link rel="canonical" href="https:\/\/nua\.pe\/c\/toallas">/);
+
+  const sitemap = await (await sitemapFunction({ request: new Request(`${ORIGIN}/sitemap.xml`), env })).text();
+  assert.match(sitemap, /<loc>https:\/\/nua\.pe\/p\/jabon-cafe<\/loc>/);
+  assert.equal(sitemap.includes("nua.pages.dev"), false);
+
+  const robots = await (await robotsFunction({ request: new Request(`${ORIGIN}/robots.txt`), env })).text();
+  assert.match(robots, /^Sitemap: https:\/\/nua\.pe\/sitemap\.xml$/m);
+  assert.match(robots, /^Disallow: \/admin$/m);
+
+  // Los archivos se siguen leyendo de donde llegó la visita: el dominio propio podría no estar listo todavía.
+  assert.ok(asked.every((url) => url.startsWith(ORIGIN)), asked.join(", "));
 });
 
 test("una dirección mal formada no rompe el enrutador ni el servidor", async () => {

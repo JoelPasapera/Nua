@@ -17,22 +17,56 @@
     background: var(--color-surface);
   }
 
+  /* --admin-header-height y --admin-find-height: el alto real de la cabecera y del bloque
+     del buscador, que mide js/admin/ui/pinned-heights.js (cambian con el ancho de la ventana
+     y con lo que muestren). Los valores de respaldo valen mientras carga el JavaScript. */
+
+  /* Lo que el navegador desplaza hasta dejarlo a la vista (un campo al tabular, un paso del
+     tutorial) no debe quedar debajo de la cabecera fija, que aquí es más alta que la de la
+     tienda. Esta hoja solo se carga en el panel. */
+  html {
+    scroll-padding-block-start: calc(var(--admin-header-height, 6.75rem) + var(--space-s));
+  }
+
   .admin {
     display: grid;
     grid-template-columns: minmax(16rem, 22rem) 1fr;
-    min-block-size: calc(100dvh - 5rem);
+    min-block-size: calc(100dvh - var(--admin-header-height, 6.75rem));
   }
 
+  /* La barra lateral se desplaza entera: las herramientas se van hacia arriba y la lista de
+     productos ocupa todo el alto. Si la lista tuviera su propio desplazamiento, en un portátil
+     bajo quedaría reducida a dos productos entre las herramientas y el pie. */
   .admin-list {
     position: sticky;
-    inset-block-start: 5.5rem;
+    inset-block-start: var(--admin-header-height, 6.75rem);
     align-self: start;
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
-    max-block-size: calc(100dvh - 5.5rem);
+    max-block-size: calc(100dvh - var(--admin-header-height, 6.75rem));
     padding: var(--space-s);
     border-inline-end: var(--border-hairline);
+    background: var(--color-surface-sunken);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Dentro de la barra pasa lo mismo que con la cabecera: el bloque del buscador tapa su
+       franja de arriba, y un producto al que se llega tabulando no debe quedar debajo. */
+    scroll-padding-block-start: calc(var(--admin-find-height, 8.75rem) + var(--space-2xs));
+  }
+
+  /* Buscar, contar y seleccionar: se quedan arriba mientras se recorre la lista. */
+  .admin-list__find {
+    position: sticky;
+    /* El punto de anclaje cuenta desde dentro del relleno de la barra: con el valor negativo
+       queda a ras de su borde, y su propio relleno le da el aire. */
+    inset-block-start: calc(-1 * var(--space-s));
+    z-index: 1;
+    flex: none;
+    display: grid;
+    gap: var(--space-2xs);
+    margin-inline: calc(-1 * var(--space-s));
+    padding: var(--space-2xs) var(--space-s);
     background: var(--color-surface-sunken);
   }
 
@@ -43,6 +77,10 @@
 
   @media (width < 56rem) {
     /* En pantallas pequeñas la cabecera no se queda fija: ocuparía media pantalla. */
+    html {
+      scroll-padding-block-start: var(--space-s);
+    }
+
     .admin-header {
       position: static;
     }
@@ -56,10 +94,18 @@
       max-block-size: none;
       border-inline-end: 0;
       border-block-end: var(--border-hairline);
+      overflow-y: visible;
+    }
+
+    /* Aquí la página entera se desplaza: la lista vuelve a tener su propio recorrido, corto,
+       para que el editor quede a mano debajo. */
+    .admin-list__find {
+      position: static;
     }
 
     .admin-list__items {
       max-block-size: 18rem;
+      overflow-y: auto;
     }
 
     .admin-editor {
@@ -128,10 +174,22 @@
     justify-self: end;
     font-size: var(--step--2);
     color: var(--color-text-muted);
+    text-align: end;
   }
 
   .admin-save__folder:empty {
     display: none;
+  }
+
+  /* Publicaciones del mes, en su propia línea: discreto mientras hay margen; cerca del
+     tope cambia el texto y el peso, no solo el color. */
+  .admin-save__budget {
+    display: block;
+  }
+
+  .admin-save__budget:is([data-level="near"], [data-level="over"]) {
+    color: var(--color-warning);
+    font-weight: 700;
   }
 
   /* Menú «Otras formas de guardar»: secundario, para no competir con Publicar. */
@@ -254,6 +312,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3xs);
+  }
+
+  /* Con un número impar de herramientas, la última ocupa la fila entera en vez de dejar un hueco. */
+  .admin-list__tools-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .admin-help__tour {
@@ -824,6 +887,7 @@
     .admin-save__folder {
       justify-content: flex-start;
       justify-self: start;
+      text-align: start;
     }
 
     .admin-brand__tag {
@@ -866,14 +930,58 @@
     gap: var(--space-2xs);
   }
 
+  .admin-list__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-2xs);
+  }
+
   .admin-list__count {
     font-size: var(--step--2);
     color: var(--color-text-muted);
   }
 
+  /* ---- Selección múltiple: barra con la cuenta, los atajos y las acciones ---- */
+  .admin-select {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .admin-select[hidden] {
+    display: none;
+  }
+
+  .admin-select__count {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .admin-select__picks,
+  .admin-select__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-xs);
+  }
+
+  .admin-select__picks [hidden] {
+    display: none;
+  }
+
+  /* Un atajo que ahora no hace nada (p. ej. «Ninguno» sin nada marcado) se atenúa. */
+  .admin-select .link-button:disabled {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    cursor: default;
+  }
+
   .admin-list__items {
-    flex: 1;
-    overflow-y: auto;
+    flex: none;
     display: grid;
     align-content: start;
     gap: 0.25rem;
@@ -896,6 +1004,30 @@
 
   .admin-item:hover {
     background: var(--color-surface);
+  }
+
+  /* Seleccionando varios: la casilla va delante y la fila entera la marca. */
+  .admin-item--pick {
+    grid-template-columns: auto 3.25rem 1fr auto;
+    cursor: pointer;
+    /* Mayús + clic marca un tramo: no debe, además, seleccionar el texto de las filas. */
+    user-select: none;
+  }
+
+  .admin-item--pick:has(.admin-item__check:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  .admin-item--pick:has(.admin-item__check:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  .admin-item__check {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    accent-color: var(--color-accent);
   }
 
   .admin-item[aria-current="true"] {
@@ -1402,5 +1534,262 @@
 
   .issues__link:hover {
     color: var(--color-accent);
+  }
+
+  /* ---- Fotos en lote: muchas fotos a la vez, cada una a su producto ---- */
+
+  /* El diálogo nunca pasa del alto de la pantalla: lo que se desplaza es la lista, y los
+     botones quedan siempre a la vista. Solo abierto, para no anular el display: none de cerrado. */
+  .photo-batch[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .photo-batch > form {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .photo-batch > form > * {
+    flex: none;
+  }
+
+  .photo-batch__summary {
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+
+  .photo-batch__summary:empty {
+    display: none;
+  }
+
+  .photo-batch__drop[data-compact="true"] > .photo-batch__help {
+    display: none;
+  }
+
+  .photo-batch__thumb[data-unreadable] {
+    visibility: hidden;
+  }
+
+  .photo-batch__drop {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+    padding: var(--space-s);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-m);
+  }
+
+  .photo-batch[data-dragging] .photo-batch__drop {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 8%, transparent);
+  }
+
+  .photo-batch__drop-title {
+    font-weight: 700;
+  }
+
+  .photo-batch__help {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .photo-batch > form > .photo-batch__list {
+    display: grid;
+    align-content: start;
+    flex: 0 1 auto;
+    min-block-size: 5rem;
+    max-block-size: 24rem;
+    overflow-y: auto;
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+  }
+
+  .photo-batch > form > .photo-batch__list:empty {
+    display: none;
+  }
+
+  .photo-batch__row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 14rem);
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-2xs);
+    border-block-end: var(--border-hairline);
+  }
+
+  .photo-batch__row:last-child {
+    border-block-end: 0;
+  }
+
+  .photo-batch__thumb {
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: var(--radius-s);
+    object-fit: cover;
+    background: var(--color-surface-sunken);
+  }
+
+  .photo-batch__file {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .photo-batch__name {
+    overflow: hidden;
+    font-size: var(--step--1);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .photo-batch__reason {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+
+  /* Lo que pide una decisión se distingue por el texto y por el peso, no solo por el color. */
+  .photo-batch__row:is([data-reason="none"], [data-reason="similar"]) .photo-batch__reason {
+    color: var(--color-warning);
+    font-weight: 700;
+  }
+
+  .photo-batch__select {
+    min-inline-size: 0;
+    font-size: var(--step--1);
+  }
+
+  .photo-batch__options[hidden] {
+    display: none;
+  }
+
+  .photo-batch__check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .photo-batch__check > input {
+    flex: none;
+    margin-block-start: 0.2em;
+    accent-color: var(--color-accent);
+  }
+
+  .photo-batch__progress {
+    inline-size: 100%;
+    accent-color: var(--color-accent);
+  }
+
+  .photo-batch__progress[hidden] {
+    display: none;
+  }
+
+  @media (width < 34rem) {
+    /* En el teléfono, el selector baja a su propia fila. */
+    .photo-batch__row {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+
+    .photo-batch__select {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---- Revisión del catálogo: lo que conviene arreglar y no impide publicar ---- */
+
+  /* Enlace «N cosas por revisar», sobre la lista. El punto lo distingue sin depender del color. */
+  .admin-review-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: 0.25em 0;
+    border: 0;
+    background: none;
+    color: var(--color-warning);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .admin-review-link[hidden] {
+    display: none;
+  }
+
+  .admin-review-link::before {
+    content: "";
+    flex: none;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .review__intro,
+  .review__why,
+  .review__rest {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  /* Con muchos avisos se desplaza la lista, no el diálogo: los botones quedan a la vista. */
+  .review__groups {
+    display: grid;
+    gap: var(--space-s);
+    max-block-size: min(60vh, 32rem);
+    overflow-y: auto;
+    padding-inline-end: var(--space-3xs);
+  }
+
+  .review__group {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--border-hairline);
+  }
+
+  .review__group:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .review__title {
+    font-size: var(--step-0);
+  }
+
+  .review__general {
+    font-size: var(--step--1);
+  }
+
+  /* Avisos del producto abierto, al principio de su formulario. */
+  .product-notes {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-warning);
+    border-inline-start-width: 4px;
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    font-size: var(--step--1);
+  }
+
+  .product-notes[hidden] {
+    display: none;
+  }
+
+  .product-notes__title {
+    font-weight: 700;
+  }
+
+  .product-notes__list {
+    display: grid;
+    gap: 0.3rem;
+    padding-inline-start: 1.1rem;
+    list-style: disc;
   }
 }

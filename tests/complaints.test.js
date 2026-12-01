@@ -15,6 +15,7 @@ import { complaintNumber, complaintText, parseAmount, responseDueDate, validateC
 import { buildMessage, dotStuff, encodeHeader, isSafeAddress, mailboxHeader } from "../server/mail/mime.js";
 import { sendOverStream, SmtpError } from "../server/mail/smtp-client.js";
 import { createComplaint, listForAdmin, respondComplaint } from "../server/complaints/complaint-api.js";
+import { TRACE_KEEP_DAYS, countRecent, insertComplaint, listComplaints } from "../server/complaints/complaint-db.js";
 import { bearerToken } from "../server/admin-auth.js";
 import { deadlineStatus } from "../js/admin/ui/complaints-dialog.js";
 
@@ -315,4 +316,28 @@ test("bearerToken solo acepta una clave con forma de clave", () => {
   assert.equal(bearerToken(new Request("https://x", { headers: { Authorization: "Bearer ghp_abcdefghijklmnopqrstu" } })), "ghp_abcdefghijklmnopqrstu");
   assert.equal(bearerToken(new Request("https://x", { headers: { Authorization: "Basic abc" } })), null);
   assert.equal(bearerToken(new Request("https://x")), null);
+});
+
+test("la huella de quien envió la hoja se borra a los pocos días; la hoja se conserva entera", async () => {
+  const db = fakeD1();
+  const day = (/** @type {number} */ offset) => new Date(Date.UTC(2026, 10, 2 + offset, 15));
+  const input = validateComplaint(VALID).value;
+  assert.ok(input !== null);
+  /** @param {number} id */
+  const trace = async (id) => (await db.prepare("SELECT client_key FROM hojas WHERE id = ?").bind(id).first())?.client_key;
+
+  const first = await insertComplaint(db, input, "huella-1", day(0));
+  assert.match(first.number, /^000001-2026$/);
+  assert.equal(await trace(first.id), "huella-1");
+  assert.equal(await countRecent(db, "huella-1", day(-1)), 1, "ese día aún sirve para frenar envíos en masa");
+
+  const later = await insertComplaint(db, input, "huella-2", day(TRACE_KEEP_DAYS + 2));
+  assert.equal(await trace(first.id), "", "la huella antigua ya no está");
+  assert.equal(await trace(later.id), "huella-2");
+
+  // Los datos de la hoja no se tocan: el reglamento del Libro obliga a conservarlos.
+  const [newest, oldest] = await listComplaints(db, 10);
+  assert.equal(oldest.consumerName, input.consumerName);
+  assert.equal(oldest.docNumber, input.docNumber);
+  assert.equal(newest.number, "000002-2026");
 });

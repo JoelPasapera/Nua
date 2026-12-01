@@ -1,8 +1,9 @@
 # Guía del panel de Núa
 
-Cómo manejar la tienda día a día desde el panel (`/admin`): productos, fotos, precios, ofertas,
-Excel, catálogo PDF, WhatsApp, Yape, cobro en línea, pedidos, stock y estadísticas. Para la parte
-técnica, ver el [README](../README.md).
+Cómo manejar la tienda día a día desde el panel (`/admin`): productos, fotos (de una en una o en
+lote), precios, ofertas, Excel, catálogo PDF, WhatsApp, Yape, cobro en línea, pedidos, stock,
+estadísticas, Google, dominio propio y política de privacidad. Para la parte técnica, ver el
+[README](../README.md).
 
 ## Panel de productos
 
@@ -73,6 +74,29 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
   te lo dice («Cambiaste algo mientras se publicaba») y deja el aviso de cambios sin publicar.
 - Para **deshacer** una publicación: en GitHub abre el commit y usa *Revert*, o edita y vuelve a publicar.
 
+### Cuántas veces puedes publicar al mes
+
+Cada publicación hace que Cloudflare vuelva a construir la tienda, y su plan gratuito lo hace
+**hasta 500 veces al mes**. Parece mucho, pero publicando tras cada cambio pequeño se gasta rápido:
+con unas quince publicaciones al día ya no alcanza para el mes.
+
+Debajo del botón **Publicar en la tienda** el panel muestra la cuenta: «Publicaciones este mes:
+37 de 500». La saca del historial de GitHub (cada publicación es un commit).
+
+- **Con margen**, es solo un dato.
+- **Desde 400**, el texto cambia de color y te recuerda juntar varios cambios en cada publicación.
+  El aviso de «Publicado» también dice cuántas van.
+- **Al llegar a 500**, el panel te pregunta antes de publicar. Tus cambios se guardan igual en
+  GitHub, pero puede que Cloudflare no actualice la tienda hasta que empiece el mes siguiente (el
+  contador vuelve a cero el día 1) o hasta que amplíes el plan.
+
+La mejor costumbre: edita todo lo que tengas que editar y **publica una vez al terminar**. El panel
+no pierde lo que vas cambiando mientras no cierres la pestaña.
+
+La cuenta es aproximada y solo mira esta tienda. Si en la misma cuenta de Cloudflare tienes otros
+sitios, sus publicaciones podrían gastar del mismo tope. En tu panel de Cloudflare, *Workers &
+Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
+
 ### Añadir o editar un producto
 
 - **Nuevo producto** crea uno en blanco; o elige uno de la lista para editarlo.
@@ -113,7 +137,11 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
 - **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
   cada uno, marca un color de muestra si quieres y elige su foto. Las unidades disponibles son del
   producto entero: 5 unidades son 5 entre todos sus aromas, y la tienda no deja pedir más.
-- **Categoría:** elige una o crea otra con «Nueva categoría».
+- **Categoría:** elige una o crea otra con «Nueva categoría». Un producto nuevo no trae ninguna
+  puesta («Elige una categoría…») y no se puede publicar sin elegirla: así ninguno acaba en la
+  primera de la lista por olvido.
+- **Marca o línea:** si la dejas vacía, en la tienda sale como «Núa». Si vendes un producto de otra
+  marca, escríbela.
 - **Enlace del producto:** se crea solo a partir del nombre (`/p/jabon-de-avena-100-g`). Mientras el
   producto no se haya publicado, el enlace sigue al nombre si lo corriges. Al publicarlo por primera
   vez queda fijo, aunque después le cambies el nombre: así no se rompen los enlaces que ya
@@ -121,6 +149,80 @@ Si pierdes la computadora, bórrala desde la misma página de GitHub.
   El enlace se ve bajo el nombre. Si quedó mal (una sola letra, un nombre antiguo), pulsa **Usar el
   nombre actual en el enlace**: el panel te muestra el cambio y lo confirma contigo, porque el
   enlace anterior deja de abrir el producto. Publica y vuelve a compartir el nuevo.
+
+### Seleccionar varios productos
+
+**Seleccionar varios**, junto al número de productos de la lista, convierte cada fila en una casilla.
+
+- Marca con un clic en cualquier parte de la fila. Con **Mayús + clic** marcas todo el tramo desde
+  el último que tocaste. Con el teclado: tabulador y barra espaciadora.
+- Atajos: **Todos los de la lista** (los que se ven; si hay una búsqueda escrita, solo esos),
+  **Los de ejemplo** (los productos de muestra con los que viene la tienda) y **Ninguno**.
+- Con algo marcado puedes **Mover a…** otra categoría, **Agotar** (pone el stock en 0) o
+  **Eliminar**. Eliminar pide confirmación.
+- Cada acción deja un aviso con **Deshacer**. Nada llega a la tienda hasta que publicas.
+- **Listo** vuelve a la lista normal.
+
+Al recorrer la lista, las herramientas de arriba se van y **el buscador y estos botones se quedan a
+la vista**, así que puedes marcar productos del final sin volver a subir.
+
+Para quitar de una vez los productos de ejemplo: *Seleccionar varios* → *Los de ejemplo* → *Eliminar*.
+Un producto deja de contar como «de ejemplo» en cuanto le subes una foto tuya.
+
+### Fotos en lote
+
+**Fotos en lote** sirve para subir de una vez las fotos de muchos productos. Arrastra las fotos al
+diálogo (o pulsa «Elegir fotos») y el panel propone a qué producto va cada una **por el nombre del
+archivo**:
+
+| El archivo se llama | Va a |
+| --- | --- |
+| `p039.jpg` | el producto con ese código (el código está sobre el nombre, en el editor) |
+| `p039-2.jpg`, `p039 (3).jpg` | el mismo producto, como segunda y tercera foto |
+| `jabon-de-avena-100-g.jpg` | el producto con ese enlace |
+| `Jabón de avena 100 g.jpg` | el producto con ese nombre |
+| `jabon avena.jpg` | el producto que más se le parece, si solo hay uno: el panel lo marca como «nombre parecido: compruébalo» |
+| `IMG_20261130_101523.jpg` | ninguno: queda arriba, «sin producto», para que lo elijas o no se suba |
+
+- Puedes **corregir** cualquier foto con el selector de su derecha, o dejarla en «No subir esta foto».
+- Las fotos nuevas se añaden **detrás** de las que el producto ya tiene. Marca «Quitar las fotos
+  que esos productos ya tienen» para reemplazarlas. Las fotos de ejemplo se quitan siempre.
+- **Subir** las optimiza una por una (las mismas tres medidas de siempre) y te muestra el avance.
+  Si cancelas a medias, no cambia ningún producto.
+- Al terminar, un aviso dice cuántas se pusieron y en cuántos productos, y cuáles no se pudieron
+  leer. Tiene **Deshacer**. Como siempre, se ven en la tienda cuando publicas.
+
+Lo más cómodo: renombra las fotos en tu computadora con el código de cada producto antes de
+arrastrarlas. Si descargas el catálogo en Excel, ahí tienes la lista de códigos.
+
+### Lo que conviene revisar antes de publicar
+
+El panel distingue dos cosas:
+
+- **Lo que impide publicar** (falta el nombre, el precio, la foto o la categoría): sale en una lista
+  y te lleva al producto. Los productos incompletos llevan un «!» en la lista.
+- **Lo que conviene arreglar** y no impide nada. Sobre la lista aparece «N cosas por revisar»;
+  púlsalo para ver los avisos agrupados. Y al abrir un producto, sus avisos salen arriba del
+  formulario, en «Conviene revisar».
+
+Los avisos son estos:
+
+| Aviso | Qué mira |
+| --- | --- |
+| Productos de ejemplo | Quedan productos de muestra en el catálogo. Trae un botón que los deja marcados para quitarlos. |
+| Datos de la tienda | Falta la razón social, el RUC, la dirección o el correo, o no has contado cómo se compra. Trae un botón que abre «Datos de la tienda». |
+| Categoría que no parece la suya | El nombre del producto no tiene nada que ver con su categoría y en cambio nombra a otra (un «Shampoo» entre los jabones). Al abrir el producto, un enlace lo pasa a la categoría sugerida. |
+| Nombre que no dice qué es | Nombres de una sola palabra o de siglas («H y S»), o que todavía terminan en «(copia)». |
+| Nombres repetidos | Dos productos que se llaman igual. |
+| Enlace que no corresponde al nombre | El enlace se quedó en una letra (`/p/h`) o habla de otro producto. Se arregla con «Usar el nombre actual en el enlace». |
+| Sin descripción | Vacía, o de una o dos palabras. |
+
+La primera vez que publicas con avisos pendientes, el panel te los enseña y eliges **Revisar
+ahora** o **Publicar de todos modos**. Los que ya viste **no vuelven a interrumpir**: solo
+pregunta otra vez cuando aparece uno nuevo. Siguen todos en «N cosas por revisar».
+
+Los avisos no revisan uno por uno los productos de ejemplo (se van a quitar), y ante la duda
+callan: es preferible un aviso de menos que acostumbrarte a ignorarlos.
 
 ### Ofertas con fecha de fin
 
@@ -297,16 +399,58 @@ La tienda está preparada para aparecer en Google con páginas propias para cada
 
 **Lo que conviene hacer una vez:**
 
-1. **Google Search Console** (<https://search.google.com/search-console>) → *Agregar propiedad* →
-   *Prefijo de la URL* → `https://nua-oficial.pages.dev/`. Para verificar, elige *Etiqueta HTML*, copia
-   el código y pídeme que lo añada a `index.html` (o súbelo tú como archivo HTML con el método
-   *Archivo HTML*, en la raíz del repositorio).
-2. En Search Console → *Sitemaps*, envía `sitemap.xml`. En unos días verás qué páginas indexó.
-3. **Perfil de Empresa en Google** (Google Maps) con el enlace a la tienda: es lo que más ayuda en
+1. **Dar de alta la tienda en Google Search Console** (ver abajo).
+2. **Perfil de Empresa en Google** (Google Maps) con el enlace a la tienda: es lo que más ayuda en
    búsquedas locales como «jabones artesanales Lima».
-4. Un **dominio propio** (p. ej. `nua.pe`) da más confianza que `pages.dev`; Cloudflare Pages lo
-   conecta en *Custom domains*. Si lo haces, cambia la dirección en `index.html`.
-5. Descripciones propias y fotos reales en cada producto: el texto único es lo que más posiciona.
+3. Un **dominio propio** (p. ej. `nua.pe`) da más confianza que `pages.dev` (ver abajo).
+4. Descripciones propias y fotos reales en cada producto: el texto único es lo que más posiciona.
+
+#### Dar de alta la tienda en Google Search Console
+
+Search Console es la herramienta gratuita de Google para ver qué páginas tuyas conoce, con qué
+búsquedas te encuentran y si hay algún problema.
+
+1. Entra a <https://search.google.com/search-console> con tu cuenta de Google y pulsa *Agregar
+   propiedad*. Elige **Prefijo de la URL** y escribe la dirección de la tienda, completa:
+   `https://nua-oficial.pages.dev/` (o tu dominio propio, si ya lo tienes).
+2. En los métodos de verificación, abre **Etiqueta HTML** y copia la etiqueta entera.
+3. En el panel: **Datos de la tienda** → *Google y dominio propio* → pégala en **Código de
+   verificación de Google** (sirve la etiqueta entera o solo el código) → **Aplicar** → **Publicar
+   en la tienda**.
+4. Espera uno o dos minutos y, de vuelta en Search Console, pulsa **Verificar**.
+5. En el menú *Sitemaps*, escribe `sitemap.xml` y pulsa **Enviar**. En unos días verás qué páginas
+   indexó.
+
+No borres el código después: Google lo vuelve a comprobar cada cierto tiempo. La etiqueta va solo
+en la portada, que es donde Google la busca.
+
+#### Poner un dominio propio
+
+Hace falta comprar el dominio (en cualquier registrador) y conectarlo en Cloudflare. El programa
+no necesita cambios: la tienda responde en cualquier dirección que Cloudflare le entregue.
+
+1. En Cloudflare: *Workers & Pages* → el proyecto de la tienda → **Custom domains** → *Set up a
+   domain* → escribe el dominio y sigue los pasos.
+   - Para el dominio «pelado» (`nua.pe`), Cloudflare pide que el dominio use sus servidores de
+     nombres; te indica cuáles poner en tu registrador.
+   - Para un subdominio (`tienda.nua.pe`) basta con un registro CNAME que apunte a
+     `nua-oficial.pages.dev`, en el proveedor donde tengas el dominio.
+2. Espera a que Cloudflare lo marque como activo y comprueba que la tienda abre en el dominio nuevo.
+3. En el panel: **Datos de la tienda** → *Google y dominio propio* → **Dirección principal de la
+   tienda** → escribe el dominio (`https://nua.pe`) → **Aplicar** → **Publicar**. Desde ese momento
+   las páginas, el mapa del sitio y `robots.txt` le dicen a Google que la dirección buena es esa,
+   aunque alguien entre por la de `pages.dev`.
+4. Añade el dominio nuevo como otra propiedad en Search Console (pasos de arriba) y envía su mapa.
+5. Opcional: que `nua-oficial.pages.dev` lleve sola al dominio nuevo. Se hace en Cloudflare con
+   *Bulk Redirects* (la guía oficial se llama «Redirecting \*.pages.dev to a Custom Domain»).
+
+Ten en cuenta:
+
+- **Escribe la dirección principal solo cuando el dominio ya funcione.** Si la pones mal, la
+  tienda sigue abriendo, pero Google recibiría una dirección equivocada.
+- Para el navegador, el dominio nuevo es **otro sitio**: en él, tus clientes empiezan con «Mi
+  lista» vacía, y tú tendrás que pegar otra vez tu clave de GitHub en el panel.
+- Si usas Mercado Pago, el cobro vuelve solo a la dirección desde la que se pagó; no hay que tocar nada.
 
 ### Cotización en PDF
 
@@ -499,6 +643,58 @@ respondes en 15 días hábiles, Indecopi puede multar aunque el reclamo no tuvie
 Para probar en tu computadora: `npm run dev:pagos -- --d1 TIENDA_DB=tienda-local`, con
 `SMTP_USER` y `SMTP_PASS` en `.dev.vars`.
 
+### Política de privacidad
+
+La tienda trae una página de **política de privacidad** en `/privacidad`, enlazada desde el pie de
+todas las páginas, desde «Mi lista» (donde el cliente envía su pedido) y desde el Libro de
+Reclamaciones (donde escribe sus datos). Con ella la tienda cumple el *deber de informar* de la
+Ley N.° 29733, de Protección de Datos Personales, y de su reglamento (Decreto Supremo
+N.° 016-2024-JUS, vigente desde marzo de 2025).
+
+**Qué dice.** Describe lo que la tienda hace de verdad con los datos:
+
+- Se puede mirar todo sin dejar ningún dato.
+- De un **pedido** queda lo que se pidió, el total y, si se pagó con Yape, el nombre con el que el
+  cliente dijo que yapeaba. De un pago en línea, lo que informa Mercado Pago (nunca la tarjeta).
+- Del **Libro de Reclamaciones**, lo que exige su reglamento: nombre, documento, domicilio,
+  teléfono, correo y el reclamo.
+- Las **estadísticas** son cuentas anónimas, sin cookies.
+- Lo demás (la lista, los favoritos, el nombre para la cotización) se queda en el navegador del cliente.
+- Quién más interviene: Cloudflare, Google (el correo), WhatsApp, Yape y, si está activado,
+  Mercado Pago. Si el cobro en línea está apagado, la página no menciona a Mercado Pago.
+- Cuánto se guarda cada cosa y cómo pedir que se corrija o se borre.
+
+**Lo que el programa hace solo para cumplirla:**
+
+- La *huella contra abusos* (un código calculado con la IP y la fecha, que sirve para frenar
+  envíos en masa) se borra a los dos días. La IP nunca se guarda.
+- El nombre del Yape se borra de cada pedido a los dos años.
+- Las cuentas de visitas se borran pasados unos trece meses.
+
+**Lo que te toca a ti:**
+
+1. **Completa «Datos del negocio»** en *Datos de la tienda* (razón social, RUC, dirección y
+   correo). La política y el Libro los muestran; sin ellos, la página no dice quién responde por
+   los datos, que es lo primero que exige la ley. El panel te lo recuerda en «cosas por revisar».
+2. **Inscribe tu banco de datos** (clientes y reclamos) en el Registro Nacional de Protección de
+   Datos Personales. Es un trámite en línea y gratuito ante la Autoridad Nacional de Protección de
+   Datos Personales (<https://www.gob.pe/institucion/anpd>).
+3. **Atiende los pedidos de tus clientes** sobre sus datos (ver, corregir, borrar) dentro de los
+   plazos de la ley. Las hojas de reclamación no se pueden borrar antes de dos años: su
+   reglamento obliga a conservarlas.
+4. **Mantén el texto al día.** Si empiezas a usar los datos para algo más (por ejemplo, enviar
+   promociones por WhatsApp), la política debe decirlo antes y, para publicidad, necesitas el
+   permiso de cada persona. El texto está en `privacidad.html`.
+
+Para **borrar los datos de un cliente** que te lo pida: sus pedidos y hojas están en la base D1
+de tu cuenta de Cloudflare (*Storage & Databases* → *D1* → la base de la tienda → *Console*). Un
+pedido se borra con `DELETE FROM pedidos WHERE reference = 'NUA-XXXXXX';`. Hazlo con cuidado: no
+se puede deshacer. Los mensajes de WhatsApp y los correos los borras en esas aplicaciones.
+
+Esta página es una descripción fiel de lo que hace el programa, redactada con la estructura que
+pide la ley, pero **no sustituye la revisión de un abogado**. Si tu negocio crece o cambia la
+forma de usar los datos, haz que la revise uno.
+
 ### Sin conexión y actualizaciones de la tienda
 
 - **Sin internet**, quien ya visitó la tienda puede seguir viendo el catálogo guardado y armar su
@@ -520,7 +716,8 @@ Tus productos son **datos**, no programa, y viven en tres sitios del repositorio
 
 - `data/catalogo.json`: la lista de productos, con sus precios y categorías. **Un solo archivo.**
 - `assets/productos/`: las fotos.
-- `data/tienda.json`: los datos de la tienda (WhatsApp, Yape, razón social, cómo comprar).
+- `data/tienda.json`: los datos de la tienda (WhatsApp, Yape, razón social, cómo comprar, el
+  código de Google y tu dominio propio).
 - `data/stock-pedidos.json`: los pedidos que ya se descontaron del stock (solo existe si usas el
   stock automático).
 
@@ -567,7 +764,8 @@ En el menú **Otras formas de guardar**:
 - **Pedidos y reclamos:** para verlos, el panel envía esa misma clave a `/api/reclamos` de la propia tienda,
   que solo le pregunta a GitHub si puede escribir en el repositorio. No se guarda en ningún sitio.
   Los datos de los clientes (DNI, domicilio, correo) quedan en la base D1 de tu cuenta de
-  Cloudflare y solo se ven desde el panel con una clave válida.
+  Cloudflare y solo se ven desde el panel con una clave válida. Qué se guarda y cuánto tiempo
+  está en «Política de privacidad».
 - **Estadísticas:** no guardan datos de nadie (ni dirección, ni cookie, ni identificador), solo
   cuentas por día. El informe se entrega, como los pedidos, solo con una clave válida.
 - La tienda y el panel tienen una política de seguridad (`_headers`): el navegador solo ejecuta

@@ -24,6 +24,7 @@ import { initPersistence } from "./state/persistence.js";
 import { initUrlSync } from "./state/url-sync.js";
 import { initInternalLinks } from "./ui/internal-links.js";
 import { initFooterCategories } from "./ui/footer-categories.js";
+import { initSampleCredits } from "./ui/sample-credits.js";
 import { initHowToBuy } from "./ui/how-to-buy.js";
 import { initPageMeta } from "./ui/page-meta.js";
 import { initToaster } from "./ui/toast.js";
@@ -116,6 +117,7 @@ async function main(retry) {
   initReorderSection(ctx, cartDrawer.open);
   initInternalLinks();
   initFooterCategories(ctx);
+  initSampleCredits(ctx);
   initHowToBuy(ctx);
   initPageMeta(ctx);
 

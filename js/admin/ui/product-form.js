@@ -13,11 +13,13 @@
 import { formatSaleEnd, isValidDate, todayInLima } from "../../domain/sale-window.js";
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { discountPercent, formatMoney } from "../../lib/format.js";
+import { DEFAULT_BRAND } from "../catalog-serializer.js";
 import { IDEAL_SIDE, SHARP_SIDE } from "../media/photo-advice.js";
 import { createImageManager } from "./image-manager.js";
 import { createVariantsEditor } from "./variants-editor.js";
 import { createSpecsEditor } from "./specs-editor.js";
 import { askNewCategory } from "./category-dialog.js";
+import { categoryOptions } from "./category-options.js";
 import { confirmAction } from "./confirm-dialog.js";
 
 /** @typedef {import("../../types.js").Product} Product */
@@ -101,29 +103,6 @@ function section(title, description, children, tourKey) {
     ]),
     el("div", { className: "editor-section__body" }, children),
   ]);
-}
-
-/**
- * Opciones del selector de categoría, agrupadas por categoría principal.
- * @param {readonly Category[]} categories
- * @param {string} selected
- * @returns {HTMLElement[]}
- */
-function categoryOptions(categories, selected) {
-  const departments = categories.filter((category) => category.parent === undefined);
-  return departments.map((department) => {
-    const children = categories.filter((category) => category.parent === department.id);
-    if (children.length === 0) {
-      return el("option", { text: department.name, attrs: { value: department.id, selected: department.id === selected } });
-    }
-    const options = children.map((child) => el("option", { text: child.name, attrs: { value: child.id, selected: child.id === selected } }));
-    // Un producto puede haber quedado en un departamento al que luego se le añadieron
-    // subcategorías: se ofrece el propio departamento para no perder la selección.
-    if (department.id === selected) {
-      options.unshift(el("option", { text: `${department.name} (general)`, attrs: { value: department.id, selected: true } }));
-    }
-    return el("optgroup", { attrs: { label: department.name } }, options);
-  });
 }
 
 /* ---------------------------- Formulario ---------------------------- */
@@ -370,6 +349,9 @@ export function initProductForm(admin, toast) {
         el("div", { className: "editor__actions" }, [duplicate, remove]),
       ]),
 
+      // Hueco para lo que conviene revisar de este producto: lo rellena product-notes.js.
+      el("aside", { className: "product-notes", attrs: { hidden: true, "aria-label": "Conviene revisar" }, dataset: { productNotes: product.id } }),
+
       section("Fotos", PHOTOS_HELP, [images.element], "fotos"),
 
       section("Datos del producto", "Lo que verá el cliente en la tarjeta y en la ficha.", [
@@ -379,7 +361,7 @@ export function initProductForm(admin, toast) {
           Object.assign(categorySelect, { id: "f-category" }),
           newCategory,
         ]),
-        field("f-brand", "Marca o línea", brandInput, "Sirve como filtro en la tienda (p. ej. Núa Men)."),
+        field("f-brand", "Marca o línea", brandInput, `Sirve como filtro en la tienda. Si la dejas vacía sale como «${DEFAULT_BRAND}»: si el producto es de otra marca, escríbela.`),
         el("datalist", { attrs: { id: "brand-options" } }, brands.map((brand) => el("option", { attrs: { value: brand } }))),
         field("f-description", "Descripción", descriptionInput, undefined, true),
       ], "datos"),

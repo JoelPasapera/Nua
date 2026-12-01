@@ -19,12 +19,16 @@ import { initStoreSettings } from "./ui/store-settings-dialog.js";
 import { initCatalogExport } from "./ui/catalog-export-dialog.js";
 import { initBulkPrices } from "./ui/bulk-dialog.js";
 import { initImportExport } from "./ui/import-dialog.js";
+import { initPhotoBatch } from "./ui/photo-batch-dialog.js";
 import { initCategoriesEditor } from "./ui/categories-dialog.js";
 import { initTour } from "./ui/tour.js";
 import { initComplaints } from "./ui/complaints-dialog.js";
 import { initOrders } from "./ui/orders-dialog.js";
 import { initStats } from "./ui/stats-dialog.js";
+import { initCatalogReview } from "./ui/review-dialog.js";
+import { initProductNotes } from "./ui/product-notes.js";
 import { initImageFallback } from "./ui/image-fallback.js";
+import { initPinnedHeights } from "./ui/pinned-heights.js";
 import { setRemoteImageSource } from "./media/image-loader.js";
 import { requireElement } from "../lib/dom.js";
 
@@ -33,6 +37,8 @@ import { requireElement } from "../lib/dom.js";
  */
 async function main() {
   const toast = initToaster();
+  // Antes que nada: la barra lateral se ancla con esta medida.
+  initPinnedHeights();
 
   /** @type {import("./catalog-source.js").LoadedCatalog} */
   let loaded;
@@ -53,20 +59,25 @@ async function main() {
   setRemoteImageSource(loaded.client);
 
   const admin = createAdminState(loaded.catalog, loaded.settings, loaded.stockLedger);
-  initProductList(admin, toast);
+  const productList = initProductList(admin, toast);
   initProductForm(admin, toast);
-  initStoreSettings(admin, toast);
+  const storeSettings = initStoreSettings(admin, toast);
   initCatalogExport(admin, toast);
   initBulkPrices(admin, toast);
   initImportExport(admin, toast);
+  initPhotoBatch(admin, toast);
   initCategoriesEditor(admin, toast);
   initComplaints(admin, toast);
   initOrders(admin, toast);
   initStats(admin);
 
+  // Lo que conviene revisar: se consulta desde la lista, sale en cada producto y se repasa antes de guardar.
+  const review = initCatalogReview(admin, { selectSamples: productList.selectSamples, openStoreSettings: storeSettings.open });
+  initProductNotes(admin, toast, review);
+
   const status = createSaveStatus(admin);
-  const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha });
-  const local = initSavePanel(admin, toast, status);
+  const github = initGitHubPublish(admin, toast, status, { catalogSha: loaded.catalogSha, client: loaded.client }, review);
+  const local = initSavePanel(admin, toast, status, review);
 
   // Ctrl + S publica si hay conexión con GitHub; si no, guarda en carpeta o ZIP.
   initSaveShortcuts(admin, () => (github.isConnected() ? github.publish() : local.saveDefault()));

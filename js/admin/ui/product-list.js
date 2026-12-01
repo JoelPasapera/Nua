@@ -3,7 +3,8 @@
 /**
  * @file Lista de productos del panel.
  * Responsabilidad única: mostrar todos los productos con su foto, precio y
- * avisos, filtrarlos por texto y seleccionar el que se edita.
+ * avisos, filtrarlos por texto y seleccionar el que se edita. En el modo
+ * «seleccionar varios» (list-selection.js) cada producto lleva una casilla.
  */
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
@@ -13,15 +14,22 @@ import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
 import { displayUrl, thumbOf } from "../image-store.js";
 import { validateCatalog } from "../catalog-serializer.js";
 import { confirmAction } from "./confirm-dialog.js";
+import { initListSelection } from "./list-selection.js";
 
 /** @typedef {import("../../types.js").Product} Product */
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
 
 /**
+ * Lo que el resto del panel puede pedirle a la lista.
+ * @typedef {Object} ProductList
+ * @property {() => void} selectSamples  Deja marcados los productos de ejemplo, listos para quitarlos.
+ */
+
+/**
  * @param {AdminStore} admin
  * @param {Toaster} toast
- * @returns {void}
+ * @returns {ProductList}
  */
 export function initProductList(admin, toast) {
   const list = requireElement("[data-product-list]", HTMLUListElement);
@@ -30,6 +38,23 @@ export function initProductList(admin, toast) {
   const addButton = requireElement("[data-add-product]", HTMLButtonElement);
   const clearRatings = requireElement("[data-clear-ratings]", HTMLButtonElement);
   const removeAll = requireElement("[data-remove-all]", HTMLButtonElement);
+
+  /** Ids de los productos a la vista, en orden (cambia con la búsqueda). */
+  /** @type {string[]} */
+  let visibleIds = [];
+
+  const selection = initListSelection(admin, toast, {
+    visibleIds: () => visibleIds,
+    redraw: () => render(),
+    syncPicks: () => {
+      for (const box of list.querySelectorAll("input.admin-item__check")) {
+        const item = box.closest("[data-product-id]");
+        if (box instanceof HTMLInputElement && item instanceof HTMLElement) {
+          box.checked = selection.has(item.dataset.productId ?? "");
+        }
+      }
+    },
+  });
 
   /**
    * @param {Product} product
@@ -56,19 +81,32 @@ export function initProductList(admin, toast) {
       notes.push("Oferta");
     }
 
+    const name = product.name.trim() === "" ? "Producto nuevo" : product.name;
+    const content = [
+      media,
+      el("span", { className: "admin-item__text" }, [
+        el("span", { className: "admin-item__name", text: name }),
+        el("span", { className: "admin-item__meta mono", text: [product.price > 0 ? formatMoney(product.price) : "Sin precio", ...notes].join(" · ") }),
+      ]),
+      hasIssues ? el("span", { className: "admin-item__warn", text: "!", attrs: { title: "Le falta información", "aria-label": "Le falta información" } }) : null,
+    ];
+
+    // Seleccionando varios, la fila es la etiqueta de su casilla: un clic en cualquier parte la marca.
+    if (selection.isActive()) {
+      return el("li", {}, [
+        el("label", { className: "admin-item admin-item--pick", dataset: { productId: product.id } }, [
+          el("input", { className: "admin-item__check", attrs: { type: "checkbox", checked: selection.has(product.id), "aria-label": `Seleccionar ${name}` } }),
+          ...content,
+        ]),
+      ]);
+    }
+
     return el("li", {}, [
       el("button", {
         className: "admin-item",
         attrs: { type: "button", "aria-current": selected ? "true" : false },
         dataset: { productId: product.id },
-      }, [
-        media,
-        el("span", { className: "admin-item__text" }, [
-          el("span", { className: "admin-item__name", text: product.name.trim() === "" ? "Producto nuevo" : product.name }),
-          el("span", { className: "admin-item__meta mono", text: [product.price > 0 ? formatMoney(product.price) : "Sin precio", ...notes].join(" · ") }),
-        ]),
-        hasIssues ? el("span", { className: "admin-item__warn", text: "!", attrs: { title: "Le falta información", "aria-label": "Le falta información" } }) : null,
-      ]),
+      }, content),
     ]);
   }
 
@@ -81,18 +119,32 @@ export function initProductList(admin, toast) {
       ? state.products
       : state.products.filter((product) => normalizeText(`${product.name} ${product.brand} ${product.id}`).includes(query));
 
+    visibleIds = visible.map((product) => product.id);
     replaceChildren(list, visible.map((product) => createItem(product, product.id === state.selectedId, withIssues.has(product.id))));
     count.textContent = query === ""
       ? pluralize(state.products.length, "producto", "productos")
       : `${visible.length} de ${state.products.length}`;
+    selection.refresh();
   }
 
   list.addEventListener("click", (event) => {
     const target = event.target;
     const item = target instanceof Element ? target.closest("[data-product-id]") : null;
-    if (item instanceof HTMLElement) {
-      admin.select(item.dataset.productId ?? null);
+    if (!(item instanceof HTMLElement)) {
+      return;
     }
+    const id = item.dataset.productId ?? "";
+    if (!selection.isActive()) {
+      admin.select(id);
+      return;
+    }
+    // La fila es la etiqueta de su casilla, y el navegador trasladaría a la casilla
+    // un segundo clic (no siempre: con Mayús, Chrome lo toma por una selección de
+    // texto y no lo traslada). Se anula ese traslado y se marca aquí, una sola vez.
+    if (!(target instanceof HTMLInputElement)) {
+      event.preventDefault();
+    }
+    selection.pick(id, event.shiftKey);
   });
 
   search.addEventListener("input", render);
@@ -128,4 +180,12 @@ export function initProductList(admin, toast) {
   });
 
   admin.store.select((state) => ({ products: state.products, selectedId: state.selectedId }), render, { shallow: true });
+
+  return {
+    selectSamples() {
+      // Con una búsqueda escrita, parte de los marcados quedaría fuera de la vista.
+      search.value = "";
+      selection.startWithSamples();
+    },
+  };
 }

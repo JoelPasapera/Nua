@@ -39,6 +39,15 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS hojas_cliente ON hojas (client_key, created_at)",
 ];
 
+/**
+ * Días que se conserva la huella anónima de quien envió la hoja (se calcula
+ * con su IP y el día). Solo sirve para frenar envíos en masa durante esa hora.
+ * Los datos de la hoja, en cambio, se conservan: lo exige el reglamento del Libro.
+ */
+export const TRACE_KEEP_DAYS = 2;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** Bases ya preparadas en esta instancia (la tabla se crea una sola vez). */
 const ready = new WeakSet();
 
@@ -83,11 +92,15 @@ export function rowToComplaint(row) {
 export async function insertComplaint(db, input, clientKey, now) {
   await ensureSchema(db);
   const createdAt = now.toISOString();
-  const row = await db
+  const insert = db
     .prepare("INSERT INTO hojas (created_at, data, client_key) VALUES (?, ?, ?) RETURNING id")
-    .bind(createdAt, JSON.stringify(input), clientKey)
-    .first();
-  if (row === null || typeof row.id !== "number") {
+    .bind(createdAt, JSON.stringify(input), clientKey);
+  // En el mismo viaje a la base se sueltan las huellas que ya no sirven para frenar envíos en masa.
+  const traceLimit = new Date(now.getTime() - TRACE_KEEP_DAYS * DAY_MS).toISOString();
+  const forgetTraces = db.prepare("UPDATE hojas SET client_key = '' WHERE client_key > '' AND created_at < ?").bind(traceLimit);
+  const [inserted] = await db.batch([insert, forgetTraces]);
+  const row = inserted.results[0];
+  if (row === undefined || typeof row.id !== "number") {
     throw new Error("No se pudo registrar la hoja.");
   }
   return rowToComplaint({ id: row.id, created_at: createdAt, data: JSON.stringify(input), response: null, responded_at: null });

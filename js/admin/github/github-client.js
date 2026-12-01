@@ -11,6 +11,8 @@
  * pesa más que todo el panel y no aporta nada para cinco llamadas).
  */
 
+import { totalFromLink } from "./deploy-budget.js";
+
 /** @typedef {import("./github-config.js").GitHubConfig} GitHubConfig */
 
 /**
@@ -86,6 +88,8 @@ export class GitHubError extends Error {
  *   Llama a una ruta del repositorio: "" es el propio repositorio, "/git/trees" una subruta.
  * @property {(path: string) => Promise<Blob>} downloadFile
  *   Descarga un archivo de la rama tal cual (sirve también en repositorios privados).
+ * @property {(since: Date) => Promise<number>} countCommitsSince
+ *   Cuántos commits tiene la rama desde una fecha (cada publicación del panel es uno).
  */
 
 /**
@@ -286,5 +290,28 @@ export function createGitHubClient(config, deps = {}) {
     return response.blob();
   }
 
-  return { config, request, downloadFile };
+  /**
+   * Cuenta los commits de la rama desde una fecha.
+   *
+   * Se pide la lista de uno en uno y se lee de la cabecera Link cuántas páginas
+   * hay: una sola petición pequeña en vez de descargar todo el historial del mes.
+   * @param {Date} since
+   * @returns {Promise<number>}
+   */
+  async function countCommitsSince(since) {
+    const query = new URLSearchParams({ sha: config.branch, since: since.toISOString(), per_page: "1" });
+    const response = await send(`${API}${repoBase}/commits?${query}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${config.token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      cache: "no-store",
+    }, undefined);
+    /** @type {unknown} */
+    const page = await response.json();
+    return totalFromLink(response.headers.get("link"), Array.isArray(page) ? page.length : 0);
+  }
+
+  return { config, request, downloadFile, countCommitsSince };
 }

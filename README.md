@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/CSS-capas_y_oklch-1572b6?logo=css&logoColor=white" alt="CSS con capas y oklch">
   <img src="https://img.shields.io/badge/frameworks-0-2f6f1f" alt="0 frameworks">
   <img src="https://img.shields.io/badge/dependencias-0-2f6f1f" alt="0 dependencias">
-  <img src="https://img.shields.io/badge/pruebas-255_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="255 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-297_pasan-2f6f1f?logo=nodedotjs&logoColor=white" alt="297 pruebas">
   <img src="https://img.shields.io/badge/tipos-JSDoc_%2B_tsc_estricto-3178c6?logo=typescript&logoColor=white" alt="Tipos con JSDoc y tsc estricto">
   <img src="https://img.shields.io/badge/PWA-sin_conexi%C3%B3n-5a0fc8?logo=pwa&logoColor=white" alt="PWA sin conexión">
   <img src="https://img.shields.io/badge/Cloudflare-Pages_%2B_Functions-f38020?logo=cloudflare&logoColor=white" alt="Cloudflare Pages y Functions">
@@ -86,10 +86,18 @@ pagar una plataforma de comercio electrónico.
 
 <table>
   <tr>
-    <td colspan="2"><img src="docs/capturas/08-panel.webp" alt="Panel de productos con la lista, el editor y el botón Publicar en la tienda"></td>
+    <td colspan="2"><img src="docs/capturas/08-panel.webp" alt="Panel de productos con las herramientas, la lista, el editor, el botón Publicar en la tienda y el contador de publicaciones del mes"></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><sub><b>Panel</b> · editar productos, fotos y variantes, y publicar en GitHub con un clic</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/14-seleccion.webp" alt="Selección múltiple en la lista del panel: cuatro productos marcados y los botones Mover, Agotar y Eliminar"></td>
+    <td width="50%"><img src="docs/capturas/15-fotos-en-lote.webp" alt="Diálogo Fotos en lote: cada foto con el producto al que va y el motivo del emparejamiento"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Seleccionar varios</b> · mover, agotar o eliminar de una vez, con «Deshacer»</sub></td>
+    <td align="center"><sub><b>Fotos en lote</b> · cada foto va al producto que nombra su archivo</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/capturas/13-estadisticas.webp" alt="Estadísticas del panel: cifras de visitas, gráfico de visitas por día con el globo de una columna, camino hasta el pedido y por dónde entran las visitas"></td>
@@ -132,6 +140,7 @@ pagar una plataforma de comercio electrónico.
 - **Preparada para Google**: cada producto (`/p/…`) y cada categoría (`/c/…`) tiene su página generada en el servidor, con título, enlace canónico, datos estructurados (producto, oferta, migas de pan, tienda) y mapa del sitio con imágenes. La página llega **ya pintada** (departamentos, escaparate y primeros productos) con el mismo marcado que luego crea el navegador, así que no «salta» al cargar (CLS 0).
 - **Cotización en PDF** desde «Mi lista»: logo y datos de la empresa, cliente, tabla de productos, total en números y en letras, validez (recortada si una oferta vence antes) y condiciones. Se descarga, se abre para imprimir o se comparte desde el celular.
 - **Libro de Reclamaciones virtual** (Ley 32495): enlace permanente en el pie, hoja con los campos del reglamento, número correlativo, plazo de 15 días hábiles con los feriados de Perú, copia imprimible y por correo.
+- **Política de privacidad** en lenguaje llano (Ley N.° 29733 y su reglamento de 2025): qué datos se usan, para qué, con quién y por cuánto tiempo. Está enlazada donde se piden los datos y toma los datos del negocio y los servicios activos del panel.
 - Funciona **sin conexión** (también abre productos y categorías que no se habían visitado) y se instala como app (PWA). Tiene tema claro y oscuro, y se puede usar entero con el teclado.
 
 **Para el dueño (panel `/admin`)**
@@ -140,6 +149,10 @@ pagar una plataforma de comercio electrónico.
 - El enlace de un producto publicado no cambia solo; si quedó mal, se rehace con su nombre desde el formulario, con confirmación.
 - **Publica en GitHub con un clic**: un solo commit atómico por publicación, que sube solo lo que cambió (en paralelo) y reintenta si otra persona publicó al mismo tiempo, si la red falla un momento o si GitHub pide una pausa por exceso de peticiones (espera lo que GitHub indica y no repite lo ya subido). Las tarjetas para compartir llevan en el nombre una huella de su contenido: solo se redibujan las de productos que cambiaron.
 - **Precios en bloque**: subir o bajar, poner en oferta hasta una fecha o quitar ofertas, con redondeo a .90 y opción de deshacer.
+- **Selección múltiple**: marcar varios productos (con Mayús + clic, un tramo entero) para moverlos de categoría, agotarlos o eliminarlos de una vez, con opción de deshacer. Un atajo marca los productos de ejemplo con los que viene la tienda.
+- **Fotos en lote**: se arrastran las fotos de muchos productos y cada una va al suyo **por el nombre del archivo** (código, enlace, nombre o un nombre parecido si no hay duda). El reparto se revisa y se corrige antes de subir.
+- **Revisión antes de publicar**: además de lo que impide publicar, el panel señala lo que conviene arreglar (productos de ejemplo, datos del negocio sin llenar, un producto en una categoría que no parece la suya, nombres que no dicen qué es, enlaces que no corresponden, fichas sin descripción). Pregunta una sola vez: lo ya visto no vuelve a interrumpir.
+- **Contador de publicaciones del mes**, frente a las 500 construcciones del plan gratuito de Cloudflare Pages: avisa al acercarse al tope y pregunta al alcanzarlo.
 - **Excel**: descarga el catálogo en `.xlsx` e importa listas de proveedores (.xlsx o .csv), con columnas detectadas y vista previa.
 - **Catálogo en PDF** con enlaces, o en imágenes para los estados de WhatsApp.
 - **Categorías editables**: renombrar, crear, ordenar, mover y eliminar departamentos y subcategorías; al eliminar, sus productos pasan a la categoría que elijas. Los enlaces compartidos no se rompen.
@@ -148,7 +161,7 @@ pagar una plataforma de comercio electrónico.
 - **Estadísticas propias**, sin Google Analytics ni cookies: visitas por día, productos más vistos y más añadidos, cuántas visitas terminan en pedido, **qué busca la gente sin encontrarlo** y los fallos de JavaScript que le ocurren a algún cliente. Son contadores anónimos en la base de datos de la tienda; no se guarda quién visita. Los gráficos están hechos a mano en SVG, con tabla de datos y uso completo con el teclado.
 - **Reclamos**: las hojas del Libro de Reclamaciones con los días hábiles que quedan para responder; la respuesta se guarda en la hoja y se envía al cliente por correo.
 - **Tutorial guiado** que se abre la primera vez y señala cada parte del panel (foco sobre el elemento, tarjeta que se coloca sola dentro de la pantalla, navegación con teclado).
-- Datos de WhatsApp y Yape, QR, interruptor del cobro en línea y textos de «Cómo comprar y entregas», sin tocar código.
+- Datos de WhatsApp y Yape, QR, interruptor del cobro en línea y textos de «Cómo comprar y entregas», sin tocar código. También el **código de verificación de Google Search Console** y la **dirección principal** de la tienda cuando hay dominio propio: el enlace canónico, el mapa del sitio y `robots.txt` pasan a usarla.
 
 ## Hecho desde cero
 
@@ -171,6 +184,7 @@ En lugar de añadir librerías, cada pieza está escrita a mano y probada:
 | Cliente SMTP | Conversación SMTP (EHLO, AUTH LOGIN, DATA) sobre sockets TLS de Cloudflare y mensajes MIME UTF-8, probado contra un servidor falso | `server/mail/` |
 | Días hábiles de Perú | Feriados nacionales con Semana Santa calculada (algoritmo de Meeus/Jones/Butcher) para el plazo legal de 15 días hábiles | `js/domain/business-days.js` |
 | Tutorial guiado | Foco con sombra dentro de un `<dialog>` modal y colocación pura de la tarjeta (debajo, encima o a los lados, siempre dentro de la pantalla) | `js/admin/tour/`, `js/admin/ui/tour.js` |
+| Zona visible de un elemento | En lugar de `scrollIntoView`: desplaza solo los contenedores que mueven al elemento (no la página si vive en una barra fija) y recorta lo que tapan la cabecera y el buscador pegados, con geometría pura de rectángulos | `js/lib/rects.js`, `js/lib/viewing-area.js` |
 | Árbol de categorías | Operaciones inmutables de dos niveles: renombrar sin cambiar el id, mover, eliminar reasignando productos y validar | `js/admin/categories/category-ops.js` |
 | Plan de importación | Detecta columnas por sinónimos, interpreta `S/ 1.234,50` y fechas de Excel, empareja por código o nombre | `js/admin/import/import-plan.js` |
 | Visor con zoom | Ampliar alrededor de un punto y arrastrar sin que la foto se salga del visor: matemática pura, separada de los gestos (pellizco, rueda, doble toque, teclado) | `js/lib/pan-zoom.js`, `js/ui/components/photo-zoom.js` |
@@ -220,22 +234,23 @@ flowchart LR
 <summary><b>Estructura de carpetas</b></summary>
 
 ```
-index.html · admin.html · libro-de-reclamaciones.html · sw.js · manifest.webmanifest · _headers
+index.html · admin.html · libro-de-reclamaciones.html · privacidad.html · sw.js · manifest.webmanifest · _headers
 css/                 capas de cascada, tokens oklch, un archivo por componente
 js/
   core/              almacén observable, enrutador, service worker, almacenamiento
-  lib/               árbol de prefijos, DOM seguro, texto, formato, ZIP
+  lib/               árbol de prefijos, DOM seguro, texto, formato, ZIP, rectángulos de pantalla
   data/              carga y validación del catálogo y de los datos de la tienda
   domain/            lógica de negocio pura (búsqueda, filtros, lista, ofertas, WhatsApp)
   state/             estado, acciones, selectores, persistencia, URL
   ui/                módulos de interfaz de la tienda
   boot/              arranque en dos tiempos y lista (generada) de módulos de la tienda
-  admin/             panel: estado, editor, GitHub, Excel, PDF, precios en bloque, tarjetas, stock, estadísticas
+  admin/             panel: estado, editor, GitHub, Excel, PDF, cambios en bloque, fotos en lote, revisión del catálogo, tarjetas, stock, estadísticas
+  privacy/           página de la política de privacidad
 functions/           Cloudflare Pages Functions (/, /c, /p, /api/pago, /api/pedidos, /api/reclamos, /api/eventos, sitemap, robots)
 server/              lógica de las funciones (precios, Mercado Pago, pedidos, páginas SEO, reclamos, correo, estadísticas)
 data/                catalogo.json, tienda.json y stock-pedidos.json (pedidos ya descontados del stock)
 assets/              logotipo, íconos y fotos de producto en WebP
-tests/               255 pruebas con node:test
+tests/               297 pruebas con node:test
 tools/module-preload/  genera las listas de módulos que se piden por adelantado (npm run precarga)
 tools/estudio-3d/    estudio de renders del catálogo
 docs/                guía del panel y capturas
@@ -245,7 +260,7 @@ docs/                guía del panel y capturas
 
 ## Calidad
 
-- **255 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación, reintentos y pausas de GitHub), el servidor de pagos con Mercado Pago simulado, las páginas para buscadores (y que el HTML del servidor sea el mismo que dibuja el navegador), los pedidos y la conciliación de pagos (con un *webhook* simulado), el stock automático, la recompra, las estadísticas (contadores con SQLite en lugar de D1, topes, informe, ejes de los gráficos), el visor con zoom, el arranque en dos tiempos y que las listas de módulos estén al día, el tratamiento de las fotos (recorte o a sangre) y los consejos del panel al subirlas, el Libro de Reclamaciones (con un servidor SMTP falso), el service worker y los días hábiles de Perú. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
+- **297 pruebas** con `node:test` y ninguna dependencia. Cubren el dominio, el panel (ZIP, Excel, PDF, plan de importación y de publicación, reintentos y pausas de GitHub, selección múltiple, revisión del catálogo, reparto de fotos por nombre de archivo y contador de publicaciones), el servidor de pagos con Mercado Pago simulado, las páginas para buscadores (y que el HTML del servidor sea el mismo que dibuja el navegador), los pedidos y la conciliación de pagos (con un *webhook* simulado), el stock automático, la recompra, las estadísticas (contadores con SQLite en lugar de D1, topes, informe, ejes de los gráficos), el visor con zoom, el arranque en dos tiempos y que las listas de módulos estén al día, el tratamiento de las fotos (recorte o a sangre) y los consejos del panel al subirlas, el Libro de Reclamaciones (con un servidor SMTP falso), lo que el servidor deja de guardar pasado su plazo, el dominio propio en las páginas para buscadores, el service worker, los días hábiles de Perú y la geometría con la que el tutorial coloca su foco. Los archivos generados se validan con herramientas externas: `git hash-object`, `qpdf`, `pypdf` y `openpyxl`.
 - **Tipos estrictos sin compilar**: JSDoc con `// @ts-check` en todos los archivos, revisado con `tsc --strict`.
 - **Pruebas de punta a punta** con Playwright durante el desarrollo: compras, publicación contra una API de GitHub simulada, cobro en línea con el motor real de Cloudflare (`wrangler`), la política de seguridad activa y el paso de una versión a la siguiente, en la tienda y en el panel, con el service worker anterior todavía al mando.
 - **Accesibilidad**: HTML semántico, `<dialog>` nativo, foco visible, contraste WCAG AA, `prefers-reduced-motion` y uso completo con el teclado.
@@ -257,6 +272,7 @@ docs/                guía del panel y capturas
 - **Precios calculados en el servidor**: el navegador solo envía qué productos y cuántos; el precio y el stock salen del catálogo publicado.
 - **Pagos verificados y conciliados**: escribir `?pago=aprobado` en la dirección no sirve de nada; el servidor consulta el pago a Mercado Pago y solo marca el pedido como pagado si el código y el monto coinciden con lo que él mismo calculó. Reutilizar el número de un pago viejo con otra lista no engaña al panel, y ni el código ni el detalle de un pedido se entregan a quien solo conoce (o adivina) un número de pago.
 - **Secretos fuera del repositorio**: la clave de Mercado Pago vive en Cloudflare, y el token de GitHub solo en el navegador de quien publica, limitado al repositorio.
+- **Solo se guarda lo necesario, y solo el tiempo necesario**: la huella que frena los envíos en masa (un resumen de la IP y el día; la IP nunca se guarda) se borra a los dos días, y el nombre del Yape, a los dos años. Lo cuenta la [política de privacidad](privacidad.html) de la tienda, que describe lo que el programa hace de verdad.
 - **Reclamos protegidos**: la lista solo se entrega a quien envía una clave de GitHub con permiso de escritura en el repositorio (el servidor se lo pregunta a GitHub); el formulario público tiene campo trampa y límite de envíos por persona, y los correos se arman sin posibilidad de inyectar cabeceras.
 - **Entradas acotadas**: los cuerpos de las peticiones se leen por trozos con un tope de bytes (también los que no declaran su tamaño), y pedidos y cobros tienen un límite por persona y hora.
 - **Estadísticas sin datos personales**: ni cookies, ni identificadores, ni direcciones IP; solo «tantas veces pasó esto hoy». No se cuenta a quien activa «No rastrear» o Global Privacy Control, ni al dueño, ni a los robots. La ruta pública que cuenta solo admite llamadas de la propia tienda, valida cada dato y tiene topes diarios; el informe solo se entrega con la clave del dueño.
@@ -275,7 +291,7 @@ Requiere Node 22 o superior (solo para las pruebas y los tipos). La tienda no ne
 
 ```bash
 npm start            # sirve la tienda en http://localhost:8080 (y el panel en /admin.html)
-npm test             # 255 pruebas con node:test
+npm test             # 297 pruebas con node:test
 npm run typecheck    # verificación estricta de tipos sobre el JSDoc
 npm run precarga     # regenera las listas de módulos que se piden por adelantado
 npm run dev:pagos    # tienda + Functions de Cloudflare en local (wrangler), para probar el cobro

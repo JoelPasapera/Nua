@@ -77,6 +77,21 @@ export function storeFrom(settings) {
 }
 
 /**
+ * Dirección con la que la tienda se presenta ante buscadores y redes sociales
+ * (enlace canónico, mapa del sitio, vistas previas): la que el dueño fijó en el
+ * panel al poner su dominio propio o, si no fijó ninguna, la de la visita.
+ *
+ * Los archivos se siguen leyendo con la dirección de la visita: esta solo
+ * decide qué dirección se escribe en las páginas.
+ * @param {StoreSettings} store
+ * @param {string} requestOrigin  "https://nua-oficial.pages.dev"
+ * @returns {string}  Sin barra final.
+ */
+export function publicOrigin(store, requestOrigin) {
+  return store.site.url === "" ? requestOrigin : store.site.url;
+}
+
+/**
  * Contacto para los datos estructurados.
  * @param {Record<string, unknown>} settings
  * @returns {StoreContact}

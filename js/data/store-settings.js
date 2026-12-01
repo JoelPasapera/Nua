@@ -59,6 +59,17 @@
  */
 
 /**
+ * Cómo se presenta la tienda ante los buscadores.
+ * @typedef {Object} SiteSettings
+ * @property {string} url
+ *   Dirección principal de la tienda ("https://nua.pe"), sin barra final. Vacía: la tienda usa
+ *   la dirección con la que se la visita. Sirve cuando hay dominio propio: Google recibe siempre
+ *   la misma dirección aunque la tienda siga respondiendo también en la de Cloudflare.
+ * @property {string} googleVerification
+ *   Código con el que Google Search Console comprueba que la tienda es tuya; vacío si no se usa.
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
@@ -67,6 +78,7 @@
  * @property {StockSettings} stock
  * @property {LegalSettings} legal
  * @property {QuoteSettings} quote
+ * @property {SiteSettings} site
  */
 
 /** Largo máximo de cada dato de compra: una línea que se lee de un vistazo. */
@@ -86,6 +98,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Se completan desde el panel («Datos de la tienda»).
   legal: Object.freeze({ businessName: "", ruc: "", address: "", email: "" }),
   quote: Object.freeze({ validityDays: 7, terms: "" }),
+  // Vacíos hasta que haya dominio propio o se dé de alta la tienda en Google Search Console.
+  site: Object.freeze({ url: "", googleVerification: "" }),
 });
 
 /** Código de país de Perú: se añade si el número tiene solo 9 dígitos. */
@@ -134,6 +148,48 @@ export function normalizeYapeNumber(value) {
  */
 export function formatPhone(digits) {
   return digits.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+}
+
+/**
+ * Deja la dirección principal de la tienda en su forma canónica: solo el
+ * sitio, con https y sin barra final.
+ *   "nua.pe", "http://nua.pe/", " https://nua.pe/tienda " → "https://nua.pe"
+ * @param {string} value  Lo que se escribió.
+ * @returns {string}  "" si está vacío o no es la dirección de un sitio.
+ */
+export function normalizeSiteUrl(value) {
+  const typed = value.trim();
+  if (typed === "") {
+    return "";
+  }
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`;
+  /** @type {URL} */
+  let url;
+  try {
+    url = new URL(withScheme);
+  } catch {
+    return "";
+  }
+  const isWeb = url.protocol === "https:" || url.protocol === "http:";
+  // Un sitio público tiene dominio con punto y no lleva usuario ni clave en la dirección.
+  if (!isWeb || !url.hostname.includes(".") || url.username !== "" || url.password !== "") {
+    return "";
+  }
+  // Siempre https: así sirve Cloudflare la tienda.
+  return `https://${url.host}`;
+}
+
+/**
+ * Código de verificación de Google Search Console. Admite el código suelto o
+ * la etiqueta entera que da Google, que es lo que se suele copiar:
+ *   <meta name="google-site-verification" content="AbC123…" />
+ * @param {string} value
+ * @returns {string}  "" si está vacío o no tiene forma de código.
+ */
+export function normalizeGoogleVerification(value) {
+  const fromTag = /content\s*=\s*["']([^"']*)["']/i.exec(value);
+  const code = (fromTag === null ? value : fromTag[1]).trim();
+  return /^[A-Za-z0-9_-]{10,120}$/.test(code) ? code : "";
 }
 
 /**
@@ -201,6 +257,7 @@ export function parseSettings(data) {
   const quote = typeof record.quote === "object" && record.quote !== null ? /** @type {Record<string, unknown>} */ (record.quote) : {};
   const purchase = typeof record.purchase === "object" && record.purchase !== null ? /** @type {Record<string, unknown>} */ (record.purchase) : {};
   const stock = typeof record.stock === "object" && record.stock !== null ? /** @type {Record<string, unknown>} */ (record.stock) : {};
+  const site = typeof record.site === "object" && record.site !== null ? /** @type {Record<string, unknown>} */ (record.site) : {};
   // Sin una fecha de inicio válida no se sabe desde qué pedido contar: se trata como apagado.
   const stockSince = typeof stock.since === "string" && !Number.isNaN(Date.parse(stock.since)) ? stock.since : null;
   const stockAuto = stock.auto === true && stockSince !== null;
@@ -236,6 +293,10 @@ export function parseSettings(data) {
     quote: {
       validityDays: Math.min(Math.max(validityDays, 1), 60),
       terms: typeof quote.terms === "string" ? quote.terms.replace(/\r\n?/g, "\n").trim().slice(0, 600) : "",
+    },
+    site: {
+      url: typeof site.url === "string" ? normalizeSiteUrl(site.url) : "",
+      googleVerification: typeof site.googleVerification === "string" ? normalizeGoogleVerification(site.googleVerification) : "",
     },
   };
 }

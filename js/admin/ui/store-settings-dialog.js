@@ -10,7 +10,7 @@
  */
 
 import { el, requireElement } from "../../lib/dom.js";
-import { PURCHASE_TEXT_MAX, formatPhone, normalizeWhatsApp, normalizeYapeNumber, validateSettings } from "../../data/store-settings.js";
+import { PURCHASE_TEXT_MAX, formatPhone, normalizeGoogleVerification, normalizeSiteUrl, normalizeWhatsApp, normalizeYapeNumber, validateSettings } from "../../data/store-settings.js";
 import { formatLimaDateTime } from "../../domain/complaint.js";
 import { processImage } from "../image-processor.js";
 import { addPendingImage, displayUrl } from "../image-store.js";
@@ -117,6 +117,15 @@ function openSettingsDialog(admin, toast) {
     attrs: { id: "set-quote-terms", rows: 3, maxlength: 600, placeholder: "Precios incluyen IGV.\nEntrega en Lima Metropolitana en 48 horas." },
   });
   termsInput.value = draft.quote.terms;
+  // De tipo texto: quien escribe «mitienda.pe» sin el https no debe toparse con un aviso del navegador.
+  const siteUrlInput = el("input", {
+    className: "input",
+    attrs: { id: "set-site-url", type: "text", inputmode: "url", autocomplete: "off", spellcheck: "false", placeholder: "https://mitienda.pe", value: draft.site.url },
+  });
+  const googleInput = el("input", {
+    className: "input",
+    attrs: { id: "set-google-verification", type: "text", autocomplete: "off", spellcheck: "false", value: draft.site.googleVerification },
+  });
 
   function renderQr() {
     qrPreview.replaceChildren(draft.yape.qr === null
@@ -202,8 +211,12 @@ function openSettingsDialog(admin, toast) {
     field("set-hours", "Horario de atención", hoursInput, "Cuándo respondes los pedidos por WhatsApp."),
     field("set-payment", "Formas de pago", paymentInput, "Todas las que aceptas, además de Yape."),
 
-    el("h3", { className: "settings__group", text: "Libro de Reclamaciones" }),
-    el("p", { className: "field__optional", text: "La ley exige que cada hoja de reclamación muestre quién vende. Estos datos aparecen en la página del Libro de Reclamaciones y en la copia que recibe el cliente." }),
+    el("h3", { className: "settings__group", text: "Datos del negocio" }),
+    el("p", { className: "field__optional" }, [
+      "La ley exige decir quién vende. Estos datos aparecen en el Libro de Reclamaciones, en la copia que recibe el cliente y en la ",
+      el("a", { text: "política de privacidad", attrs: { href: "privacidad", target: "_blank", rel: "noopener" } }),
+      ".",
+    ]),
     field("set-business", "Razón social", businessInput, "Si vendes como persona natural con negocio, tu nombre completo, tal como figura en tu RUC."),
     field("set-ruc", "RUC", rucInput, "11 dígitos."),
     field("set-address", "Dirección del negocio", addressInput, "La de tu RUC (domicilio fiscal)."),
@@ -213,6 +226,11 @@ function openSettingsDialog(admin, toast) {
     el("p", { className: "field__optional", text: "El cliente la descarga desde «Mi lista» con los datos de arriba, sus productos y el total." }),
     field("set-quote-days", "Validez (días)", validityInput, "Si incluye una oferta que vence antes, la cotización vale solo hasta ese día."),
     field("set-quote-terms", "Condiciones (una por línea)", termsInput, "Por ejemplo, si los precios incluyen IGV, plazos de entrega o formas de pago."),
+
+    el("h3", { className: "settings__group", text: "Google y dominio propio" }),
+    el("p", { className: "field__optional", text: "Opcionales. Déjalos vacíos hasta que los necesites; la guía del panel explica los pasos." }),
+    field("set-google-verification", "Código de verificación de Google", googleInput, "En Google Search Console elige «Etiqueta HTML» y pega aquí la etiqueta que te da (o solo su código). Publica y pulsa «Verificar» en Google."),
+    field("set-site-url", "Dirección principal de la tienda", siteUrlInput, "Solo si tienes dominio propio y ya abre la tienda. Google guardará esa dirección en lugar de la de Cloudflare."),
 
     error,
     el("div", { className: "admin-confirm__actions" }, [
@@ -260,15 +278,26 @@ function openSettingsDialog(admin, toast) {
       validityDays: Number(validityInput.value),
       terms: termsInput.value.replace(/\r\n?/g, "\n").trim(),
     };
+    const typedUrl = siteUrlInput.value.trim();
+    const typedCode = googleInput.value.trim();
+    draft.site = { url: normalizeSiteUrl(typedUrl), googleVerification: normalizeGoogleVerification(typedCode) };
 
     const issues = validateSettings(draft);
+    // Algo escrito que no se entiende no se guarda en silencio como «vacío»: se avisa.
+    if (typedUrl !== "" && draft.site.url === "") {
+      issues.push("La dirección de la tienda no se entiende. Escríbela así: https://mitienda.pe");
+    }
+    if (typedCode !== "" && draft.site.googleVerification === "") {
+      issues.push("El código de Google no parece completo: copia la etiqueta entera desde Search Console.");
+    }
     if (issues.length > 0) {
       error.textContent = issues.join(" ");
       return;
     }
     admin.updateSettings(draft);
-    toast.show("Datos actualizados. Pulsa «Publicar en la tienda» para que se vean.", { tone: "success" });
+    // Primero se cierra: un aviso mostrado con el diálogo abierto se iría con él.
     dialog.close();
+    toast.show("Datos actualizados. Pulsa «Publicar en la tienda» para que se vean.", { tone: "success" });
   });
   dialog.addEventListener("close", () => dialog.remove());
 
@@ -281,9 +310,11 @@ function openSettingsDialog(admin, toast) {
  * Conecta el botón de la barra lateral.
  * @param {AdminStore} admin
  * @param {Toaster} toast
- * @returns {void}
+ * @returns {{ open: () => void }}  `open` abre el diálogo desde otra parte del panel (la revisión del catálogo).
  */
 export function initStoreSettings(admin, toast) {
   const button = requireElement("[data-store-settings]", HTMLButtonElement);
-  button.addEventListener("click", () => openSettingsDialog(admin, toast));
+  const open = () => openSettingsDialog(admin, toast);
+  button.addEventListener("click", open);
+  return { open };
 }

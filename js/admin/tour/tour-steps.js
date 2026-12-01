@@ -32,9 +32,19 @@ export const TOUR_STEPS = Object.freeze([
     body: "Escribe parte del nombre, la marca o la categoría para encontrar un producto rápido.",
   },
   {
+    target: "[data-select-toggle]",
+    title: "Seleccionar varios",
+    body: "Marca varios productos de la lista para moverlos de categoría, agotarlos o eliminarlos de una vez. «Los de ejemplo» marca de un toque los productos de muestra con los que viene la tienda.",
+  },
+  {
+    target: "[data-review-open]",
+    title: "Cosas por revisar",
+    body: "El panel repasa el catálogo y te avisa de lo que conviene arreglar: productos de ejemplo, datos de la tienda sin llenar, nombres que no dicen qué es el producto o fichas sin descripción. Nada de eso impide publicar.",
+  },
+  {
     target: "[data-add-product]",
     title: "Nuevo producto",
-    body: "Crea un producto vacío y lo abre en el editor. Llena al menos la foto, el nombre y el precio.",
+    body: "Crea un producto vacío y lo abre en el editor. Llena al menos la foto, el nombre, la categoría y el precio.",
   },
   {
     target: '[data-tour="fotos"]',
@@ -77,6 +87,11 @@ export const TOUR_STEPS = Object.freeze([
     body: "Descarga el catálogo en Excel para editarlo en tu computadora, o importa la lista de un proveedor. Antes de aplicar te muestra qué productos se crean y cuáles cambian.",
   },
   {
+    target: "[data-photo-batch]",
+    title: "Fotos en lote",
+    body: "Sube de una vez las fotos de muchos productos. Cada foto va al producto que nombre su archivo (su código, como p039.jpg, o su nombre) y puedes corregir el reparto antes de subirlas.",
+  },
+  {
     target: "[data-catalog-export]",
     title: "Catálogo PDF",
     body: "Genera un catálogo en PDF o imágenes listas para mandar por WhatsApp. Cada producto lleva su enlace a la tienda.",
@@ -89,7 +104,7 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: "[data-store-settings]",
     title: "Datos de la tienda",
-    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta, cómo comprar y a dónde entregas, el stock que se descuenta solo con cada pedido y los datos legales (razón social, RUC y dirección) que exige el Libro de Reclamaciones.",
+    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta, cómo comprar y a dónde entregas, el stock que se descuenta solo con cada pedido y los datos del negocio (razón social, RUC y dirección) que aparecen en el Libro de Reclamaciones y en la política de privacidad. También el código de Google y tu dominio propio, si lo tienes.",
   },
   {
     target: "[data-complaints]",
@@ -104,7 +119,7 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: "[data-publish]",
     title: "Publicar en la tienda",
-    body: "Sube tus cambios a la tienda (también con Ctrl + S). La primera vez te pide conectar GitHub con tu token. En 1 o 2 minutos la tienda se actualiza sola.",
+    body: "Sube tus cambios a la tienda (también con Ctrl + S). La primera vez te pide conectar GitHub con tu token. En 1 o 2 minutos la tienda se actualiza sola. Debajo verás cuántas publicaciones llevas este mes: conviene juntar varios cambios en cada una.",
   },
   {
     target: ".admin-more > summary",

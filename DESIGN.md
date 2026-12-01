@@ -144,6 +144,39 @@ Los datos son lo único que puede llamar la atención; el resto del gráfico se 
   redondas (no existe «media visita»).
 - Las cifras de cabecera son fichas con número grande, no gráficos: un número solo no necesita ejes.
 
+## Avisos y cambios en bloque del panel
+
+El panel avisa mucho; para que los avisos se sigan leyendo, cada tipo tiene su sitio y su peso.
+
+- **Lo que impide publicar** va en ámbar lleno: el «!» de la lista y el diálogo «Antes de guardar,
+  completa esto». **Lo que solo conviene revisar** es más discreto: un enlace con un punto sobre la
+  lista («9 cosas por revisar») y, en el producto, un recuadro con el borde izquierdo en ámbar.
+  Nunca es rojo: el rojo queda para eliminar.
+- **Ningún aviso depende solo del color**: el que pide una decisión lo dice con palabras y con el
+  peso de la letra («nombre parecido: compruébalo», «sin producto: elígelo, o no se sube»).
+- **La selección múltiple** no añade pantallas: la misma lista cambia sus filas por casillas, y una
+  barra con borde verde reúne la cuenta, los atajos y las tres acciones. La única roja es «Eliminar».
+- **Un diálogo largo deja sus botones a la vista**: lo que se desplaza es la lista de dentro
+  (fotos del lote, avisos de la revisión), no el diálogo.
+- **Todo cambio en bloque se puede deshacer** desde su aviso, y ese aviso no se va por apartar el
+  cursor: conserva el tiempo que le quedaba.
+- **La barra lateral se desplaza entera**, no solo la lista: las herramientas se van hacia arriba
+  y el buscador, la cuenta, «cosas por revisar» y la barra de selección se quedan pegados. Con la
+  lista como único tramo desplazable, en un portátil de 768 px de alto quedaban dos productos a la
+  vista entre las herramientas y el pie. En el celular la barra no es fija y la lista conserva su
+  propio alto.
+- **Nada queda debajo de lo fijo**: la cabecera y el bloque del buscador miden distinto según el
+  ancho de la ventana y lo que muestren, así que su alto se mide (`js/admin/ui/pinned-heights.js`)
+  y el CSS lo declara como `scroll-padding`. El navegador lo respeta al tabular y el tutorial, al
+  señalar: su foco se recorta a lo que de verdad se ve.
+
+## Páginas de lectura (política de privacidad, Libro de Reclamaciones)
+
+Comparten marco: cabecera mínima con el logotipo y «Volver a la tienda», un icono de trazo junto al
+título y el papel cuadriculado de fondo. El texto no pasa de 65 caracteres por línea. La política
+empieza por un resumen de cuatro líneas en un recuadro con el borde verde, porque casi nadie lee
+más; los plazos van en una tabla de dos columnas que en el teléfono se apila.
+
 ## Descartes
 
 - Fondo crema + serif de alto contraste + terracota: es el cliché "artesanal"; el papel aquí es frío y cuadriculado.

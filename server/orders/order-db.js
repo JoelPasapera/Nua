@@ -67,6 +67,22 @@ const SCHEMA = [
 
 const COLUMNS = "reference, created_at, updated_at, channel, status, items, total_cents, payer_name, payment, problem";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Días que se conserva la huella anónima de quien hizo el pedido (se calcula
+ * con su IP y el día). Solo sirve para limitar los envíos por hora: pasado
+ * ese tiempo no aporta nada, y lo que no hace falta no se guarda.
+ */
+export const TRACE_KEEP_DAYS = 2;
+
+/**
+ * Días que se conserva el nombre con el que el cliente dijo yapear: el plazo
+ * en que todavía puede llegar un reclamo por ese pedido. Después, del pedido
+ * queda lo que se pidió y el total, que ya no dicen de quién era.
+ */
+export const PAYER_KEEP_DAYS = 730;
+
 /** Bases ya preparadas en esta instancia. */
 const ready = new WeakSet();
 
@@ -120,7 +136,7 @@ function rowToOrder(row) {
 export async function insertOrder(db, order, clientKey, now) {
   await ensureSchema(db);
   const stamp = now.toISOString();
-  await db
+  const insert = db
     .prepare(`INSERT INTO pedidos (reference, created_at, updated_at, channel, status, items, total_cents, payer_name, problem, client_key)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (reference) DO UPDATE SET
@@ -133,9 +149,36 @@ export async function insertOrder(db, order, clientKey, now) {
           (pedidos.status = 'nuevo' AND pedidos.channel = 'whatsapp' AND excluded.channel = 'yape')
           OR pedidos.status = 'esperando_pago'
         )`)
-    .bind(order.reference, stamp, stamp, order.channel, order.status, JSON.stringify(order.items), order.totalCents, order.payerName, order.problem ?? null, clientKey)
-    .run();
+    .bind(order.reference, stamp, stamp, order.channel, order.status, JSON.stringify(order.items), order.totalCents, order.payerName, order.problem ?? null, clientKey);
+  // En el mismo viaje a la base se sueltan las huellas que ya no sirven para el límite por hora.
+  await db.batch([insert, forgetTraces(db, now)]);
   return /** @type {StoredOrder} */ (await getOrder(db, order.reference));
+}
+
+/**
+ * Sentencia que borra las huellas de los pedidos de hace más de TRACE_KEEP_DAYS.
+ *
+ * `client_key > ''` usa el índice por huella: solo recorre los pedidos que
+ * todavía la conservan, que son los de los últimos días.
+ * @param {D1Database} db
+ * @param {Date} now
+ * @returns {import("../db.js").D1Statement}
+ */
+function forgetTraces(db, now) {
+  const limit = new Date(now.getTime() - TRACE_KEEP_DAYS * DAY_MS).toISOString();
+  return db.prepare("UPDATE pedidos SET client_key = '' WHERE client_key > '' AND created_at < ?").bind(limit);
+}
+
+/**
+ * Borra de los pedidos antiguos el nombre con el que se dijo yapear.
+ * @param {D1Database} db
+ * @param {Date} now
+ * @returns {Promise<void>}
+ */
+export async function forgetOldPayers(db, now) {
+  await ensureSchema(db);
+  const limit = new Date(now.getTime() - PAYER_KEEP_DAYS * DAY_MS).toISOString();
+  await db.prepare("UPDATE pedidos SET payer_name = '' WHERE created_at < ? AND payer_name > ''").bind(limit).run();
 }
 
 /**

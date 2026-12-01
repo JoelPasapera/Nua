@@ -8,7 +8,7 @@
  */
 
 import { buildCategoryPage, plainPage } from "../../server/store-page.js";
-import { loadCatalogView, loadStoreSettings, loadTemplate, storeFrom } from "../../server/site-assets.js";
+import { loadCatalogView, loadStoreSettings, loadTemplate, publicOrigin, storeFrom } from "../../server/site-assets.js";
 import { htmlHeaders } from "../../server/security-headers.js";
 import { decodeUriPart } from "../../js/lib/uri.js";
 
@@ -32,7 +32,8 @@ export async function onRequestGet(context) {
   /** @type {string | null} */
   let html;
   try {
-    html = buildCategoryPage(template, view, id, origin, storeFrom(settings));
+    const store = storeFrom(settings);
+    html = buildCategoryPage(template, view, id, publicOrigin(store, origin), store);
   } catch (error) {
     // La tienda sigue funcionando con la plantilla sin rellenar: el JavaScript aplica la categoría.
     console.error("[categoría]", error);

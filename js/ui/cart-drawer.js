@@ -190,6 +190,11 @@ export function initCartDrawer(ctx) {
         canShare ? el("button", { className: "link-button", text: "Compartir", attrs: { type: "button" }, dataset: { listShare: "share" } }) : null,
         el("button", { className: "link-button list-clear", text: "Vaciar lista", attrs: { type: "button" }, dataset: { listClear: "" } }),
       ]),
+      // Aquí se envía el pedido: es donde toca decir qué pasa con los datos.
+      el("p", { className: "list-privacy" }, [
+        "Al enviar tu pedido usamos tus datos solo para atenderlo. ",
+        el("a", { text: "Política de privacidad", attrs: { href: "privacidad", target: "_blank", rel: "noopener" } }),
+      ]),
     ];
   }
 

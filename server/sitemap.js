@@ -36,6 +36,7 @@ export function buildSitemap(view, origin) {
   }
 
   entries.push(`  <url><loc>${e(origin)}/libro-de-reclamaciones</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>`);
+  entries.push(`  <url><loc>${e(origin)}/privacidad</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>`);
 
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'

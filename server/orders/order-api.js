@@ -13,7 +13,7 @@ import { getPayment } from "../mercadopago.js";
 import { fail, json, readSmallJson } from "../http.js";
 import { clientKey } from "../db.js";
 import { requireAdmin } from "../admin-auth.js";
-import { countRecentOrders, getOrder, insertOrder, listOrders, recordPayment, updateStatus } from "./order-db.js";
+import { countRecentOrders, forgetOldPayers, getOrder, insertOrder, listOrders, recordPayment, updateStatus } from "./order-db.js";
 import { reconcile } from "./reconcile.js";
 import { isOrderReference } from "../../js/domain/order-reference.js";
 import { canTransition, isOrderStatus } from "../../js/domain/order-status.js";
@@ -276,6 +276,8 @@ export async function listOrdersForAdmin(request, env, fetcher) {
   if (env.TIENDA_DB === undefined) {
     return json({ orders: [], configured: false, onlinePayments: typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "" });
   }
+  // Abrir los pedidos es también el momento de soltar lo que ya no hace falta guardar.
+  await forgetOldPayers(env.TIENDA_DB, new Date());
   return json({
     orders: await listOrders(env.TIENDA_DB, 500),
     configured: true,

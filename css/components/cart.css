@@ -148,6 +148,12 @@
     color: var(--color-sale);
   }
 
+  .list-privacy {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+    text-align: center;
+  }
+
   /* ---- Resumen ---- */
   .summary {
     display: grid;

@@ -13,6 +13,9 @@ import { isSaleActive } from "../domain/sale-window.js";
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
 
+/** Marca con la que sale en la tienda un producto al que no se le escribió ninguna. */
+export const DEFAULT_BRAND = "Núa";
+
 /**
  * @typedef {Object} ValidationIssue
  * @property {string} productId
@@ -97,7 +100,7 @@ function serializeProduct(product, shareImage) {
     id: product.id,
     slug: product.slug,
     name: product.name.trim(),
-    brand: product.brand.trim() === "" ? "Núa" : product.brand.trim(),
+    brand: product.brand.trim() === "" ? DEFAULT_BRAND : product.brand.trim(),
     category: product.category,
     price: product.price,
   };

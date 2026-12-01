@@ -180,7 +180,7 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
   assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
   const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
   const emptyPurchase = { area: "", shipping: "", pickup: "", hours: "", payment: "" };
-  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, purchase: emptyPurchase, stock: { auto: false, since: null }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" } });
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, purchase: emptyPurchase, stock: { auto: false, since: null }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" }, site: { url: "", googleVerification: "" } });
 
   // Datos de compra: texto libre en una línea, recortado; lo que no sea texto queda vacío.
   const purchase = settings.parseSettings({ purchase: { area: "  Lima   Metropolitana ", shipping: "De 24 a 48 horas.\nDesde S/ 8.", pickup: 5, payment: "x".repeat(400) } }).purchase;
@@ -201,6 +201,33 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
   assert.deepEqual(settings.missingLegalData(emptyLegal), ["razón social", "RUC", "dirección", "correo para reclamos"]);
   assert.deepEqual(settings.missingLegalData(legal), []);
   assert.deepEqual(settings.parseSettings(JSON.parse(settings.serializeSettings(parsed))), parsed);
+});
+
+test("dirección principal y código de Google: se guardan limpios, o no se guardan", async () => {
+  const { normalizeGoogleVerification, normalizeSiteUrl, parseSettings } = await import("../js/data/store-settings.js");
+
+  // La dirección queda como sitio: con https, sin ruta ni barra final.
+  assert.equal(normalizeSiteUrl("nua.pe"), "https://nua.pe");
+  assert.equal(normalizeSiteUrl("http://nua.pe/"), "https://nua.pe");
+  assert.equal(normalizeSiteUrl("  https://www.nua.pe/tienda?x=1  "), "https://www.nua.pe");
+  // Lo que no es la dirección de un sitio público no se guarda.
+  for (const wrong of ["", "localhost", "ftp://nua.pe", "https://ana:clave@nua.pe", "no es una dirección", "javascript:alert(1)"]) {
+    assert.equal(normalizeSiteUrl(wrong), "", wrong);
+  }
+
+  // El código de Google: suelto o dentro de la etiqueta que se copia de Search Console.
+  const code = "AbC123_def-456ghiJKL789mnoPQR012stuVWX345yz";
+  assert.equal(normalizeGoogleVerification(code), code);
+  assert.equal(normalizeGoogleVerification(`<meta name="google-site-verification" content="${code}" />`), code);
+  assert.equal(normalizeGoogleVerification(`  <meta name='google-site-verification' content='${code}'>  `), code);
+  // Nada que no tenga forma de código llega a la página.
+  for (const wrong of ["", "corto", "<script>alert(1)</script>", 'content="x" onload="y"', `${code}"><script>`]) {
+    assert.equal(normalizeGoogleVerification(wrong), "", wrong);
+  }
+
+  assert.deepEqual(parseSettings({ site: { url: "nua.pe/", googleVerification: `<meta content="${code}">` } }).site, { url: "https://nua.pe", googleVerification: code });
+  assert.deepEqual(parseSettings({ site: { url: 5, googleVerification: null } }).site, { url: "", googleVerification: "" });
+  assert.deepEqual(parseSettings({ site: "mal" }).site, { url: "", googleVerification: "" });
 });
 
 test("«Cómo comprar»: tres pasos siempre, y solo los datos de entrega y pago que la tienda escribió", async () => {

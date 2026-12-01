@@ -10,7 +10,7 @@
  */
 
 import { buildHomePage } from "../server/store-page.js";
-import { contactFrom, loadCatalogView, loadStoreSettings, loadTemplate, storeFrom } from "../server/site-assets.js";
+import { contactFrom, loadCatalogView, loadStoreSettings, loadTemplate, publicOrigin, storeFrom } from "../server/site-assets.js";
 import { htmlHeaders } from "../server/security-headers.js";
 
 /**
@@ -28,7 +28,8 @@ export async function onRequestGet(context) {
     if (template === null) {
       return context.next();
     }
-    return new Response(buildHomePage(template, view, origin, contactFrom(settings), storeFrom(settings)), { headers: htmlHeaders(300) });
+    const store = storeFrom(settings);
+    return new Response(buildHomePage(template, view, publicOrigin(store, origin), contactFrom(settings), store), { headers: htmlHeaders(300) });
   } catch (error) {
     // Un dato inesperado no puede dejar la portada en blanco: se entrega el archivo estático.
     console.error("[portada]", error);

@@ -164,12 +164,15 @@ export function createAdminState(catalog, settings, stockLedger = EMPTY_LEDGER) 
 
     /**
      * Crea un producto nuevo al principio de la lista y lo selecciona.
+     *
+     * Nace sin categoría, y hay que elegirla antes de publicar. Si naciera en
+     * la primera de la lista, bastaría con olvidarse de cambiarla para que un
+     * shampoo quedara publicado entre los jabones.
      * @returns {Product}
      */
     addProduct() {
       const state = store.getState();
-      const firstLeaf = state.categories.find((category) => category.parent !== undefined) ?? state.categories[0];
-      const product = blankProduct(nextProductId(state.products.map((item) => item.id)), firstLeaf?.id ?? "");
+      const product = blankProduct(nextProductId(state.products.map((item) => item.id)), "");
       store.update((current) => ({ ...current, products: [product, ...current.products], selectedId: product.id, dirty: true }));
       return product;
     },

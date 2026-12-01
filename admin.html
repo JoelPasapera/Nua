@@ -40,12 +40,16 @@
   <link rel="modulepreload" href="js/admin/ui/catalog-export-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/bulk-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/import-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/photo-batch-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/categories-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/tour.js">
   <link rel="modulepreload" href="js/admin/ui/complaints-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/orders-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/stats-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/review-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/product-notes.js">
   <link rel="modulepreload" href="js/admin/ui/image-fallback.js">
+  <link rel="modulepreload" href="js/admin/ui/pinned-heights.js">
   <link rel="modulepreload" href="js/admin/media/image-loader.js">
   <link rel="modulepreload" href="js/lib/dom.js">
   <link rel="modulepreload" href="js/core/store.js">
@@ -61,14 +65,17 @@
   <link rel="modulepreload" href="js/admin/image-store.js">
   <link rel="modulepreload" href="js/admin/catalog-serializer.js">
   <link rel="modulepreload" href="js/admin/ui/confirm-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/list-selection.js">
   <link rel="modulepreload" href="js/domain/sale-window.js">
   <link rel="modulepreload" href="js/admin/media/photo-advice.js">
   <link rel="modulepreload" href="js/admin/ui/image-manager.js">
   <link rel="modulepreload" href="js/admin/ui/variants-editor.js">
   <link rel="modulepreload" href="js/admin/ui/specs-editor.js">
   <link rel="modulepreload" href="js/admin/ui/category-dialog.js">
+  <link rel="modulepreload" href="js/admin/ui/category-options.js">
   <link rel="modulepreload" href="js/admin/media/share-cards.js">
   <link rel="modulepreload" href="js/admin/github/git-blob.js">
+  <link rel="modulepreload" href="js/admin/github/deploy-budget.js">
   <link rel="modulepreload" href="js/admin/github/publish-plan.js">
   <link rel="modulepreload" href="js/admin/stock/stock-file.js">
   <link rel="modulepreload" href="js/admin/ui/github-connect-dialog.js">
@@ -84,7 +91,10 @@
   <link rel="modulepreload" href="js/admin/import/xlsx-writer.js">
   <link rel="modulepreload" href="js/admin/import/catalog-sheet.js">
   <link rel="modulepreload" href="js/admin/import/import-plan.js">
+  <link rel="modulepreload" href="js/domain/photo-name.js">
+  <link rel="modulepreload" href="js/admin/bulk/photo-match.js">
   <link rel="modulepreload" href="js/admin/categories/category-ops.js">
+  <link rel="modulepreload" href="js/lib/viewing-area.js">
   <link rel="modulepreload" href="js/admin/tour/tour-steps.js">
   <link rel="modulepreload" href="js/admin/tour/tour-position.js">
   <link rel="modulepreload" href="js/data/complaints-api.js">
@@ -99,22 +109,28 @@
   <link rel="modulepreload" href="js/admin/stats/stats-view.js">
   <link rel="modulepreload" href="js/admin/ui/charts/bar-list.js">
   <link rel="modulepreload" href="js/admin/ui/charts/column-chart.js">
+  <link rel="modulepreload" href="js/lib/debounce.js">
+  <link rel="modulepreload" href="js/admin/review/catalog-review.js">
+  <link rel="modulepreload" href="js/admin/review/review-memory.js">
+  <link rel="modulepreload" href="js/admin/bulk/selection-ops.js">
   <link rel="modulepreload" href="js/domain/order-items.js">
   <link rel="modulepreload" href="js/domain/owner-mark.js">
   <link rel="modulepreload" href="js/domain/store-repo.js">
   <link rel="modulepreload" href="js/admin/github/github-client.js">
   <link rel="modulepreload" href="js/lib/task-pool.js">
-  <link rel="modulepreload" href="js/domain/photo-name.js">
   <link rel="modulepreload" href="js/lib/border-color.js">
   <link rel="modulepreload" href="js/lib/idle-queue.js">
   <link rel="modulepreload" href="js/lib/photo-extension.js">
   <link rel="modulepreload" href="js/lib/photo-fit.js">
+  <link rel="modulepreload" href="js/domain/sample-catalog.js">
   <link rel="modulepreload" href="js/domain/lima-date.js">
   <link rel="modulepreload" href="js/admin/media/share-card.js">
   <link rel="modulepreload" href="js/admin/catalog-export/catalog-layout.js">
   <link rel="modulepreload" href="js/admin/catalog-export/catalog-renderer.js">
   <link rel="modulepreload" href="js/admin/catalog-export/pdf-writer.js">
   <link rel="modulepreload" href="js/lib/zip-reader.js">
+  <link rel="modulepreload" href="js/lib/word-roots.js">
+  <link rel="modulepreload" href="js/lib/rects.js">
   <link rel="modulepreload" href="js/domain/analytics-events.js">
   <link rel="modulepreload" href="js/admin/ui/charts/chart-tooltip.js">
   <link rel="modulepreload" href="js/admin/ui/charts/mark-explorer.js">
@@ -169,14 +185,36 @@
           <button class="button button--ghost button--small" type="button" data-stats>Estadísticas</button>
           <button class="button button--ghost button--small" type="button" data-bulk-prices>Precios en bloque</button>
           <button class="button button--ghost button--small" type="button" data-import-excel>Excel</button>
+          <button class="button button--ghost button--small" type="button" data-photo-batch>Fotos en lote</button>
           <button class="button button--ghost button--small" type="button" data-catalog-export>Catálogo PDF</button>
           <button class="button button--ghost button--small" type="button" data-categories>Categorías</button>
           <button class="button button--ghost button--small" type="button" data-store-settings>Datos de la tienda</button>
           <button class="button button--ghost button--small admin-reclamos" type="button" data-complaints>Reclamos <span class="admin-badge" hidden data-complaints-badge></span></button>
         </div>
+      </div>
+
+      <!-- Buscar y seleccionar: se queda a la vista mientras se recorre la lista. -->
+      <div class="admin-list__find">
         <label class="visually-hidden" for="list-search">Buscar producto</label>
         <input id="list-search" class="input" type="search" placeholder="Buscar en la lista…" data-list-search>
-        <p class="admin-list__count mono" data-list-count></p>
+        <div class="admin-list__status">
+          <p class="admin-list__count mono" data-list-count></p>
+          <button class="link-button" type="button" aria-pressed="false" data-select-toggle>Seleccionar varios</button>
+        </div>
+        <button class="admin-review-link" type="button" hidden data-review-open></button>
+        <div class="admin-select" hidden data-select-bar>
+          <p class="admin-select__count" role="status" data-select-count></p>
+          <div class="admin-select__picks">
+            <button class="link-button" type="button" data-select-visible>Todos los de la lista</button>
+            <button class="link-button" type="button" hidden data-select-samples>Los de ejemplo</button>
+            <button class="link-button" type="button" data-select-none>Ninguno</button>
+          </div>
+          <div class="admin-select__actions">
+            <button class="button button--ghost button--small" type="button" data-select-move>Mover a…</button>
+            <button class="button button--ghost button--small" type="button" data-select-soldout>Agotar</button>
+            <button class="button button--danger button--small" type="button" data-select-remove>Eliminar</button>
+          </div>
+        </div>
       </div>
 
       <ul class="admin-list__items" data-product-list></ul>
