@@ -10,6 +10,7 @@
  */
 
 import { createStore } from "../core/store.js";
+import { DEFAULT_VARIANT_KIND } from "../domain/variant-kinds.js";
 import { nextProductId, slugify, uniqueSlug } from "./slug.js";
 import { EMPTY_LEDGER } from "./stock/stock-ledger.js";
 
@@ -68,7 +69,7 @@ export function blankProduct(id, category) {
     specs: [],
     thumbnail: "",
     images: [],
-    variantName: "Aroma",
+    variantName: DEFAULT_VARIANT_KIND,
     variants: [{ id: "unica", label: "Única" }],
   };
 }

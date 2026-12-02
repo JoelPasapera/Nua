@@ -111,7 +111,7 @@
             <p class="field__error" id="c-email-error"></p>
           </div>
           <div class="field complaints__wide">
-            <label class="checkbox"><input type="checkbox" name="isMinor" data-minor-toggle> Soy menor de edad</label>
+            <label class="choice"><input class="checkbox" type="checkbox" name="isMinor" data-minor-toggle> Soy menor de edad</label>
           </div>
           <div class="field complaints__wide" hidden data-guardian>
             <label class="field__label" for="c-guardianName">Nombre del padre, madre o apoderado *</label>
@@ -127,8 +127,8 @@
           <div class="field">
             <span class="field__label" id="c-itemType-label">Tipo *</span>
             <div class="complaints__choices" role="radiogroup" aria-labelledby="c-itemType-label">
-              <label class="radio"><input type="radio" name="itemType" value="producto" checked> Producto</label>
-              <label class="radio"><input type="radio" name="itemType" value="servicio"> Servicio</label>
+              <label class="choice"><input class="radio" type="radio" name="itemType" value="producto" checked> Producto</label>
+              <label class="choice"><input class="radio" type="radio" name="itemType" value="servicio"> Servicio</label>
             </div>
             <p class="field__error" id="c-itemType-error"></p>
           </div>
@@ -179,8 +179,8 @@
         <div class="field">
           <span class="field__label" id="c-channel-label">¿Cómo quieres recibir la respuesta? *</span>
           <div class="complaints__choices" role="radiogroup" aria-labelledby="c-channel-label">
-            <label class="radio"><input type="radio" name="responseChannel" value="correo" checked> Por correo electrónico</label>
-            <label class="radio"><input type="radio" name="responseChannel" value="domicilio"> En mi domicilio</label>
+            <label class="choice"><input class="radio" type="radio" name="responseChannel" value="correo" checked> Por correo electrónico</label>
+            <label class="choice"><input class="radio" type="radio" name="responseChannel" value="domicilio"> En mi domicilio</label>
           </div>
           <p class="field__error" id="c-responseChannel-error"></p>
         </div>
@@ -193,8 +193,8 @@
       </div>
 
       <div class="field">
-        <label class="checkbox complaints__accept">
-          <input type="checkbox" name="accepted" required>
+        <label class="choice complaints__accept">
+          <input class="checkbox" type="checkbox" name="accepted" required>
           <span>Declaro que los datos son verdaderos y autorizo su uso para atender este reclamo, conforme a la Ley N.° 29733 de Protección de Datos Personales y a la <a href="privacidad" target="_blank" rel="noopener">política de privacidad</a>. No se usarán para publicidad.</span>
         </label>
         <p class="field__error" id="c-accepted-error"></p>

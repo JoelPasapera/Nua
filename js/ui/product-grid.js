@@ -83,8 +83,17 @@ export function initProductGrid(ctx, cartCommands) {
     }
 
     if (button.dataset.action === "add") {
-      const firstVariant = product.variants[0];
-      cartCommands.add(product, firstVariant.id, 1);
+      const onlyVariant = product.variants[0];
+      cartCommands.add(product, onlyVariant.id, 1);
+      return;
+    }
+
+    if (button.dataset.action === "choose") {
+      // Hay que elegir tipo, aroma, talla…: se abre la ficha, igual que al pulsar el nombre.
+      const link = button.closest(".product-card")?.querySelector(".product-card__link");
+      if (link instanceof HTMLAnchorElement) {
+        link.click();
+      }
       return;
     }
 

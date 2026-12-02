@@ -64,7 +64,7 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: '[data-tour="variantes"]',
     title: "Variantes",
-    body: "Si un producto viene en varios aromas o colores, añádelos aquí y elige la foto de cada uno.",
+    body: "Si un producto viene en varios tipos, aromas o presentaciones, añádelos aquí: cada uno con su nombre y su foto, que subes pulsando su cuadro. La tarjeta de la tienda muestra la foto principal; al abrirla, el cliente ve todos y elige uno.",
   },
   {
     target: "[data-orders]",

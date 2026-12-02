@@ -28,8 +28,10 @@ import { confirmAction } from "./confirm-dialog.js";
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
 
 /** Ayuda de la sección de fotos: la medida recomendada y qué pasa con cada tipo de foto. */
-const PHOTOS_HELP = `La primera es la principal. Lo ideal: cuadradas, de ${IDEAL_SIDE} × ${IDEAL_SIDE} px (mínimo ${SHARP_SIDE}). `
-  + "Sirven afiches y fotos con fondo blanco: se muestran enteras y llenan su recuadro. El panel las optimiza solo.";
+const PHOTOS_HELP = "La foto principal es la que se ve en la tarjeta de la tienda: si vendes varios tipos, "
+  + "usa una foto de todos juntos. Para cambiarla, sube otra y pulsa «Hacer principal» debajo de ella. "
+  + `Lo ideal: cuadradas, de ${IDEAL_SIDE} × ${IDEAL_SIDE} px (mínimo ${SHARP_SIDE}). `
+  + "Sirven afiches y fotos con fondo blanco. El panel las optimiza solo.";
 
 /* ---------------------------- Utilidades de campos ---------------------------- */
 
@@ -290,6 +292,8 @@ export function initProductForm(admin, toast) {
       variants: product.variants,
       images: product.images,
       onChange: (variantName, list) => update((p) => ({ ...p, variantName, variants: list })),
+      // La foto de una variante sube a las del producto, al final: la principal no cambia.
+      uploadPhoto: (file) => images.addPhoto(file),
     });
 
     const images = createImageManager({
@@ -374,7 +378,7 @@ export function initProductForm(admin, toast) {
         el("div", { className: "field field--wide" }, [priceNote]),
       ], "precio"),
 
-      section("Variantes", "Si vendes el mismo producto en varios aromas o colores, añádelos aquí y elige la foto de cada uno.", [variants.element], "variantes"),
+      section("Variantes", "Si vendes el mismo producto en varios tipos, aromas o presentaciones, añádelos aquí con su nombre y su foto.", [variants.element], "variantes"),
 
       section("Características", "Aparecen como ficha técnica: contenido, ingredientes, modo de uso…", [createSpecsEditor(product.specs, (specs) => update((p) => ({ ...p, specs })))], "caracteristicas"),
 

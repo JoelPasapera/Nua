@@ -79,6 +79,7 @@ export const STORE_MODULES = Object.freeze([
   "js/ui/components/price-range-slider.js",
   "js/ui/components/product-card.js",
   "js/domain/product-photos.js",
+  "js/domain/variant-kinds.js",
   "js/ui/components/dialog.js",
   "js/ui/components/rating.js",
   "js/ui/components/price.js",

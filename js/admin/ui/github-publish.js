@@ -119,18 +119,21 @@ export function initGitHubPublish(admin, toast, status, loaded, review) {
       ]);
       return;
     }
-    /** @type {Array<HTMLElement | string>} */
+    // Todo va en una sola línea, en tramos que no se parten por dentro: si la ventana es
+    // estrecha, la línea se corta entre tramos (admin.css pone el «·» que los separa).
+    /** @type {HTMLElement[]} */
     const parts = [
-      "Clave de GitHub guardada en este dispositivo · ",
-      el("button", { className: "link-button", text: "Cambiar clave", attrs: { type: "button" }, on: { click: () => void connect() } }),
-      " · ",
-      el("button", { className: "link-button", text: "Quitar clave", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
+      el("span", { className: "admin-save__part", text: "Clave de GitHub guardada en este dispositivo" }),
+      el("span", { className: "admin-save__part" }, [
+        el("button", { className: "link-button", text: "Cambiar clave", attrs: { type: "button" }, on: { click: () => void connect() } }),
+        " · ",
+        el("button", { className: "link-button", text: "Quitar clave", attrs: { type: "button" }, on: { click: () => void disconnect() } }),
+      ]),
     ];
     const count = publishedThisMonth();
     if (count !== null) {
       // El alojamiento gratuito vuelve a construir la tienda un número limitado de veces al mes.
-      // Va en su propia línea (admin.css), debajo de la de la clave.
-      parts.push(el("span", { className: "admin-save__budget", text: budgetText(count, new Date()), dataset: { level: budgetLevel(count), publishBudget: "" } }));
+      parts.push(el("span", { className: "admin-save__part admin-save__budget", text: budgetText(count, new Date()), dataset: { level: budgetLevel(count), publishBudget: "" } }));
     }
     replaceChildren(info, parts);
   }

@@ -15,7 +15,7 @@
 import { el } from "../../lib/dom.js";
 import { HEART_PATH } from "../../lib/icons.js";
 import { productPath } from "../../core/router.js";
-import { cardBadges, variantSummary } from "../../domain/storefront.js";
+import { cardBadges, cardButton, variantSummary } from "../../domain/storefront.js";
 import { createIcon } from "./icon.js";
 import { createProductImage } from "./product-image.js";
 import { createRating } from "./rating.js";
@@ -75,7 +75,6 @@ function createVariantSummary(product) {
 export function createProductCard(product, options) {
   // Dirección real (/p/…): Google la sigue; un clic normal abre la ficha sin recargar (internal-links.js).
   const href = productPath(product.slug);
-  const soldOut = product.stock <= 0;
   const titleId = `card-title-${product.id}`;
 
   // La segunda foto no se descarga hasta el primer paso del cursor (ver product-grid.js).
@@ -103,15 +102,17 @@ export function createProductCard(product, options) {
     [createHeartIcon()],
   );
 
+  // «Añadir», «Elegir» (si hay que escoger variante) o «Agotado»: la misma regla que en el servidor.
+  const button = cardButton(product);
   const addButton = el("button", {
     className: "button button--small product-card__add",
-    text: soldOut ? "Agotado" : "Añadir",
+    text: button.label,
     attrs: {
       type: "button",
-      disabled: soldOut,
+      disabled: button.disabled,
       "aria-describedby": titleId,
     },
-    dataset: { action: "add", productId: product.id },
+    dataset: { action: button.action, productId: product.id },
   });
 
   const body = el("div", { className: "product-card__body" }, [

@@ -134,9 +134,25 @@ Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
 - **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
   **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
 - **Unidades disponibles:** con 0 aparece como agotado.
-- **Variantes:** si vendes el mismo producto en varios aromas o colores, activa la casilla, escribe
-  cada uno, marca un color de muestra si quieres y elige su foto. Las unidades disponibles son del
-  producto entero: 5 unidades son 5 entre todos sus aromas, y la tienda no deja pedir más.
+- **Foto principal:** es la primera, la que se ve en la tarjeta de la tienda. Si vendes varios
+  tipos de un mismo producto, usa como principal una foto de **todos juntos**. Para cambiarla, sube
+  la foto nueva y pulsa **Hacer principal** debajo de ella (el botón aparece cuando hay más de una).
+- **Variantes:** si vendes el mismo producto en varios tipos, aromas o presentaciones:
+  1. Activa la casilla «Este producto tiene variantes».
+  2. En «¿Qué cambia entre variantes?» elige **Tipo**, Aroma, Presentación, Color, Talla o Tamaño.
+     Si ninguno encaja, elige **Otro…** y escribe el nombre. Es lo que verá el cliente:
+     «Tipo: Anticaspa».
+  3. Escribe el nombre de cada uno y **pulsa su cuadro para subir su foto**. Esa foto se suma a las
+     del producto, pero la principal no cambia. También puedes elegir una de las fotos ya subidas en
+     el desplegable de debajo.
+  4. «Añadir tipo» suma otro.
+
+  En la tienda, la tarjeta muestra la foto principal con el botón **Elegir**. Al abrirla, el cliente
+  ve todos los tipos con su foto; al tocar uno, la ficha enseña su foto y ya puede añadirlo a su
+  lista. Hasta que elige, el botón dice «Elige un tipo», así nadie pide uno sin querer.
+
+  Las unidades disponibles son del producto entero: 5 unidades son 5 entre todos sus tipos, y la
+  tienda no deja pedir más.
 - **Categoría:** elige una o crea otra con «Nueva categoría». Un producto nuevo no trae ninguna
   puesta («Elige una categoría…») y no se puede publicar sin elegirla: así ninguno acaba en la
   primera de la lista por olvido.

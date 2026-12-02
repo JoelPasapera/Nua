@@ -169,25 +169,46 @@
     content: "● ";
   }
 
+  /* Estado de la clave y publicaciones del mes: una sola línea bajo los botones, para que la
+     cabecera fija ocupe lo menos posible. Sin el tope de 65ch de los párrafos, que la partía. */
   .admin-save__folder {
     grid-column: 1 / -1;
     justify-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    max-inline-size: none;
     font-size: var(--step--2);
     color: var(--color-text-muted);
     text-align: end;
+  }
+
+  /* Cada tramo se queda entero; si no cabe, la línea se corta entre tramos. */
+  .admin-save__part {
+    white-space: nowrap;
+  }
+
+  .admin-save__part + .admin-save__part::before {
+    content: "·";
+    margin-inline: 0.4em;
+  }
+
+  /* Los enlaces de la línea, del mismo tamaño que el texto y sin relleno que la haga más alta. */
+  .admin-save__folder .link-button {
+    padding-block: 0;
+    font-size: inherit;
   }
 
   .admin-save__folder:empty {
     display: none;
   }
 
-  /* Publicaciones del mes, en su propia línea: discreto mientras hay margen; cerca del
-     tope cambia el texto y el peso, no solo el color. */
-  .admin-save__budget {
-    display: block;
-  }
-
+  /* Publicaciones del mes: discreto mientras hay margen; cerca del tope cambia el texto y el
+     peso, no solo el color. */
   .admin-save__budget:is([data-level="near"], [data-level="over"]) {
+    /* El aviso largo sí puede partirse: en un celular no cabría en una línea. */
+    white-space: normal;
     color: var(--color-warning);
     font-weight: 700;
   }
@@ -890,6 +911,15 @@
       text-align: start;
     }
 
+    /* En el celular no cabe en una línea: cada tramo en la suya, sin el «·» que los separa. */
+    .admin-save__folder {
+      flex-direction: column;
+    }
+
+    .admin-save__part + .admin-save__part::before {
+      content: none;
+    }
+
     .admin-brand__tag {
       display: none;
     }
@@ -1047,7 +1077,7 @@
   /* Foto con fondo propio (afiche, foto de estudio): entera, con sus bordes
      prolongados hasta llenar el cuadro (js/ui/components/photo-backdrop.js). */
   .admin-item__img[data-photo-bleed="true"],
-  .variant-row__preview[data-photo-bleed="true"] {
+  .variant-photo__img[data-photo-bleed="true"] {
     background: var(--photo-bg, var(--color-surface)) var(--photo-ext, none) center / var(--photo-ext-size, auto) no-repeat;
   }
 
@@ -1415,27 +1445,124 @@
     inline-size: auto;
   }
 
-  .variants-editor__kind {
-    max-inline-size: 18rem;
+  .variants-editor__help {
+    max-inline-size: 60ch;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
   }
 
+  .variants-editor__kind {
+    max-inline-size: 24rem;
+  }
+
+  .variants-editor__kind-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .variants-editor__kind-inputs > * {
+    flex: 1 1 9rem;
+  }
+
+  /* Cada variante: su foto a la izquierda, a la vista; al lado el nombre y, debajo,
+     elegir otra foto de las del producto y el color opcional. */
   .variant-row {
     display: grid;
-    grid-template-columns: minmax(8rem, 1.4fr) auto minmax(10rem, 1.6fr) auto;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-2xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .variant-row__main {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .variant-row__extras {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
   }
 
-  .variant-row--head {
-    font-size: var(--step--2);
-    color: var(--color-text-muted);
+  .variant-row__pick {
+    flex: 1 1 11rem;
+    min-inline-size: 0;
+    font-size: var(--step--1);
   }
 
   .variant-row__color-field {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
   }
+
+  /* El cuadro de la foto: vacío invita a subir; lleno enseña la foto y se cambia al pulsarlo. */
+  .variant-photo {
+    display: grid;
+    place-items: center;
+    inline-size: 5rem;
+    block-size: 5rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface-sunken);
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--step--2);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .variant-photo:hover {
+    border-color: var(--color-accent);
+  }
+
+  .variant-photo--filled {
+    border-style: solid;
+    background: var(--color-surface);
+  }
+
+  .variant-photo:disabled {
+    cursor: progress;
+  }
+
+  .variant-photo__wrap {
+    display: block;
+  }
+
+  .variant-photo__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .variant-photo__plus {
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+
+  .variant-photo__busy {
+    color: var(--color-text-muted);
+  }
+
+  .variant-photo__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
 
   .variant-row__color {
     inline-size: 2.4rem;
@@ -1450,22 +1577,6 @@
     opacity: 0.35;
   }
 
-  .variant-row__photo {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
-  }
-
-  .variant-row__preview {
-    inline-size: 2.6rem;
-    block-size: 2.6rem;
-    flex-shrink: 0;
-    border: var(--border-hairline);
-    border-radius: var(--radius-s);
-    object-fit: contain;
-    background: var(--color-surface-sunken);
-  }
-
   .spec-row {
     display: grid;
     grid-template-columns: 1fr 1.4fr auto;
@@ -1473,16 +1584,9 @@
   }
 
   @media (width < 40rem) {
-    .variant-row {
-      grid-template-columns: 1fr auto;
-    }
-
-    .variant-row__photo {
-      grid-column: 1 / -1;
-    }
-
-    .variant-row--head {
-      display: none;
+    .variant-photo {
+      inline-size: 4rem;
+      block-size: 4rem;
     }
 
     .spec-row {

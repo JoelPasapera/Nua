@@ -14,6 +14,8 @@ import { el, isPlainClick, requireElement } from "../lib/dom.js";
 import { discountPercent } from "../lib/format.js";
 import { maxQtyFor } from "../domain/cart.js";
 import { galleryPhotos } from "../domain/product-photos.js";
+import { chooseVariantText } from "../domain/variant-kinds.js";
+import { createProductImage } from "./components/product-image.js";
 import { DELIVERY_DETAILS, purchaseDetails } from "../domain/purchase-info.js";
 import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
 import { closeDialog, openDialog, wireDialogDismiss } from "./components/dialog.js";
@@ -47,21 +49,30 @@ function createStockNote(product) {
   return el("p", { className: "stock-note stock-note--ok", text: "Disponible." });
 }
 
+/** Texto junto al nombre de la variante mientras no se ha elegido ninguna. */
+const NOTHING_CHOSEN = "sin elegir";
+
 /**
  * Selector de variante con radios nativos (accesibles con flechas por defecto).
- * Si las variantes tienen color se pintan como muestras; si no (tallas), como
- * botones con texto.
+ * - Las que tienen foto propia se pintan como fichas con su foto y su nombre:
+ *   así se ven todos los tipos de un vistazo.
+ * - Las que solo tienen color, como muestras redondas.
+ * - Las demás (tallas), como botones con texto.
+ *
+ * Empieza sin ninguna marcada: la ficha se abre con la foto principal y el
+ * cliente elige; añadir la primera sin preguntar llevaría a pedidos equivocados.
+ *
  * @param {Product} product
- * @param {ProductVariant} selected
  * @param {(variant: ProductVariant) => void} onSelect
  * @returns {HTMLFieldSetElement | null}
  */
-function createVariantPicker(product, selected, onSelect) {
+function createVariantPicker(product, onSelect) {
   if (product.variants.length < 2) {
     return null;
   }
 
-  const current = el("span", { className: "variant-picker__current", text: selected.label });
+  const current = el("span", { className: "variant-picker__current", text: NOTHING_CHOSEN });
+  const withPhotos = product.variants.some((variant) => variant.image !== undefined);
 
   const options = product.variants.map((variant) => {
     const input = el("input", {
@@ -70,7 +81,6 @@ function createVariantPicker(product, selected, onSelect) {
         type: "radio",
         name: "variant",
         value: variant.id,
-        checked: variant.id === selected.id,
         "aria-label": `${product.variantName} ${variant.label}`,
       },
       on: {
@@ -80,6 +90,17 @@ function createVariantPicker(product, selected, onSelect) {
         },
       },
     });
+
+    if (withPhotos) {
+      // Ficha con foto. Una variante sin foto propia en un producto que sí las usa
+      // muestra la principal, para que todas las fichas midan lo mismo.
+      const photo = variant.thumbnail ?? variant.image ?? product.thumbnail;
+      return el("label", { className: "variant-picker__tile" }, [
+        input,
+        el("span", { className: "variant-picker__photo", dataset: { photoFrame: "" } }, [createProductImage(photo, { size: 160 })]),
+        el("span", { className: "variant-picker__name", text: variant.label, attrs: { "aria-hidden": "true" } }),
+      ]);
+    }
 
     if (variant.color !== undefined) {
       return el("label", { className: "variant-picker__swatch", attrs: { title: variant.label }, styles: { "--swatch": variant.color } }, [input]);
@@ -93,7 +114,7 @@ function createVariantPicker(product, selected, onSelect) {
 
   return el("fieldset", { className: "variant-picker" }, [
     el("legend", { className: "variant-picker__legend" }, [`${product.variantName}: `, current]),
-    el("div", { className: "variant-picker__options" }, options),
+    el("div", { className: withPhotos ? "variant-picker__options variant-picker__options--photos" : "variant-picker__options" }, options),
   ]);
 }
 
@@ -202,17 +223,21 @@ export function initProductDialog(ctx, cartCommands) {
    * @returns {HTMLElement}
    */
   function buildContent(product) {
-    let variant = product.variants[0];
+    // Con una sola variante no hay nada que elegir; con varias, el cliente elige.
+    /** @type {ProductVariant | null} */
+    let variant = product.variants.length > 1 ? null : product.variants[0];
     const soldOut = product.stock <= 0;
 
+    // Sin variante elegida, la galería enseña la foto principal y todas las demás.
     const mediaFrame = el("div", { className: "product-detail__media" }, [createGallery(galleryPhotos(product, variant), product.name)]);
 
-    const picker = createVariantPicker(product, variant, (next) => {
+    const picker = createVariantPicker(product, (next) => {
       variant = next;
-      // Si la variante tiene foto propia (otro aroma, otro color), la galería cambia.
+      // Si la variante tiene foto propia (otro tipo, otro color), la galería cambia.
       if (next.image !== undefined) {
         mediaFrame.replaceChildren(createGallery(galleryPhotos(product, next), `${product.name}, ${next.label}`));
       }
+      refreshAddButton();
     });
 
     const stepper = createQuantityStepper({
@@ -225,10 +250,32 @@ export function initProductDialog(ctx, cartCommands) {
 
     const addButton = el("button", {
       className: "button button--large",
-      text: soldOut ? "Agotado" : "Añadir a mi lista",
-      attrs: { type: "button", disabled: soldOut },
-      on: { click: () => cartCommands.add(product, variant.id, stepper.getValue()) },
+      attrs: { type: "button" },
+      on: {
+        click: () => {
+          if (variant !== null) {
+            cartCommands.add(product, variant.id, stepper.getValue());
+          }
+        },
+      },
     });
+
+    /** El botón dice qué falta: «Agotado», «Elige un tipo» o «Añadir a mi lista». */
+    function refreshAddButton() {
+      if (soldOut) {
+        addButton.textContent = "Agotado";
+        addButton.disabled = true;
+        return;
+      }
+      if (variant === null) {
+        addButton.textContent = chooseVariantText(product.variantName);
+        addButton.disabled = true;
+        return;
+      }
+      addButton.textContent = "Añadir a mi lista";
+      addButton.disabled = false;
+    }
+    refreshAddButton();
 
     const isFavorite = () => ctx.store.getState().favorites.includes(product.id);
     const favoriteButton = el(

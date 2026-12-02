@@ -197,6 +197,56 @@
     outline-offset: 3px;
   }
 
+  /* Variantes con foto propia: fichas con su foto y su nombre, para ver todos los tipos
+     de un vistazo. Columnas de ancho fijo: en un celular caben tres. */
+  .variant-picker__options--photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+    gap: var(--space-2xs);
+  }
+
+  .variant-picker__tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+    padding: var(--space-3xs);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color var(--duration-fast);
+  }
+
+  .variant-picker__photo {
+    display: block;
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  .variant-picker__name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .variant-picker__tile:hover {
+    border-color: var(--color-text);
+  }
+
+  /* La elegida: borde del acento y más grueso (no solo el color cambia). */
+  .variant-picker__tile:has(:checked) {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
+  .variant-picker__tile:has(:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
   /* ---- Compra ---- */
   .product-detail__buy {
     display: flex;

@@ -239,6 +239,30 @@ export function variantSummary(product) {
   };
 }
 
+/**
+ * Lo que hace el botón de la tarjeta.
+ * - `add`: añade el producto a la lista sin más (no hay nada que elegir).
+ * - `choose`: abre la ficha, porque antes hay que elegir tipo, aroma, talla…
+ *   Añadir sin preguntar metería siempre la primera variante.
+ * @typedef {{ action: "add" | "choose", label: string, disabled: boolean }} CardButton
+ */
+
+/**
+ * Botón de la tarjeta de un producto. Lo usan el navegador y el servidor, para
+ * que la tarjeta salga igual en los dos.
+ * @param {Product} product
+ * @returns {CardButton}
+ */
+export function cardButton(product) {
+  if (product.stock <= 0) {
+    return { action: "add", label: "Agotado", disabled: true };
+  }
+  if (product.variants.length > 1) {
+    return { action: "choose", label: "Elegir", disabled: false };
+  }
+  return { action: "add", label: "Añadir", disabled: false };
+}
+
 /* ---------------------------- Primera página del catálogo ---------------------------- */
 
 /** Buscador que nunca filtra: la primera página no depende de ningún texto. */

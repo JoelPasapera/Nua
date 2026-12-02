@@ -28,6 +28,7 @@ import { namedWithOwnBackground } from "../js/domain/photo-name.js";
 import { purchaseDetails, purchaseSteps } from "../js/domain/purchase-info.js";
 import {
   cardBadges,
+  cardButton,
   cardPhotoLoading,
   departmentNavItems,
   popularPhotoLoading,
@@ -126,7 +127,6 @@ function variantSummaryHtml(product) {
  */
 export function productCardHtml(product, options) {
   const href = productPath(product.slug);
-  const soldOut = product.stock <= 0;
   const titleId = `card-title-${product.id}`;
 
   const badges = cardBadges(product)
@@ -150,14 +150,16 @@ export function productCardHtml(product, options) {
     "data-product-id": product.id,
   }, tag("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, tag("path", { d: HEART_PATH })));
 
+  // «Añadir», «Elegir» (si hay que escoger variante) o «Agotado»: la misma regla que en el navegador.
+  const button = cardButton(product);
   const addButton = tag("button", {
     class: "button button--small product-card__add",
     type: "button",
-    disabled: soldOut,
+    disabled: button.disabled,
     "aria-describedby": titleId,
-    "data-action": "add",
+    "data-action": button.action,
     "data-product-id": product.id,
-  }, soldOut ? "Agotado" : "Añadir");
+  }, button.label);
 
   const body = tag("div", { class: "product-card__body" },
     tag("p", { class: "product-card__meta mono" },

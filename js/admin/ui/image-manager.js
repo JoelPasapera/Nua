@@ -36,6 +36,8 @@ import { randomSuffix } from "../slug.js";
 /**
  * @typedef {Object} ImageManager
  * @property {HTMLElement} element
+ * @property {(file: File) => Promise<string | null>} addPhoto  Sube una sola foto al final de la
+ *   galería y devuelve su ruta (null si no se pudo). La usan las variantes para subir su foto propia.
  */
 
 /**
@@ -139,38 +141,58 @@ export function createImageManager(options) {
   }
 
   /**
+   * Optimiza una foto y la añade al final de la galería.
+   * @param {File} file
+   * @returns {Promise<{ path: string, uploaded: UploadedPhoto } | null>} null si no se pudo (ya avisado).
+   */
+  async function addOne(file) {
+    processing += 1;
+    render();
+    try {
+      const result = await processImage(file);
+      // El nombre guarda si la foto trae fondo propio: la tienda la pinta a sangre sin tener que mirarla antes.
+      const fileName = photoFileName(randomSuffix(), result.extension, result.source.opaque);
+      const path = `assets/productos/${options.folderName()}/${fileName}`;
+      addPendingImage(path, result.full, result.thumb, result.zoom);
+      images = [...images, path];
+      options.onChange([...images]);
+      return { path, uploaded: { name: file.name, facts: result.source } };
+    } catch (error) {
+      options.onError(error instanceof Error ? error.message : String(error));
+      return null;
+    } finally {
+      processing -= 1;
+      render();
+    }
+  }
+
+  /**
+   * Avisa de lo que convenga mejorar en las fotos recién subidas: como mucho un
+   * aviso por motivo, aunque se suban muchas.
+   * @param {UploadedPhoto[]} uploaded
+   */
+  function adviseOn(uploaded) {
+    for (const notice of uploadNotices(uploaded)) {
+      options.onNotice(notice);
+    }
+  }
+
+  /**
    * Optimiza y añade varias fotos, en orden.
    * @param {FileList | File[]} fileList
    */
   async function addFiles(fileList) {
     const files = [...fileList].filter((file) => file.type.startsWith("image/") || file.name !== "");
-    processing += files.length;
-    render();
 
     /** @type {UploadedPhoto[]} */
     const uploaded = [];
     for (const file of files) {
-      try {
-        const result = await processImage(file);
-        // El nombre guarda si la foto trae fondo propio: la tienda la pinta a sangre sin tener que mirarla antes.
-        const fileName = photoFileName(randomSuffix(), result.extension, result.source.opaque);
-        const path = `assets/productos/${options.folderName()}/${fileName}`;
-        addPendingImage(path, result.full, result.thumb, result.zoom);
-        images = [...images, path];
-        options.onChange([...images]);
-        uploaded.push({ name: file.name, facts: result.source });
-      } catch (error) {
-        options.onError(error instanceof Error ? error.message : String(error));
-      } finally {
-        processing -= 1;
-        render();
+      const added = await addOne(file);
+      if (added !== null) {
+        uploaded.push(added.uploaded);
       }
     }
-
-    // Al terminar el grupo: como mucho un aviso por motivo, aunque se suban muchas fotos.
-    for (const notice of uploadNotices(uploaded)) {
-      options.onNotice(notice);
-    }
+    adviseOn(uploaded);
   }
 
   input.addEventListener("change", () => {
@@ -201,5 +223,15 @@ export function createImageManager(options) {
   });
 
   render();
-  return { element };
+  return {
+    element,
+    async addPhoto(file) {
+      const added = await addOne(file);
+      if (added === null) {
+        return null;
+      }
+      adviseOn([added.uploaded]);
+      return added.path;
+    },
+  };
 }
