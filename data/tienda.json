@@ -8,6 +8,17 @@
   "pagos": {
     "mercadoPago": false
   },
+  "purchase": {
+    "area": "",
+    "shipping": "",
+    "pickup": "",
+    "hours": "",
+    "payment": ""
+  },
+  "stock": {
+    "auto": false,
+    "since": null
+  },
   "legal": {
     "businessName": "",
     "ruc": "",
@@ -17,5 +28,9 @@
   "quote": {
     "validityDays": 7,
     "terms": ""
+  },
+  "site": {
+    "url": "",
+    "googleVerification": ""
   }
 }

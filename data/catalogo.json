@@ -132,46 +132,128 @@
   ],
   "products": [
     {
-      "id": "p042",
-      "slug": "h-2",
-      "name": "H y S Shampoo x 375",
-      "brand": "H y S",
-      "category": "jabon-barra",
-      "price": 1700,
-      "rating": 0,
-      "reviews": 0,
-      "stock": 10,
-      "createdAt": "2026-11-30",
-      "tags": [],
-      "description": "",
-      "specs": [],
-      "thumbnail": "assets/productos/h-2/3c546q.fondo-min.webp",
-      "images": [
-        "assets/productos/h-2/3c546q.fondo.webp"
-      ],
-      "shareImage": "assets/productos/h-2/compartir-p042-53c9762745.jpg"
-    },
-    {
       "id": "p041",
       "slug": "head-shoulders",
       "name": "Head & Shoulders",
-      "brand": "Núa",
+      "brand": "Head & Shoulders",
       "category": "shampoo",
-      "price": 2000,
+      "price": 1700,
       "rating": 0,
       "reviews": 0,
-      "stock": 60,
+      "stock": 100000,
       "createdAt": "2026-11-30",
       "tags": [
         "shampoo"
       ],
-      "description": "H&S",
+      "description": "",
       "specs": [],
       "thumbnail": "assets/productos/p041/5k486l.fondo-min.webp",
+      "hoverThumbnail": "assets/productos/head-shoulders/3d6o0a.fondo-min.webp",
       "images": [
-        "assets/productos/p041/5k486l.fondo.webp"
+        "assets/productos/p041/5k486l.fondo.webp",
+        "assets/productos/head-shoulders/3d6o0a.fondo.webp",
+        "assets/productos/head-shoulders/2a3q68.fondo.webp",
+        "assets/productos/head-shoulders/5a0q6r.fondo.webp",
+        "assets/productos/head-shoulders/3p0t1o.fondo.webp",
+        "assets/productos/head-shoulders/0x0263.fondo.webp",
+        "assets/productos/head-shoulders/695n20.fondo.webp",
+        "assets/productos/head-shoulders/355x3z.fondo.webp",
+        "assets/productos/head-shoulders/633612.fondo.webp",
+        "assets/productos/head-shoulders/3r0m1k.fondo.webp",
+        "assets/productos/head-shoulders/5n1n3l.fondo.webp",
+        "assets/productos/head-shoulders/1z0h6w.fondo.webp",
+        "assets/productos/head-shoulders/09694d.fondo.webp",
+        "assets/productos/head-shoulders/0n5p1b.fondo.webp",
+        "assets/productos/head-shoulders/6r4k4w.fondo.webp"
       ],
-      "shareImage": "assets/productos/p041/compartir-p041-575faa568c.jpg"
+      "shareImage": "assets/productos/p041/compartir-p041-b2a74e24a4.jpg",
+      "variantName": "Tipo",
+      "variants": [
+        {
+          "id": "limpieza-renovadora",
+          "label": "Limpieza Renovadora",
+          "image": "assets/productos/head-shoulders/3d6o0a.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/3d6o0a.fondo-min.webp"
+        },
+        {
+          "id": "suave-y-manejable",
+          "label": "Suave y Manejable",
+          "image": "assets/productos/head-shoulders/2a3q68.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/2a3q68.fondo-min.webp"
+        },
+        {
+          "id": "proteccion-caida",
+          "label": "Proteccion Caida",
+          "image": "assets/productos/head-shoulders/5a0q6r.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/5a0q6r.fondo-min.webp"
+        },
+        {
+          "id": "men",
+          "label": "Men",
+          "image": "assets/productos/head-shoulders/3p0t1o.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/3p0t1o.fondo-min.webp"
+        },
+        {
+          "id": "purificacion-capilar",
+          "label": "Purificación Capilar",
+          "image": "assets/productos/head-shoulders/0x0263.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/0x0263.fondo-min.webp"
+        },
+        {
+          "id": "hidratacion",
+          "label": "Hidratacion",
+          "image": "assets/productos/head-shoulders/695n20.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/695n20.fondo-min.webp"
+        },
+        {
+          "id": "anti-comezon",
+          "label": "Anti - Comezón",
+          "image": "assets/productos/head-shoulders/355x3z.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/355x3z.fondo-min.webp"
+        },
+        {
+          "id": "anti-resequedad",
+          "label": "Anti - Resequedad",
+          "image": "assets/productos/head-shoulders/633612.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/633612.fondo-min.webp"
+        },
+        {
+          "id": "anti-caida",
+          "label": "Anti - Caida",
+          "image": "assets/productos/head-shoulders/3r0m1k.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/3r0m1k.fondo-min.webp"
+        },
+        {
+          "id": "manzana-fresh",
+          "label": "Manzana Fresh",
+          "image": "assets/productos/head-shoulders/5n1n3l.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/5n1n3l.fondo-min.webp"
+        },
+        {
+          "id": "crece-fuerte-desde-la-raiz",
+          "label": "Crece Fuerte Desde La Raiz",
+          "image": "assets/productos/head-shoulders/1z0h6w.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/1z0h6w.fondo-min.webp"
+        },
+        {
+          "id": "limpieza-y-revitalizacion",
+          "label": "Limpieza y Revitalización",
+          "image": "assets/productos/head-shoulders/09694d.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/09694d.fondo-min.webp"
+        },
+        {
+          "id": "men-3-en-1",
+          "label": "Men 3 en 1",
+          "image": "assets/productos/head-shoulders/0n5p1b.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/0n5p1b.fondo-min.webp"
+        },
+        {
+          "id": "dermo-sensitive",
+          "label": "Dermo Sensitive",
+          "image": "assets/productos/head-shoulders/6r4k4w.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/6r4k4w.fondo-min.webp"
+        }
+      ]
     },
     {
       "id": "p040",
@@ -191,7 +273,7 @@
       "images": [
         "assets/productos/p040/2v340t.fondo.webp"
       ],
-      "shareImage": "assets/productos/p040/compartir-p040-54b3d3ef08.jpg"
+      "shareImage": "assets/productos/p040/compartir-p040-93d4fa1675.jpg"
     },
     {
       "id": "p039",
@@ -214,7 +296,7 @@
       "images": [
         "assets/productos/p039/3a0n53.fondo.webp"
       ],
-      "shareImage": "assets/productos/p039/compartir-p039-8d2ccb53aa.jpg"
+      "shareImage": "assets/productos/p039/compartir-p039-3b9a475e34.jpg"
     },
     {
       "id": "p001",
@@ -263,7 +345,7 @@
         "assets/productos/jabon-artesanal-en-barra/rosa.webp",
         "assets/productos/jabon-artesanal-en-barra/coco.webp"
       ],
-      "shareImage": "assets/productos/jabon-artesanal-en-barra/compartir-p001-fc248cbd38.jpg",
+      "shareImage": "assets/productos/jabon-artesanal-en-barra/compartir-p001-a62cbb205f.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -342,7 +424,7 @@
         "assets/productos/jabon-exfoliante-de-cafe/unica.webp",
         "assets/productos/jabon-exfoliante-de-cafe/detalle.webp"
       ],
-      "shareImage": "assets/productos/jabon-exfoliante-de-cafe/compartir-p002-54105745b8.jpg"
+      "shareImage": "assets/productos/jabon-exfoliante-de-cafe/compartir-p002-a6e56d630d.jpg"
     },
     {
       "id": "p003",
@@ -384,7 +466,7 @@
         "assets/productos/jabon-liquido-para-manos-300-ml/citricos.webp",
         "assets/productos/jabon-liquido-para-manos-300-ml/lavanda.webp"
       ],
-      "shareImage": "assets/productos/jabon-liquido-para-manos-300-ml/compartir-p003-a509a3de42.jpg",
+      "shareImage": "assets/productos/jabon-liquido-para-manos-300-ml/compartir-p003-599a2b4cf4.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -446,7 +528,7 @@
         "assets/productos/recarga-jabon-liquido-1-l/grupo.webp",
         "assets/productos/recarga-jabon-liquido-1-l/citricos.webp"
       ],
-      "shareImage": "assets/productos/recarga-jabon-liquido-1-l/compartir-p004-7c6c793bfd.jpg",
+      "shareImage": "assets/productos/recarga-jabon-liquido-1-l/compartir-p004-268bd6e443.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -506,7 +588,7 @@
         "assets/productos/gel-de-ducha-500-ml/citricos.webp",
         "assets/productos/gel-de-ducha-500-ml/lavanda.webp"
       ],
-      "shareImage": "assets/productos/gel-de-ducha-500-ml/compartir-p005-0e9681c4ce.jpg",
+      "shareImage": "assets/productos/gel-de-ducha-500-ml/compartir-p005-abc52e49bc.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -573,7 +655,7 @@
         "assets/productos/gel-de-ducha-hombre-sport-400-ml/unica.webp",
         "assets/productos/gel-de-ducha-hombre-sport-400-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/gel-de-ducha-hombre-sport-400-ml/compartir-p006-4f74fe8979.jpg"
+      "shareImage": "assets/productos/gel-de-ducha-hombre-sport-400-ml/compartir-p006-30a524f498.jpg"
     },
     {
       "id": "p007",
@@ -616,7 +698,7 @@
         "assets/productos/shampoo-sin-sulfatos-400-ml/coco.webp",
         "assets/productos/shampoo-sin-sulfatos-400-ml/menta.webp"
       ],
-      "shareImage": "assets/productos/shampoo-sin-sulfatos-400-ml/compartir-p007-346961d9f1.jpg",
+      "shareImage": "assets/productos/shampoo-sin-sulfatos-400-ml/compartir-p007-93b369fc07.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -676,7 +758,7 @@
         "assets/productos/shampoo-anticaspa-carbon-400-ml/unica.webp",
         "assets/productos/shampoo-anticaspa-carbon-400-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/shampoo-anticaspa-carbon-400-ml/compartir-p008-b540a4ca1d.jpg"
+      "shareImage": "assets/productos/shampoo-anticaspa-carbon-400-ml/compartir-p008-49796598b0.jpg"
     },
     {
       "id": "p009",
@@ -716,7 +798,7 @@
         "assets/productos/shampoo-para-ninos-300-ml/unica.webp",
         "assets/productos/shampoo-para-ninos-300-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/shampoo-para-ninos-300-ml/compartir-p009-18b419de0c.jpg"
+      "shareImage": "assets/productos/shampoo-para-ninos-300-ml/compartir-p009-5aab53e426.jpg"
     },
     {
       "id": "p010",
@@ -753,7 +835,7 @@
         "assets/productos/acondicionador-400-ml/grupo.webp",
         "assets/productos/acondicionador-400-ml/lavanda.webp"
       ],
-      "shareImage": "assets/productos/acondicionador-400-ml/compartir-p010-8be976fb28.jpg",
+      "shareImage": "assets/productos/acondicionador-400-ml/compartir-p010-bc5fb34e9e.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -808,7 +890,7 @@
         "assets/productos/mascarilla-capilar-250-g/grupo.webp",
         "assets/productos/mascarilla-capilar-250-g/aguacate.webp"
       ],
-      "shareImage": "assets/productos/mascarilla-capilar-250-g/compartir-p011-95e68f5d80.jpg",
+      "shareImage": "assets/productos/mascarilla-capilar-250-g/compartir-p011-d9b41e1e88.jpg",
       "variantName": "Ingrediente",
       "variants": [
         {
@@ -866,7 +948,7 @@
         "assets/productos/aceite-capilar-de-argan-30-ml/unica.webp",
         "assets/productos/aceite-capilar-de-argan-30-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/aceite-capilar-de-argan-30-ml/compartir-p012-488b1eb870.jpg"
+      "shareImage": "assets/productos/aceite-capilar-de-argan-30-ml/compartir-p012-1e8d09ff6a.jpg"
     },
     {
       "id": "p013",
@@ -908,7 +990,7 @@
         "assets/productos/desodorante-roll-on-50-ml/aloe.webp",
         "assets/productos/desodorante-roll-on-50-ml/lavanda.webp"
       ],
-      "shareImage": "assets/productos/desodorante-roll-on-50-ml/compartir-p013-a49764f70d.jpg",
+      "shareImage": "assets/productos/desodorante-roll-on-50-ml/compartir-p013-30a4f3dc25.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -968,7 +1050,7 @@
         "assets/productos/desodorante-roll-on-hombre-sport/unica.webp",
         "assets/productos/desodorante-roll-on-hombre-sport/detalle.webp"
       ],
-      "shareImage": "assets/productos/desodorante-roll-on-hombre-sport/compartir-p014-6936e59343.jpg"
+      "shareImage": "assets/productos/desodorante-roll-on-hombre-sport/compartir-p014-ad9191fa42.jpg"
     },
     {
       "id": "p015",
@@ -1011,7 +1093,7 @@
         "assets/productos/desodorante-natural-en-barra-60-g/grupo.webp",
         "assets/productos/desodorante-natural-en-barra-60-g/coco.webp"
       ],
-      "shareImage": "assets/productos/desodorante-natural-en-barra-60-g/compartir-p015-e4c1f0cc96.jpg",
+      "shareImage": "assets/productos/desodorante-natural-en-barra-60-g/compartir-p015-6d155e54f3.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -1066,7 +1148,7 @@
         "assets/productos/desodorante-en-spray-150-ml/menta.webp",
         "assets/productos/desodorante-en-spray-150-ml/rosa.webp"
       ],
-      "shareImage": "assets/productos/desodorante-en-spray-150-ml/compartir-p016-ed9e75e70f.jpg",
+      "shareImage": "assets/productos/desodorante-en-spray-150-ml/compartir-p016-62fe69094b.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -1133,7 +1215,7 @@
         "assets/productos/crema-corporal-500-ml/avena.webp",
         "assets/productos/crema-corporal-500-ml/rosa.webp"
       ],
-      "shareImage": "assets/productos/crema-corporal-500-ml/compartir-p017-171cdd1831.jpg",
+      "shareImage": "assets/productos/crema-corporal-500-ml/compartir-p017-60a948cbb2.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -1196,7 +1278,7 @@
         "assets/productos/crema-de-manos-75-ml/karite.webp",
         "assets/productos/crema-de-manos-75-ml/lavanda.webp"
       ],
-      "shareImage": "assets/productos/crema-de-manos-75-ml/compartir-p018-4a3a5daec7.jpg",
+      "shareImage": "assets/productos/crema-de-manos-75-ml/compartir-p018-a69681df63.jpg",
       "variantName": "Aroma",
       "variants": [
         {
@@ -1262,7 +1344,7 @@
         "assets/productos/crema-facial-hidratante-50-g/grupo.webp",
         "assets/productos/crema-facial-hidratante-50-g/aloe.webp"
       ],
-      "shareImage": "assets/productos/crema-facial-hidratante-50-g/compartir-p019-4106b4d0a3.jpg",
+      "shareImage": "assets/productos/crema-facial-hidratante-50-g/compartir-p019-b9f9642e9f.jpg",
       "variantName": "Ingrediente",
       "variants": [
         {
@@ -1321,7 +1403,7 @@
         "assets/productos/serum-facial-vitamina-c-30-ml/unica.webp",
         "assets/productos/serum-facial-vitamina-c-30-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/serum-facial-vitamina-c-30-ml/compartir-p020-de3e927b8a.jpg"
+      "shareImage": "assets/productos/serum-facial-vitamina-c-30-ml/compartir-p020-ac9c793ff0.jpg"
     },
     {
       "id": "p021",
@@ -1362,7 +1444,7 @@
         "assets/productos/protector-solar-fps-50-120-ml/unica.webp",
         "assets/productos/protector-solar-fps-50-120-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/protector-solar-fps-50-120-ml/compartir-p021-3dafcb509c.jpg"
+      "shareImage": "assets/productos/protector-solar-fps-50-120-ml/compartir-p021-dbe52a800a.jpg"
     },
     {
       "id": "p022",
@@ -1403,7 +1485,7 @@
         "assets/productos/afeitadora-de-4-hojas/grupo.webp",
         "assets/productos/afeitadora-de-4-hojas/azul.webp"
       ],
-      "shareImage": "assets/productos/afeitadora-de-4-hojas/compartir-p022-ad344d885a.jpg",
+      "shareImage": "assets/productos/afeitadora-de-4-hojas/compartir-p022-a6c11d436d.jpg",
       "variantName": "Color",
       "variants": [
         {
@@ -1458,7 +1540,7 @@
         "assets/productos/afeitadora-clasica-de-seguridad/grupo.webp",
         "assets/productos/afeitadora-clasica-de-seguridad/dorado.webp"
       ],
-      "shareImage": "assets/productos/afeitadora-clasica-de-seguridad/compartir-p023-ef6b4f3a79.jpg",
+      "shareImage": "assets/productos/afeitadora-clasica-de-seguridad/compartir-p023-71132340ab.jpg",
       "variantName": "Acabado",
       "variants": [
         {
@@ -1512,7 +1594,7 @@
         "assets/productos/espuma-de-afeitar-200-ml/grupo.webp",
         "assets/productos/espuma-de-afeitar-200-ml/aloe.webp"
       ],
-      "shareImage": "assets/productos/espuma-de-afeitar-200-ml/compartir-p024-db956d5169.jpg",
+      "shareImage": "assets/productos/espuma-de-afeitar-200-ml/compartir-p024-be70bb7b90.jpg",
       "variantName": "Tipo",
       "variants": [
         {
@@ -1569,7 +1651,7 @@
         "assets/productos/locion-after-shave-100-ml/unica.webp",
         "assets/productos/locion-after-shave-100-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/locion-after-shave-100-ml/compartir-p025-02150d62b9.jpg"
+      "shareImage": "assets/productos/locion-after-shave-100-ml/compartir-p025-9500f8884a.jpg"
     },
     {
       "id": "p026",
@@ -1606,7 +1688,7 @@
         "assets/productos/brocha-de-afeitar/grupo.webp",
         "assets/productos/brocha-de-afeitar/negro.webp"
       ],
-      "shareImage": "assets/productos/brocha-de-afeitar/compartir-p026-76f0d57923.jpg",
+      "shareImage": "assets/productos/brocha-de-afeitar/compartir-p026-2a06d767d4.jpg",
       "variantName": "Mango",
       "variants": [
         {
@@ -1666,7 +1748,7 @@
         "assets/productos/toalla-de-bano-70x140/gris.webp",
         "assets/productos/toalla-de-bano-70x140/azul.webp"
       ],
-      "shareImage": "assets/productos/toalla-de-bano-70x140/compartir-p027-0072108872.jpg",
+      "shareImage": "assets/productos/toalla-de-bano-70x140/compartir-p027-c05ebc4c1e.jpg",
       "variantName": "Color",
       "variants": [
         {
@@ -1734,7 +1816,7 @@
         "assets/productos/toalla-de-mano-50x90/salvia.webp",
         "assets/productos/toalla-de-mano-50x90/arena.webp"
       ],
-      "shareImage": "assets/productos/toalla-de-mano-50x90/compartir-p028-0180407de3.jpg",
+      "shareImage": "assets/productos/toalla-de-mano-50x90/compartir-p028-4f681091ff.jpg",
       "variantName": "Color",
       "variants": [
         {
@@ -1795,7 +1877,7 @@
         "assets/productos/juego-de-3-toallas/unica.webp",
         "assets/productos/juego-de-3-toallas/detalle.webp"
       ],
-      "shareImage": "assets/productos/juego-de-3-toallas/compartir-p029-f3bcba0ed2.jpg"
+      "shareImage": "assets/productos/juego-de-3-toallas/compartir-p029-fb18036dfc.jpg"
     },
     {
       "id": "p030",
@@ -1833,7 +1915,7 @@
         "assets/productos/esponja-de-bano/rosa.webp",
         "assets/productos/esponja-de-bano/lila.webp"
       ],
-      "shareImage": "assets/productos/esponja-de-bano/compartir-p030-963baefda0.jpg",
+      "shareImage": "assets/productos/esponja-de-bano/compartir-p030-00914f5f5f.jpg",
       "variantName": "Color",
       "variants": [
         {
@@ -1894,7 +1976,7 @@
         "assets/productos/toallitas-humedas-80-unidades/grupo.webp",
         "assets/productos/toallitas-humedas-80-unidades/aloe.webp"
       ],
-      "shareImage": "assets/productos/toallitas-humedas-80-unidades/compartir-p031-e4d34cdf2a.jpg",
+      "shareImage": "assets/productos/toallitas-humedas-80-unidades/compartir-p031-fadd4ec2d8.jpg",
       "variantName": "Tipo",
       "variants": [
         {
@@ -1949,7 +2031,7 @@
         "assets/productos/cepillo-dental-cerdas-suaves/verde.webp",
         "assets/productos/cepillo-dental-cerdas-suaves/rosa.webp"
       ],
-      "shareImage": "assets/productos/cepillo-dental-cerdas-suaves/compartir-p032-cb10383aa1.jpg",
+      "shareImage": "assets/productos/cepillo-dental-cerdas-suaves/compartir-p032-7c5f1f5854.jpg",
       "variantName": "Color",
       "variants": [
         {
@@ -2009,7 +2091,7 @@
         "assets/productos/pasta-dental-con-fluor-100-ml/unica.webp",
         "assets/productos/pasta-dental-con-fluor-100-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/pasta-dental-con-fluor-100-ml/compartir-p033-753a4d4a18.jpg"
+      "shareImage": "assets/productos/pasta-dental-con-fluor-100-ml/compartir-p033-ccbca5fcac.jpg"
     },
     {
       "id": "p034",
@@ -2044,7 +2126,7 @@
         "assets/productos/pasta-dental-blanqueadora-carbon/unica.webp",
         "assets/productos/pasta-dental-blanqueadora-carbon/detalle.webp"
       ],
-      "shareImage": "assets/productos/pasta-dental-blanqueadora-carbon/compartir-p034-c6ef561e04.jpg"
+      "shareImage": "assets/productos/pasta-dental-blanqueadora-carbon/compartir-p034-35f7dc835e.jpg"
     },
     {
       "id": "p035",
@@ -2079,7 +2161,7 @@
         "assets/productos/enjuague-bucal-500-ml/unica.webp",
         "assets/productos/enjuague-bucal-500-ml/detalle.webp"
       ],
-      "shareImage": "assets/productos/enjuague-bucal-500-ml/compartir-p035-8b89f5b9fe.jpg"
+      "shareImage": "assets/productos/enjuague-bucal-500-ml/compartir-p035-5500837e62.jpg"
     },
     {
       "id": "p036",
@@ -2117,7 +2199,7 @@
         "assets/productos/kit-de-bano-relajante/unica.webp",
         "assets/productos/kit-de-bano-relajante/alterno.webp"
       ],
-      "shareImage": "assets/productos/kit-de-bano-relajante/compartir-p036-6edd970c97.jpg"
+      "shareImage": "assets/productos/kit-de-bano-relajante/compartir-p036-0ffd8a16e6.jpg"
     },
     {
       "id": "p037",
@@ -2151,7 +2233,7 @@
         "assets/productos/kit-de-afeitado-clasico/unica.webp",
         "assets/productos/kit-de-afeitado-clasico/alterno.webp"
       ],
-      "shareImage": "assets/productos/kit-de-afeitado-clasico/compartir-p037-e91f42f152.jpg"
+      "shareImage": "assets/productos/kit-de-afeitado-clasico/compartir-p037-e51b5dcfb0.jpg"
     },
     {
       "id": "p038",
@@ -2188,7 +2270,7 @@
         "assets/productos/kit-viajero/unica.webp",
         "assets/productos/kit-viajero/alterno.webp"
       ],
-      "shareImage": "assets/productos/kit-viajero/compartir-p038-c554d33b2a.jpg"
+      "shareImage": "assets/productos/kit-viajero/compartir-p038-1d9916ddc5.jpg"
     }
   ]
 }
