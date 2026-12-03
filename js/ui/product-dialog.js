@@ -237,6 +237,8 @@ export function initProductDialog(ctx, cartCommands) {
       if (next.image !== undefined) {
         mediaFrame.replaceChildren(createGallery(galleryPhotos(product, next), `${product.name}, ${next.label}`));
       }
+      // Cada variante empieza en 1: tras añadir 3 de una, al pasar a otra no hay que bajar la cantidad a mano.
+      stepper.reset(1);
       refreshAddButton();
     });
 

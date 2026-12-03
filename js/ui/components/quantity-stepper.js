@@ -23,6 +23,7 @@ import { el } from "../../lib/dom.js";
  * @property {HTMLElement} element
  * @property {() => number} getValue
  * @property {(max: number) => void} setMax
+ * @property {(value: number) => void} reset  Pone un valor sin avisar por onChange (lo pide quien lo creó).
  */
 
 /**
@@ -101,6 +102,10 @@ export function createQuantityStepper(options) {
     setMax(nextMax) {
       max = Math.max(min, nextMax);
       value = clamp(value, min, max);
+      render();
+    },
+    reset(nextValue) {
+      value = clamp(nextValue, min, max);
       render();
     },
   };

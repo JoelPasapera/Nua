@@ -31,7 +31,8 @@ export function createCartCommands(ctx, openCart) {
       }
 
       const variant = ctx.repository.variantOf(product, variantId);
-      const detail = product.variants.length > 1 ? ` (${product.variantName.toLowerCase()} ${variant.label})` : "";
+      // Igual que en la cotización: solo el nombre de la variante, sin «tipo» delante.
+      const detail = product.variants.length > 1 ? ` (${variant.label})` : "";
       // Si no cabían todas las pedidas, se dice cuántas entraron: el aviso no puede prometer más.
       const message = added < qty
         ? `Añadiste ${pluralize(added, "unidad", "unidades")} de ${product.name}${detail}: es lo máximo disponible.`

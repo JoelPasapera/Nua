@@ -144,7 +144,7 @@ test("formatListText arma un mensaje legible para WhatsApp", () => {
   const lines = text.split("\n");
   assert.equal(lines[0], "Hola, quiero hacer este pedido en Núa:");
   assert.match(text, /• 2 × Olla de acero: S\/\s?239\.80/);
-  assert.match(text, /• 1 × Vestido de lino \(talla M\): S\/\s?139\.90/);
+  assert.match(text, /• 1 × Vestido de lino \(M\): S\/\s?139\.90/);
   assert.match(text, /Total: S\/\s?379\.70 \(3 unidades\)/);
   assert.equal(lines[lines.length - 1], "Lista del 28 de noviembre de 2026");
 });

@@ -65,7 +65,9 @@ export function formatListDate(date) {
 }
 
 /**
- * Nombre de una línea con su variante: "Gel de ducha 500 ml (aroma Coco)".
+ * Nombre de una línea con su variante: "Head & Shoulders (Hidratación)". Va solo el
+ * nombre de la variante, sin «tipo» o «aroma» delante: en la cotización y en la
+ * lista se lee mejor y así lo nombra el negocio.
  * @param {ResolvedCartLine} line
  * @returns {string}
  */
@@ -73,7 +75,7 @@ export function lineLabel(line) {
   if (line.product.variants.length < 2) {
     return line.product.name;
   }
-  return `${line.product.name} (${line.product.variantName.toLowerCase()} ${line.variant.label})`;
+  return `${line.product.name} (${line.variant.label})`;
 }
 
 /**
