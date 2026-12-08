@@ -276,26 +276,6 @@
       ]
     },
     {
-      "id": "p040",
-      "slug": "h",
-      "name": "H y S",
-      "brand": "H y S",
-      "category": "shampoo",
-      "price": 1600,
-      "rating": 0,
-      "reviews": 0,
-      "stock": 10,
-      "createdAt": "2026-11-30",
-      "tags": [],
-      "description": "",
-      "specs": [],
-      "thumbnail": "assets/productos/p040/2v340t.fondo-min.webp",
-      "images": [
-        "assets/productos/p040/2v340t.fondo.webp"
-      ],
-      "shareImage": "assets/productos/p040/compartir-p040-93d4fa1675.jpg"
-    },
-    {
       "id": "p039",
       "slug": "p",
       "name": "Prestobarba",
