@@ -148,43 +148,23 @@
       "description": "",
       "specs": [],
       "thumbnail": "assets/productos/p041/5k486l.fondo-min.webp",
-      "hoverThumbnail": "assets/productos/head-shoulders/3d6o0a.fondo-min.webp",
+      "hoverThumbnail": "assets/productos/head-shoulders/3k2v2m.fondo-min.webp",
       "images": [
         "assets/productos/p041/5k486l.fondo.webp",
-        "assets/productos/head-shoulders/3d6o0a.fondo.webp",
-        "assets/productos/head-shoulders/2a3q68.fondo.webp",
-        "assets/productos/head-shoulders/5a0q6r.fondo.webp",
-        "assets/productos/head-shoulders/3p0t1o.fondo.webp",
-        "assets/productos/head-shoulders/0x0263.fondo.webp",
-        "assets/productos/head-shoulders/695n20.fondo.webp",
-        "assets/productos/head-shoulders/355x3z.fondo.webp",
-        "assets/productos/head-shoulders/633612.fondo.webp",
-        "assets/productos/head-shoulders/3r0m1k.fondo.webp",
-        "assets/productos/head-shoulders/5n1n3l.fondo.webp",
-        "assets/productos/head-shoulders/1z0h6w.fondo.webp",
-        "assets/productos/head-shoulders/09694d.fondo.webp",
-        "assets/productos/head-shoulders/0n5p1b.fondo.webp",
-        "assets/productos/head-shoulders/6r4k4w.fondo.webp",
-        "assets/productos/head-shoulders/5y3y4h.fondo.webp",
-        "assets/productos/head-shoulders/5u4a09.fondo.webp",
-        "assets/productos/head-shoulders/043b2c.fondo.webp",
-        "assets/productos/head-shoulders/0c3i21.fondo.webp",
-        "assets/productos/head-shoulders/1n5s4n.fondo.webp",
-        "assets/productos/head-shoulders/5i1d6c.fondo.webp",
-        "assets/productos/head-shoulders/6i3k6y.fondo.webp",
-        "assets/productos/head-shoulders/4t3j11.fondo.webp",
-        "assets/productos/head-shoulders/12622l.fondo.webp",
-        "assets/productos/head-shoulders/6r5x2h.fondo.webp",
-        "assets/productos/head-shoulders/2z6h1v.fondo.webp",
-        "assets/productos/head-shoulders/050o23.fondo.webp",
-        "assets/productos/head-shoulders/6b0u4u.fondo.webp",
-        "assets/productos/head-shoulders/5d192y.fondo.webp",
-        "assets/productos/head-shoulders/331d6o.fondo.webp",
-        "assets/productos/head-shoulders/1i3k1o.fondo.webp",
-        "assets/productos/head-shoulders/0x2f3o.fondo.webp",
-        "assets/productos/head-shoulders/6z6e04.fondo.webp",
-        "assets/productos/head-shoulders/4v485n.fondo.webp",
-        "assets/productos/head-shoulders/265h2m.fondo.webp"
+        "assets/productos/head-shoulders/3k2v2m.fondo.webp",
+        "assets/productos/head-shoulders/222j6c.fondo.webp",
+        "assets/productos/head-shoulders/6j200u.fondo.webp",
+        "assets/productos/head-shoulders/2p6a2t.fondo.webp",
+        "assets/productos/head-shoulders/3t5z6c.fondo.webp",
+        "assets/productos/head-shoulders/2y6w5h.fondo.webp",
+        "assets/productos/head-shoulders/2l2l0f.fondo.webp",
+        "assets/productos/head-shoulders/5k4v3j.fondo.webp",
+        "assets/productos/head-shoulders/1j720y.fondo.webp",
+        "assets/productos/head-shoulders/123c41.fondo.webp",
+        "assets/productos/head-shoulders/0q5b6r.fondo.webp",
+        "assets/productos/head-shoulders/0x6y13.fondo.webp",
+        "assets/productos/head-shoulders/0w1v2h.fondo.webp",
+        "assets/productos/head-shoulders/205610.fondo.webp"
       ],
       "shareImage": "assets/productos/p041/compartir-p041-b2a74e24a4.jpg",
       "variantName": "Tipo",
@@ -192,86 +172,86 @@
         {
           "id": "limpieza-renovadora",
           "label": "Limpieza Renovadora",
-          "image": "assets/productos/head-shoulders/5y3y4h.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/5y3y4h.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/3k2v2m.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/3k2v2m.fondo-min.webp"
         },
         {
           "id": "suave-y-manejable",
           "label": "Suave y Manejable",
-          "image": "assets/productos/head-shoulders/5u4a09.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/5u4a09.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/222j6c.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/222j6c.fondo-min.webp"
         },
         {
           "id": "proteccion-caida",
           "label": "Proteccion Caida",
-          "image": "assets/productos/head-shoulders/043b2c.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/043b2c.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/6j200u.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/6j200u.fondo-min.webp"
         },
         {
           "id": "men",
           "label": "Men",
-          "image": "assets/productos/head-shoulders/0c3i21.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/0c3i21.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/2p6a2t.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/2p6a2t.fondo-min.webp"
         },
         {
           "id": "purificacion-capilar",
           "label": "Purificación Capilar",
-          "image": "assets/productos/head-shoulders/1n5s4n.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/1n5s4n.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/3t5z6c.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/3t5z6c.fondo-min.webp"
         },
         {
           "id": "hidratacion",
           "label": "Hidratacion",
-          "image": "assets/productos/head-shoulders/5i1d6c.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/5i1d6c.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/2y6w5h.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/2y6w5h.fondo-min.webp"
         },
         {
           "id": "anti-comezon",
           "label": "Anti - Comezón",
-          "image": "assets/productos/head-shoulders/6z6e04.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/6z6e04.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/2l2l0f.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/2l2l0f.fondo-min.webp"
         },
         {
           "id": "anti-resequedad",
           "label": "Anti - Resequedad",
-          "image": "assets/productos/head-shoulders/1i3k1o.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/1i3k1o.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/5k4v3j.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/5k4v3j.fondo-min.webp"
         },
         {
           "id": "anti-caida",
           "label": "Anti - Caida",
-          "image": "assets/productos/head-shoulders/0x2f3o.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/0x2f3o.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/1j720y.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/1j720y.fondo-min.webp"
         },
         {
           "id": "manzana-fresh",
           "label": "Manzana Fresh",
-          "image": "assets/productos/head-shoulders/331d6o.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/331d6o.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/123c41.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/123c41.fondo-min.webp"
         },
         {
           "id": "crece-fuerte-desde-la-raiz",
           "label": "Crece Fuerte Desde La Raiz",
-          "image": "assets/productos/head-shoulders/265h2m.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/265h2m.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/0q5b6r.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/0q5b6r.fondo-min.webp"
         },
         {
           "id": "limpieza-y-revitalizacion",
           "label": "Limpieza y Revitalización",
-          "image": "assets/productos/head-shoulders/4v485n.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/4v485n.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/0x6y13.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/0x6y13.fondo-min.webp"
         },
         {
           "id": "men-3-en-1",
           "label": "Men 3 en 1",
-          "image": "assets/productos/head-shoulders/6b0u4u.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/6b0u4u.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/0w1v2h.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/0w1v2h.fondo-min.webp"
         },
         {
           "id": "dermo-sensitive",
           "label": "Dermo Sensitive",
-          "image": "assets/productos/head-shoulders/5d192y.fondo.webp",
-          "thumbnail": "assets/productos/head-shoulders/5d192y.fondo-min.webp"
+          "image": "assets/productos/head-shoulders/205610.fondo.webp",
+          "thumbnail": "assets/productos/head-shoulders/205610.fondo-min.webp"
         }
       ]
     },
