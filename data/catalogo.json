@@ -132,6 +132,92 @@
   ],
   "products": [
     {
+      "id": "p042",
+      "slug": "savital",
+      "name": "Savital",
+      "brand": "Savital",
+      "category": "shampoo",
+      "price": 1000,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 10000,
+      "createdAt": "2026-12-09",
+      "tags": [],
+      "description": "",
+      "specs": [],
+      "thumbnail": "assets/productos/savital/632b5n.fondo-min.webp",
+      "hoverThumbnail": "assets/productos/savital/6s311a.fondo-min.webp",
+      "images": [
+        "assets/productos/savital/632b5n.fondo.webp",
+        "assets/productos/savital/6s311a.fondo.webp",
+        "assets/productos/savital/6p4760.fondo.webp",
+        "assets/productos/savital/3j093b.fondo.webp",
+        "assets/productos/savital/2p1x2l.fondo.webp",
+        "assets/productos/savital/2k3w5q.fondo.webp",
+        "assets/productos/savital/4a3t6u.fondo.webp",
+        "assets/productos/savital/2v0q0h.fondo.webp",
+        "assets/productos/savital/4r0x59.fondo.webp"
+      ],
+      "shareImage": "assets/productos/savital/compartir-p042-96b1759ead.jpg",
+      "variantName": "Tipo",
+      "variants": [
+        {
+          "id": "colageno-y-sabila",
+          "label": "Colágeno y Sábila",
+          "image": "assets/productos/savital/632b5n.fondo.webp",
+          "thumbnail": "assets/productos/savital/632b5n.fondo-min.webp"
+        },
+        {
+          "id": "aceite-de-jojoba",
+          "label": "Aceite De Jojoba",
+          "image": "assets/productos/savital/6s311a.fondo.webp",
+          "thumbnail": "assets/productos/savital/6s311a.fondo-min.webp"
+        },
+        {
+          "id": "serum-de-aminoacidos-y-sabila",
+          "label": "Sérum de Aminoácidos y Sábila",
+          "image": "assets/productos/savital/6p4760.fondo.webp",
+          "thumbnail": "assets/productos/savital/6p4760.fondo-min.webp"
+        },
+        {
+          "id": "anticaspa",
+          "label": "Anticaspa",
+          "image": "assets/productos/savital/3j093b.fondo.webp",
+          "thumbnail": "assets/productos/savital/3j093b.fondo-min.webp"
+        },
+        {
+          "id": "multioleos-y-sabila",
+          "label": "Multióleos y Sábila",
+          "image": "assets/productos/savital/2p1x2l.fondo.webp",
+          "thumbnail": "assets/productos/savital/2p1x2l.fondo-min.webp"
+        },
+        {
+          "id": "complejo-hialuronico-y-sabila",
+          "label": "Complejo Hialurónico y Sábila",
+          "image": "assets/productos/savital/2k3w5q.fondo.webp",
+          "thumbnail": "assets/productos/savital/2k3w5q.fondo-min.webp"
+        },
+        {
+          "id": "anticaspa-menta-eucalipto-y-sabila",
+          "label": "Anticaspa Menta, Eucalipto y Sábila",
+          "image": "assets/productos/savital/4a3t6u.fondo.webp",
+          "thumbnail": "assets/productos/savital/4a3t6u.fondo-min.webp"
+        },
+        {
+          "id": "elixir-de-romero-biotina-y-sabila",
+          "label": "Elixir de Romero, Biotina y Sábila",
+          "image": "assets/productos/savital/2v0q0h.fondo.webp",
+          "thumbnail": "assets/productos/savital/2v0q0h.fondo-min.webp"
+        },
+        {
+          "id": "multivitaminas-y-sabila",
+          "label": "Multivitaminas y Sábila",
+          "image": "assets/productos/savital/4r0x59.fondo.webp",
+          "thumbnail": "assets/productos/savital/4r0x59.fondo-min.webp"
+        }
+      ]
+    },
+    {
       "id": "p041",
       "slug": "head-shoulders",
       "name": "Head & Shoulders",
