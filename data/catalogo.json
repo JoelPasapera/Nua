@@ -132,9 +132,82 @@
   ],
   "products": [
     {
+      "id": "p043",
+      "slug": "savital-acondicionador",
+      "name": "Savital Acondicionador",
+      "brand": "Savital",
+      "category": "acondicionador",
+      "price": 1000,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 100000,
+      "createdAt": "2026-12-11",
+      "tags": [],
+      "description": "",
+      "specs": [],
+      "thumbnail": "assets/productos/savital-acondicionador/0j2n3n.fondo-min.webp",
+      "hoverThumbnail": "assets/productos/savital-acondicionador/39501k.fondo-min.webp",
+      "images": [
+        "assets/productos/savital-acondicionador/0j2n3n.fondo.webp",
+        "assets/productos/savital-acondicionador/39501k.fondo.webp",
+        "assets/productos/savital-acondicionador/4t505x.fondo.webp",
+        "assets/productos/savital-acondicionador/1x432j.fondo.webp",
+        "assets/productos/savital-acondicionador/5u4x45.fondo.webp",
+        "assets/productos/savital-acondicionador/57622m.fondo.webp",
+        "assets/productos/savital-acondicionador/0e3p2b.fondo.webp",
+        "assets/productos/savital-acondicionador/1t5r0o.fondo.webp"
+      ],
+      "shareImage": "assets/productos/savital-acondicionador/compartir-p043-c9f0495ff2.jpg",
+      "variantName": "Tipo",
+      "variants": [
+        {
+          "id": "aceite-de-jojoba-argan-y-sabila",
+          "label": "Aceite de Jojoba, Argán y Sábila",
+          "image": "assets/productos/savital-acondicionador/39501k.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/39501k.fondo-min.webp"
+        },
+        {
+          "id": "multivitaminas-y-sabila",
+          "label": "MultiVitaminas y Sábila",
+          "image": "assets/productos/savital-acondicionador/4t505x.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/4t505x.fondo-min.webp"
+        },
+        {
+          "id": "elixir-de-romero-biotina-y-sabila",
+          "label": "Elixir de Romero, Biotina y Sábila",
+          "image": "assets/productos/savital-acondicionador/1x432j.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/1x432j.fondo-min.webp"
+        },
+        {
+          "id": "celulas-madre-restauracion-profunda",
+          "label": "Células Madre / Restauración Profunda",
+          "image": "assets/productos/savital-acondicionador/5u4x45.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/5u4x45.fondo-min.webp"
+        },
+        {
+          "id": "colageno-y-sabila",
+          "label": "Colágeno y Sábila",
+          "image": "assets/productos/savital-acondicionador/57622m.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/57622m.fondo-min.webp"
+        },
+        {
+          "id": "complejo-hialuronico-y-sabila",
+          "label": "Complejo Hialurónico y Sábila",
+          "image": "assets/productos/savital-acondicionador/0e3p2b.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/0e3p2b.fondo-min.webp"
+        },
+        {
+          "id": "multioleos-y-sabila",
+          "label": "Multióleos y Sábila",
+          "image": "assets/productos/savital-acondicionador/1t5r0o.fondo.webp",
+          "thumbnail": "assets/productos/savital-acondicionador/1t5r0o.fondo-min.webp"
+        }
+      ]
+    },
+    {
       "id": "p042",
       "slug": "savital",
-      "name": "Savital",
+      "name": "Savital Shampoo",
       "brand": "Savital",
       "category": "shampoo",
       "price": 1000,
@@ -145,10 +218,10 @@
       "tags": [],
       "description": "",
       "specs": [],
-      "thumbnail": "assets/productos/savital/1l623y.fondo-min.webp",
+      "thumbnail": "assets/productos/savital/2a3t2a.fondo-min.webp",
       "hoverThumbnail": "assets/productos/savital/632b5n.fondo-min.webp",
       "images": [
-        "assets/productos/savital/1l623y.fondo.webp",
+        "assets/productos/savital/2a3t2a.fondo.webp",
         "assets/productos/savital/632b5n.fondo.webp",
         "assets/productos/savital/6s311a.fondo.webp",
         "assets/productos/savital/6p4760.fondo.webp",
@@ -159,7 +232,7 @@
         "assets/productos/savital/2v0q0h.fondo.webp",
         "assets/productos/savital/4r0x59.fondo.webp"
       ],
-      "shareImage": "assets/productos/savital/compartir-p042-702c57118d.jpg",
+      "shareImage": "assets/productos/savital/compartir-p042-2d4a21dae8.jpg",
       "variantName": "Tipo",
       "variants": [
         {
