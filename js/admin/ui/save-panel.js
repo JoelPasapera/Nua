@@ -9,7 +9,9 @@
  * el catálogo nunca apunte a una foto que aún no existe.
  */
 
+import { limaDate } from "../../domain/lima-date.js";
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
+import { downloadBlob } from "../../lib/download.js";
 import { pluralize } from "../../lib/format.js";
 import { referencedFiles, serializeCatalog } from "../catalog-serializer.js";
 import { buildShareCards } from "../media/share-cards.js";
@@ -206,12 +208,7 @@ export function initSavePanel(admin, toast, status, review) {
       return;
     }
 
-    const url = URL.createObjectURL(zip);
-    const link = el("a", { attrs: { href: url, download: `nua-catalogo-${new Date().toISOString().slice(0, 10)}.zip` } });
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    downloadBlob(zip, `nua-catalogo-${limaDate()}.zip`);
 
     admin.markSaved(state);
     status.finish();

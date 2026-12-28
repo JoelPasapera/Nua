@@ -15,6 +15,7 @@ import { el, findElement, requireElement } from "../lib/dom.js";
 import { debounce } from "../lib/debounce.js";
 import { pluralize } from "../lib/format.js";
 import { countActiveFilters } from "../domain/catalog-query.js";
+import { shownPrice } from "../domain/line-price.js";
 
 /** @typedef {import("../types.js").CatalogQuery} CatalogQuery */
 /** @typedef {import("../types.js").CatalogResult} CatalogResult */
@@ -91,7 +92,7 @@ function buildFormContent(ctx, onSlide) {
     ),
   );
 
-  const slider = createPriceRangeSlider({ prices: repository.products.map((product) => product.price), onInput: onSlide });
+  const slider = createPriceRangeSlider({ prices: repository.products.map((product) => shownPrice(product).cents), onInput: onSlide });
 
   const price = createGroup("Precio (S/)", [
     slider.element,

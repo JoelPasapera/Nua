@@ -35,9 +35,11 @@
 import { escapeHtml, fillMarker, setBooleanAttribute } from "./html.js";
 import { absoluteUrl, productStructuredData, shareDescription, STORE_NAME } from "./product-page.js";
 import { categoryPath, childrenOf, productsIn } from "./catalog-view.js";
-import { chipHtml, departmentNavHtml, footerLinksHtml, howToBuyHtml, popularHtml, productGridHtml, showcaseHtml } from "./store-markup.js";
+import { chipHtml, departmentNavHtml, footerLinksHtml, homeHeadingHtml, howToBuyHtml, popularHtml, productGridHtml, showcaseHtml } from "./store-markup.js";
 import { DEFAULT_SETTINGS } from "../js/data/store-settings.js";
-import { HOME_DESCRIPTION, HOME_TITLE, categoryLead, categoryTitle, productTitle } from "../js/domain/seo-text.js";
+import { categoryLead, categoryTitle, homeDescription, homeTitle, productTitle } from "../js/domain/seo-text.js";
+import { isSoldOut } from "../js/domain/availability.js";
+import { shownPrice } from "../js/domain/line-price.js";
 import { openingPhoto } from "../js/domain/product-photos.js";
 import { firstPage } from "../js/domain/storefront.js";
 import { PAGE_SIZE } from "../js/data/commerce-rules.js";
@@ -78,8 +80,8 @@ import { pluralize } from "../js/lib/format.js";
 /**
  * Lo que se ve en la página antes de que cargue el JavaScript.
  * @typedef {Object} PageBody
- * @property {string | null} heading     Texto del h1; null deja el de la portada.
- * @property {string | null} lead        Entradilla; null deja la de la portada.
+ * @property {string | null} heading     Texto del h1; null pone el titular de la portada (el de los datos de la tienda).
+ * @property {string | null} lead        Entradilla; null pone la presentación de la portada.
  * @property {readonly Product[]} products  Tarjetas de la cuadrícula, ya en orden.
  * @property {number | null} total       Productos que cuenta la barra («38 productos»); null la deja vacía.
  * @property {string} categoryId         Categoría filtrada ("" en la portada y en un producto).
@@ -168,12 +170,11 @@ export function renderPage(template, meta, body, view, needsBase, store = DEFAUL
   const photoPreload = meta.openingPhoto === undefined ? "" : `<link rel="preload" as="image" href="${escapeHtml(meta.openingPhoto)}" fetchpriority="high">`;
   html = fillMarker(html, "<!--ssr:photo-preload-->", photoPreload);
   html = fillMarker(html, "<!--ssr:departments-->", departmentNavHtml(repository, activeDepartment));
-  if (body.heading !== null) {
-    html = replaceBetween(html, "<!--ssr:h1-->", "<!--/ssr:h1-->", escapeHtml(body.heading));
-  }
-  if (body.lead !== null) {
-    html = replaceBetween(html, "<!--ssr:lead-->", "<!--/ssr:lead-->", escapeHtml(body.lead));
-  }
+  // Sin encabezado propio (la portada) va el titular que la tienda escribió en sus datos,
+  // igual que lo pinta js/ui/page-meta.js.
+  const heading = body.heading === null ? homeHeadingHtml(store.home) : escapeHtml(body.heading);
+  html = replaceBetween(html, "<!--ssr:h1-->", "<!--/ssr:h1-->", heading);
+  html = replaceBetween(html, "<!--ssr:lead-->", "<!--/ssr:lead-->", escapeHtml(body.lead ?? store.home.lead));
 
   // El escaparate solo se ve sin filtros, igual que en la tienda (js/ui/department-showcase.js).
   const showcaseVisible = !filtering;
@@ -215,9 +216,10 @@ export function plainPage(template, needsBase) {
  * La tienda como organización (logo, contacto, país).
  * @param {string} origin
  * @param {StoreContact} contact
+ * @param {string} [description]  Cómo se presenta la tienda; por defecto, la descripción de fábrica.
  * @returns {Record<string, unknown>}
  */
-export function storeStructuredData(origin, contact) {
+export function storeStructuredData(origin, contact, description = homeDescription(DEFAULT_SETTINGS.home)) {
   // Solo propiedades que schema.org define para una organización: las de un
   // local físico (monedas y medios de pago aceptados) las rechazan los validadores.
   /** @type {Record<string, unknown>} */
@@ -229,7 +231,7 @@ export function storeStructuredData(origin, contact) {
     url: `${origin}/`,
     logo: absoluteUrl(origin, "assets/img/logo-nua.png"),
     image: absoluteUrl(origin, "assets/img/compartir-tienda.jpg"),
-    description: HOME_DESCRIPTION,
+    description,
     areaServed: { "@type": "Country", name: "Perú" },
     address: { "@type": "PostalAddress", addressLocality: "Lima", addressCountry: "PE" },
   };
@@ -326,14 +328,17 @@ function storeImage(origin, alt) {
  */
 export function buildHomePage(template, view, origin, contact, store) {
   const page = firstPage(view.repository);
+  // Título y descripción salen del texto de portada que la tienda escribió en sus datos.
+  const home = (store ?? DEFAULT_SETTINGS).home;
+  const description = homeDescription(home);
   /** @type {PageMeta} */
   const meta = {
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: homeTitle(home),
+    description,
     canonical: `${origin}/`,
     ogType: "website",
     image: storeImage(origin, `${STORE_NAME}, productos de aseo personal`),
-    jsonLd: [storeStructuredData(origin, contact), websiteStructuredData(origin), itemListStructuredData(origin, page.items, page.total)],
+    jsonLd: [storeStructuredData(origin, contact, description), websiteStructuredData(origin), itemListStructuredData(origin, page.items, page.total)],
   };
   // Google Search Console busca su etiqueta en la portada para comprobar de quién es la tienda.
   const verification = store === undefined ? "" : store.site.googleVerification;
@@ -367,7 +372,7 @@ export function buildCategoryPage(template, view, categoryId, origin, store) {
     name: category.name,
     count: all.length,
     children: childrenOf(view, categoryId).map((child) => child.name),
-    minPrice: Math.min(...all.map((product) => product.price)),
+    minPrice: Math.min(...all.map((product) => shownPrice(product).cents)),
   });
   const url = `${origin}/c/${encodeURIComponent(categoryId)}`;
   const title = categoryTitle(category.name);
@@ -451,16 +456,17 @@ export function buildProductPage(template, view, slug, origin, store) {
     ? []
     : productsIn(view, department.id).filter((item) => item.slug !== product.slug);
 
-  const price = (product.price / 100).toFixed(2);
+  // El precio que se anuncia: el más bajo de sus variantes.
+  const price = (shownPrice(product).cents / 100).toFixed(2);
   /** @type {PageMeta} */
   const meta = {
-    title: productTitle(product.name, product.price),
+    title: productTitle(product),
     description: shareDescription(product),
     canonical: url,
     ogType: "product",
     image: productImage(product, view, origin),
     extraHead: `<meta property="product:price:amount" content="${price}">\n  <meta property="product:price:currency" content="PEN">`
-      + `\n  <meta property="product:availability" content="${product.stock > 0 ? "in stock" : "out of stock"}">`,
+      + `\n  <meta property="product:availability" content="${isSoldOut(product) ? "out of stock" : "in stock"}">`,
     // La foto con la que se abrirá la ficha: cuando el JavaScript la muestre, ya estará descargada.
     openingPhoto: openingPhoto(product),
     jsonLd: [

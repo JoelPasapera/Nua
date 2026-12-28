@@ -20,6 +20,8 @@ import { applyImport, detectColumns, findHeaderRow, parseDate, parsePrice, parse
 import { priceOrder } from "../server/checkout.js";
 import { buildProductPage } from "../server/store-page.js";
 import { readCatalog } from "../server/catalog-view.js";
+import { CATEGORIES, makeProduct } from "./fixtures.js";
+import { skipWithout } from "./helpers/tools.js";
 import { parseCatalog } from "../js/data/catalog-loader.js";
 import { blankProduct } from "../js/admin/admin-state.js";
 
@@ -114,7 +116,9 @@ test("parseCsv detecta «;» y respeta comillas", () => {
 
 test("readXlsx lee un Excel hecho con openpyxl (textos compartidos, números, huecos y fecha)", async () => {
   assert.equal(columnIndex("AB12"), 27);
-  const rows = await readXlsx(new Uint8Array(readFileSync("/tmp/proveedor.xlsx")));
+  // tests/files/proveedor.xlsx: una lista de precios de muestra escrita con openpyxl, con título arriba,
+  // precios en varios formatos, una fecha de Excel y filas sueltas.
+  const rows = await readXlsx(new Uint8Array(readFileSync(new URL("./files/proveedor.xlsx", import.meta.url))));
   assert.equal(rows[0][0], "LISTA DE PRECIOS NOVIEMBRE");
   assert.deepEqual(rows[2], ["Cód.", "Descripción", "Precio S/", "Stock", "Marca", "Categoría", "Oferta hasta"]);
   assert.deepEqual(rows[3].slice(0, 4), ["X-1", "Jabón artesanal en barra 100 g", "13.9", "80"]);
@@ -123,21 +127,30 @@ test("readXlsx lee un Excel hecho con openpyxl (textos compartidos, números, hu
   assert.equal(rows[9][1], "Fila suelta");
 });
 
-test("writeXlsx crea un Excel que openpyxl abre y que el lector propio relee igual", async () => {
+/**
+ * El catálogo de muestra, escrito como Excel.
+ * @returns {Promise<Uint8Array>}
+ */
+async function sampleCatalogXlsx() {
   const categories = [{ id: "cabello", name: "Cuidado del cabello" }, { id: "shampoo", name: "Shampoo", parent: "cabello" }];
   const products = [{ ...blankProduct("p1", "shampoo"), name: "Shampoo «romero» & menta", price: 2490, compareAt: 2990, saleEndsAt: "2026-12-06", stock: 7 }];
   const blob = await writeXlsx(catalogRows(products, categories), { sheetName: "Productos", widths: [10, 40], moneyColumns: new Set([4, 5]) });
-  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+test("writeXlsx crea un Excel que el lector propio relee igual", async () => {
+  const own = await readXlsx(await sampleCatalogXlsx());
+  assert.equal(own[1][1], "Shampoo «romero» & menta");
+  assert.equal(own[1][4], "24.9");
+});
+
+test("writeXlsx crea un Excel que openpyxl abre", { skip: skipWithout("python", "openpyxl") }, async () => {
   const file = join(mkdtempSync(join(tmpdir(), "xlsx-")), "c.xlsx");
-  writeFileSync(file, bytes);
+  writeFileSync(file, await sampleCatalogXlsx());
 
   const script = "import sys, json, openpyxl\nws = openpyxl.load_workbook(sys.argv[1]).active\nprint(json.dumps([[c for c in r] for r in ws.iter_rows(values_only=True)], default=str))";
   const viaPython = JSON.parse(execFileSync("python3", ["-c", script, file]).toString());
   assert.deepEqual(viaPython[1], ["p1", "Shampoo «romero» & menta", "Cuidado del cabello > Shampoo", "Núa", 24.9, 29.9, "2026-12-06", 7, null]);
-
-  const own = await readXlsx(bytes);
-  assert.equal(own[1][1], "Shampoo «romero» & menta");
-  assert.equal(own[1][4], "24.9");
 });
 
 /* ---------------------------- Interpretar y planificar ---------------------------- */
@@ -219,4 +232,40 @@ test("ida y vuelta: exportar, cambiar en la hoja e importar solo cambia lo tocad
   const plan = planImport(sheet.slice(1), 2, detectColumns(sheet[0]), products, categories, { createNew: true, fallbackCategory: "shampoo" });
   assert.equal(plan.unchanged, 1);
   assert.deepEqual(plan.updates.map((update) => [update.id, update.patch]), [["p2", { price: 2150 }]]);
+});
+
+test("subir o bajar precios mueve también los precios propios de las variantes y el precio por mayor", () => {
+  const shampoo = makeProduct({
+    id: "s",
+    price: 1700,
+    variants: [{ id: "g", label: "375 ml" }, { id: "c", label: "180 ml", price: 1000 }],
+    wholesale: [{ minQty: 6, price: 1600 }, { minQty: 12, price: 1500 }],
+  });
+  const soap = makeProduct({ id: "j", price: 500 });
+  const scope = { categoryId: "", onlyInStock: false };
+
+  // +10 % sin redondeo: todo sube en la misma proporción.
+  const up = planBulk([shampoo, soap], CATEGORIES, scope, { kind: "adjust", mode: "percent", value: 10, rounding: "none" });
+  assert.deepEqual(up.find((change) => change.id === "s")?.variantPrices, { c: 1100 });
+  assert.deepEqual(up.find((change) => change.id === "s")?.wholesale, [{ minQty: 6, price: 1760 }, { minQty: 12, price: 1650 }]);
+  assert.equal(up.find((change) => change.id === "j")?.variantPrices, undefined);
+
+  const [raised, raisedSoap] = applyChanges([shampoo, soap], up);
+  assert.equal(raised.price, 1870);
+  assert.deepEqual(raised.variants, [{ id: "g", label: "375 ml" }, { id: "c", label: "180 ml", price: 1100 }]);
+  assert.deepEqual(raised.wholesale, [{ minQty: 6, price: 1760 }, { minQty: 12, price: 1650 }]);
+  assert.equal(raisedSoap.price, 550);
+  // El original no se toca.
+  assert.equal(shampoo.variants[1].price, 1000);
+
+  // Con redondeo a .90 dos escalones pueden quedar iguales: el que ya no rebaja se quita.
+  const rounded = planBulk([shampoo], CATEGORIES, scope, { kind: "adjust", mode: "amount", value: 50, rounding: "ninety" });
+  const [after] = applyChanges([shampoo], rounded);
+  assert.equal(after.price, 1790);
+  assert.deepEqual(after.wholesale, [{ minQty: 6, price: 1690 }, { minQty: 12, price: 1590 }]);
+
+  // Poner en oferta solo toca el precio del producto: las variantes con precio propio no cambian.
+  const sale = planBulk([shampoo], CATEGORIES, scope, { kind: "sale", percent: 10, endsAt: null, rounding: "none" });
+  assert.equal(sale[0].variantPrices, undefined);
+  assert.deepEqual(applyChanges([shampoo], sale)[0].variants, shampoo.variants);
 });

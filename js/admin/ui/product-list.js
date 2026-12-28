@@ -8,6 +8,9 @@
  */
 
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
+import { isSoldOut } from "../../domain/availability.js";
+import { shownPriceText } from "../../domain/line-price.js";
+import { pluralVariantName } from "../../domain/variant-kinds.js";
 import { formatMoney, pluralize } from "../../lib/format.js";
 import { normalizeText } from "../../lib/text.js";
 import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
@@ -57,6 +60,57 @@ export function initProductList(admin, toast) {
   });
 
   /**
+   * Lo que la lista dice de lo agotado: «Agotado» si no se puede pedir nada del producto, o
+   * cuántas variantes se marcaron como agotadas, para encontrarlas cuando vuelva a haber.
+   * @param {Product} product
+   * @returns {string} Vacío si se vende todo.
+   */
+  function soldOutText(product) {
+    if (isSoldOut(product)) {
+      return "Agotado";
+    }
+    const soldOutVariants = product.variants.filter((variant) => variant.soldOut === true).length;
+    if (soldOutVariants === 0) {
+      return "";
+    }
+    const word = product.variantName.toLowerCase();
+    if (soldOutVariants === 1) {
+      return `Se agotó 1 ${word}`;
+    }
+    return `Se agotaron ${soldOutVariants} ${pluralVariantName(word)}`;
+  }
+
+  /**
+   * Lo que la lista anota junto al precio de un producto: si está oculto o
+   * destacado, lo agotado, si está en oferta y si tiene precio por mayor. Con
+   * esas mismas palabras se puede buscar en la lista («oculto», «destacado»,
+   * «agotado», «oferta», «por mayor»).
+   * @param {Product} product
+   * @returns {string[]}
+   */
+  function notesOf(product) {
+    /** @type {string[]} */
+    const notes = [];
+    if (product.hidden === true) {
+      notes.push("Oculto");
+    }
+    if (product.featured === true) {
+      notes.push("Destacado");
+    }
+    const soldOutNote = soldOutText(product);
+    if (soldOutNote !== "") {
+      notes.push(soldOutNote);
+    }
+    if (product.compareAt !== undefined) {
+      notes.push("Oferta");
+    }
+    if (product.wholesale !== undefined && product.wholesale.length > 0) {
+      notes.push("Por mayor");
+    }
+    return notes;
+  }
+
+  /**
    * @param {Product} product
    * @param {boolean} selected
    * @param {boolean} hasIssues
@@ -72,21 +126,15 @@ export function initProductList(admin, toast) {
       watchPhotoBackdrop(media);
     }
 
-    /** @type {string[]} */
-    const notes = [];
-    if (product.stock <= 0) {
-      notes.push("Agotado");
-    }
-    if (product.compareAt !== undefined) {
-      notes.push("Oferta");
-    }
-
+    const notes = notesOf(product);
     const name = product.name.trim() === "" ? "Producto nuevo" : product.name;
+    // Un producto oculto se ve apagado en la lista: está en el catálogo, pero no en la tienda.
+    const state = product.hidden === true ? "hidden" : "shown";
     const content = [
       media,
       el("span", { className: "admin-item__text" }, [
         el("span", { className: "admin-item__name", text: name }),
-        el("span", { className: "admin-item__meta mono", text: [product.price > 0 ? formatMoney(product.price) : "Sin precio", ...notes].join(" · ") }),
+        el("span", { className: "admin-item__meta mono", text: [product.price > 0 ? shownPriceText(product, formatMoney) : "Sin precio", ...notes].join(" · ") }),
       ]),
       hasIssues ? el("span", { className: "admin-item__warn", text: "!", attrs: { title: "Le falta información", "aria-label": "Le falta información" } }) : null,
     ];
@@ -94,7 +142,7 @@ export function initProductList(admin, toast) {
     // Seleccionando varios, la fila es la etiqueta de su casilla: un clic en cualquier parte la marca.
     if (selection.isActive()) {
       return el("li", {}, [
-        el("label", { className: "admin-item admin-item--pick", dataset: { productId: product.id } }, [
+        el("label", { className: "admin-item admin-item--pick", dataset: { productId: product.id, state } }, [
           el("input", { className: "admin-item__check", attrs: { type: "checkbox", checked: selection.has(product.id), "aria-label": `Seleccionar ${name}` } }),
           ...content,
         ]),
@@ -105,7 +153,7 @@ export function initProductList(admin, toast) {
       el("button", {
         className: "admin-item",
         attrs: { type: "button", "aria-current": selected ? "true" : false },
-        dataset: { productId: product.id },
+        dataset: { productId: product.id, state },
       }, content),
     ]);
   }
@@ -117,7 +165,7 @@ export function initProductList(admin, toast) {
 
     const visible = query === ""
       ? state.products
-      : state.products.filter((product) => normalizeText(`${product.name} ${product.brand} ${product.id}`).includes(query));
+      : state.products.filter((product) => normalizeText(`${product.name} ${product.brand} ${product.id} ${notesOf(product).join(" ")}`).includes(query));
 
     visibleIds = visible.map((product) => product.id);
     replaceChildren(list, visible.map((product) => createItem(product, product.id === state.selectedId, withIssues.has(product.id))));

@@ -134,6 +134,23 @@ Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
 - **Precio (S/):** escríbelo en soles, con punto o coma (`14.50` o `14,50`). Para ponerlo en
   **oferta**, llena el **precio anterior**: la tienda muestra el precio tachado y el % de rebaja.
 - **Unidades disponibles:** con 0 aparece como agotado.
+- **Precio por mayor** (opcional): para quien lleva varias unidades. Pulsa **Añadir precio por
+  mayor** y escribe desde cuántas unidades y cuánto cuesta cada una: «Desde 6 unidades, S/ 16 cada
+  una». Puedes poner hasta cuatro escalones (6, 12, 24…): cada uno debe pedir más unidades y costar
+  menos que el anterior, y todos menos que el precio normal. Debajo, el panel te dice cómo quedará en
+  la tienda o qué hay que corregir.
+  - Cuentan las unidades de **todo el producto**: 4 de un aroma y 2 de otro son 6. Los tipos con
+    precio propio quedan fuera: ni suman ni reciben el precio por mayor.
+  - En la tienda, la tarjeta lo anuncia («6 o más: S/ 16.00 c/u»); la ficha enseña todos los
+    escalones y cuánto falta para el siguiente; y «Mi lista» aplica el precio sola, lo marca («por
+    mayor», con el precio normal tachado) y avisa cuando faltan pocas unidades para pagar menos. El
+    catálogo en PDF también lo anuncia, sobre la foto.
+  - Nunca sube un precio: si el producto está en oferta por debajo de un escalón, vale la oferta.
+  - El cobro en línea y los pedidos registrados usan el mismo precio: lo calcula el servidor con tu
+    catálogo, no el teléfono del cliente.
+  - En el buscador de la lista del panel, escribe **por mayor** para ver solo los que lo tienen.
+  - Si vendes por cantidad, revisa también el **máximo de unidades por producto** (más abajo, en
+    «Cómo comprar y entregas»): de fábrica la tienda deja pedir hasta 20 de cada uno.
 - **Foto principal:** es la primera, la que se ve en la tarjeta de la tienda. Si vendes varios
   tipos de un mismo producto, usa como principal una foto de **todos juntos**. Para cambiarla, sube
   la foto nueva y pulsa **Hacer principal** debajo de ella (el botón aparece cuando hay más de una).
@@ -146,18 +163,41 @@ Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
      del producto, pero la principal no cambia. También puedes elegir una de las fotos ya subidas en
      el desplegable de debajo.
   4. «Añadir tipo» suma otro.
+  5. **Precio propio** (opcional): si un tipo cuesta distinto que el producto —otra presentación,
+     por ejemplo 180 ml frente a 375 ml—, escribe su precio en su fila. Vacío, vale el del producto.
+     Con precios distintos, la tarjeta de la tienda anuncia el más bajo: «Desde S/ 10.00».
+  6. **Agotado**: pulsa **Agotado** en la fila del tipo que se te terminó. El botón queda lleno y la
+     foto del tipo, en gris con la franja «Agotado», para verlo de un vistazo; otro clic lo vuelve a
+     poner a la venta. En la tienda sigue en la lista, apagado, con el rótulo **AGOTADO** en grande y
+     sin poder pedirse; el resto se vende normal. Si los marcas todos, el producto entero sale
+     agotado. En la lista del panel, el producto lleva la nota «Se agotó 1 tipo» (o los que sean).
 
   En la tienda, la tarjeta muestra la foto principal con el botón **Elegir**. Al abrirla, el cliente
-  ve todos los tipos con su foto; al tocar uno, la ficha enseña su foto y ya puede añadirlo a su
-  lista. Hasta que elige, el botón dice «Elige un tipo», así nadie pide uno sin querer.
+  ve **una fila por tipo** con su foto, su nombre y su cantidad: marca cuántas unidades quiere de
+  cada uno (3 de este, 6 de aquel) y las añade todas con un solo botón, que se queda fijo al pie y
+  dice cuántas son y cuánto suman. Al tocar la foto de un tipo se abre a pantalla completa, con su
+  nombre, para leer la etiqueta. Las fotos de los tipos ya no se repiten en la galería de arriba.
 
   Las unidades disponibles son del producto entero: 5 unidades son 5 entre todos sus tipos, y la
-  tienda no deja pedir más.
+  tienda no deja pedir más. El precio propio de un tipo no cambia con las ofertas del producto;
+  **Precios en bloque → Subir o bajar** sí lo mueve, en la misma proporción.
 - **Categoría:** elige una o crea otra con «Nueva categoría». Un producto nuevo no trae ninguna
   puesta («Elige una categoría…») y no se puede publicar sin elegirla: así ninguno acaba en la
   primera de la lista por olvido.
 - **Marca o línea:** si la dejas vacía, en la tienda sale como «Núa». Si vendes un producto de otra
-  marca, escríbela.
+  marca, escríbela, y **siempre igual** (da lo mismo «Savital» que «savital»; «Savital Perú» ya es
+  otra marca). Con eso basta para que la tienda junte sus productos:
+  - En la ficha de cada uno aparecen arriba **pestañas con las demás líneas de la marca** («Savital:
+    Shampoo · Acondicionador · Crema de peinar · Tratamientos»). El cliente pasa de una a otra con
+    un toque, sin cerrar la ficha ni volver a buscar. Van primero las del mismo departamento.
+  - El rótulo de cada pestaña es el nombre del producto **sin la marca delante**: «Savital Shampoo»
+    sale como «Shampoo». Por eso conviene nombrar así los productos de marca: *marca + qué es*.
+    Si el nombre es solo la marca («Head & Shoulders»), la pestaña dice su categoría.
+  - El nombre de la marca, en la ficha, lleva a **todo lo de esa marca** en el catálogo, con su
+    título y su resumen («Savital: 2 productos de shampoo y acondicionador. Desde S/ 10.00…»). Esa
+    dirección se puede compartir: `https://nua-oficial.pages.dev/#/?marca=Savital`.
+  - No hay nada que activar: con un solo producto de una marca no salen pestañas; al publicar el
+    segundo, aparecen solas. Con más de ocho, la ficha enseña ocho y un botón «Ver los N».
 - **Enlace del producto:** se crea solo a partir del nombre (`/p/jabon-de-avena-100-g`). Mientras el
   producto no se haya publicado, el enlace sigue al nombre si lo corriges. Al publicarlo por primera
   vez queda fijo, aunque después le cambies el nombre: así no se rompen los enlaces que ya
@@ -165,6 +205,18 @@ Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
   El enlace se ve bajo el nombre. Si quedó mal (una sola letra, un nombre antiguo), pulsa **Usar el
   nombre actual en el enlace**: el panel te muestra el cambio y lo confirma contigo, porque el
   enlace anterior deja de abrir el producto. Publica y vuelve a compartir el nuevo.
+- **Visibilidad:** dos casillas, debajo de las variantes.
+  - **Destacar** pone el producto entre los primeros de la portada y de su categoría. Sirve para
+    abrir la tienda con lo que más te interesa vender. Úsalo en pocos: si todos destacan, ninguno
+    destaca. Un destacado sin unidades no encabeza nada, y cuando el cliente busca u ordena por
+    precio, manda lo que él eligió.
+  - **Ocultar de la tienda** lo deja en tu catálogo pero fuera de la tienda: no tiene tarjeta ni
+    ficha, no sale en el buscador ni en Google, y no se puede pedir. Sirve para preparar un producto
+    con calma o para retirarlo un tiempo sin borrarlo. En la lista del panel queda apagado, con la
+    nota «Oculto». Para volver a mostrarlo, quita la casilla y publica.
+
+  En la lista del panel puedes escribir **oculto**, **destacado**, **agotado** u **oferta** en el
+  buscador para ver solo esos productos.
 
 ### Seleccionar varios productos
 
@@ -174,8 +226,9 @@ Pages* → el proyecto → *Deployments* lista cada despliegue con su fecha.
   el último que tocaste. Con el teclado: tabulador y barra espaciadora.
 - Atajos: **Todos los de la lista** (los que se ven; si hay una búsqueda escrita, solo esos),
   **Los de ejemplo** (los productos de muestra con los que viene la tienda) y **Ninguno**.
-- Con algo marcado puedes **Mover a…** otra categoría, **Agotar** (pone el stock en 0) o
-  **Eliminar**. Eliminar pide confirmación.
+- Con algo marcado puedes **Mover a…** otra categoría, **Agotar** (pone el stock en 0),
+  **Ocultar** (los saca de la tienda sin borrarlos; si todos los marcados ya están ocultos, el
+  botón dice **Mostrar** y los devuelve) o **Eliminar**. Eliminar pide confirmación.
 - Cada acción deja un aviso con **Deshacer**. Nada llega a la tienda hasta que publicas.
 - **Listo** vuelve a la lista normal.
 
@@ -183,6 +236,8 @@ Al recorrer la lista, las herramientas de arriba se van y **el buscador y estos 
 la vista**, así que puedes marcar productos del final sin volver a subir.
 
 Para quitar de una vez los productos de ejemplo: *Seleccionar varios* → *Los de ejemplo* → *Eliminar*.
+Si prefieres conservarlos como modelo mientras cargas los tuyos, elige *Ocultar* en lugar de
+*Eliminar*: desaparecen de la tienda y siguen en el panel.
 Un producto deja de contar como «de ejemplo» en cuanto le subes una foto tuya.
 
 ### Fotos en lote
@@ -225,8 +280,8 @@ Los avisos son estos:
 
 | Aviso | Qué mira |
 | --- | --- |
-| Productos de ejemplo | Quedan productos de muestra en el catálogo. Trae un botón que los deja marcados para quitarlos. |
-| Datos de la tienda | Falta la razón social, el RUC, la dirección o el correo, o no has contado cómo se compra. Trae un botón que abre «Datos de la tienda». |
+| Productos de ejemplo | Quedan productos de muestra a la vista en la tienda. Trae un botón que los deja marcados para eliminarlos u ocultarlos. |
+| Datos de la tienda | Falta la razón social, el RUC, la dirección o el correo, no has contado cómo se compra, o la portada sigue con el texto de ejemplo cuando ya vendes productos tuyos. Trae un botón que abre «Datos de la tienda». |
 | Categoría que no parece la suya | El nombre del producto no tiene nada que ver con su categoría y en cambio nombra a otra (un «Shampoo» entre los jabones). Al abrir el producto, un enlace lo pasa a la categoría sugerida. |
 | Nombre que no dice qué es | Nombres de una sola palabra o de siglas («H y S»), o que todavía terminan en «(copia)». |
 | Nombres repetidos | Dos productos que se llaman igual. |
@@ -237,8 +292,9 @@ La primera vez que publicas con avisos pendientes, el panel te los enseña y eli
 ahora** o **Publicar de todos modos**. Los que ya viste **no vuelven a interrumpir**: solo
 pregunta otra vez cuando aparece uno nuevo. Siguen todos en «N cosas por revisar».
 
-Los avisos no revisan uno por uno los productos de ejemplo (se van a quitar), y ante la duda
-callan: es preferible un aviso de menos que acostumbrarte a ignorarlos.
+Los avisos no revisan uno por uno los productos de ejemplo (se van a quitar) ni los ocultos (la
+tienda no los enseña), y ante la duda callan: es preferible un aviso de menos que acostumbrarte a
+ignorarlos.
 
 ### Ofertas con fecha de fin
 
@@ -269,8 +325,10 @@ cualquier cambio, se ve en la tienda cuando publicas.
 **Precios en bloque** cambia muchos productos a la vez, por departamento o subcategoría (o todos):
 
 - **Subir o bajar** un porcentaje o un monto en soles (si un producto está en oferta, se mueve su
-  precio normal y se conserva el mismo descuento).
+  precio normal y se conserva el mismo descuento). Si alguna variante tiene **precio propio**, se
+  mueve también, en la misma proporción; el diálogo te lo avisa antes de aplicar.
 - **Poner en oferta** con un % de descuento y, si quieres, fecha de fin (propone el próximo domingo).
+  La oferta rebaja el precio del producto: una variante con precio propio se queda con el suyo.
 - **Quitar las ofertas**: vuelve el precio anterior.
 - **Redondeo** a .90 (S/ 14.90), a 10 céntimos o sin redondear. En ofertas se redondea hacia abajo,
   para que el descuento real nunca sea menor que el anunciado.
@@ -310,14 +368,54 @@ oferta**. Quien lo toca entra directo a la ficha del producto en la tienda.
 - WhatsApp guarda la vista previa de un enlace por un tiempo: si cambias el precio y vuelves a compartir
   el mismo enlace al mismo chat, puede mostrarse la tarjeta anterior durante un rato.
 
+### Compartir una lista ya armada
+
+«Mi lista» tiene, al final de los productos, el enlace **Copiar enlace**. Copia una dirección como
+`https://nua-oficial.pages.dev/#/lista/p005.coco.4/p039.2`, que **abre esa misma lista en otro
+teléfono**. Sirve para:
+
+- **Armarle el pedido a un cliente.** Abre tu tienda, pon en la lista lo que te pidió por chat, copia
+  el enlace y envíaselo. Él lo abre, revisa, cambia cantidades si quiere y te envía el pedido.
+- **Publicar un conjunto** («kit de limpieza», «lo de cada mes»): un solo enlace en tu estado o en una
+  publicación carga todos sus productos.
+- Que un cliente le pase su lista a otra persona antes de pedir. En el celular, **Compartir** manda
+  el texto de la lista junto con el enlace.
+
+Quien abre el enlace ve qué trae, **a precios de hoy**, y decide: **Usar esta lista** o, si ya tenía
+productos, **Sumar a mi lista** o **Reemplazar mi lista**. Nada cambia hasta que acepta, y después
+puede deshacerlo. Si su lista ya tenía todo lo del enlace, la tienda se lo dice y no duplica nada.
+
+- El enlace lleva solo qué productos y cuántas unidades, **nunca precios**: si mañana cambias un
+  precio, quien lo abra verá el nuevo.
+- Lo que ya no se pueda llevar (un producto que ocultaste o borraste, un tipo agotado, más unidades
+  de las que quedan) no se carga, y se le avisa cuántas unidades faltan.
+- Admite hasta 60 líneas por enlace (cada tipo de un producto es una línea). Con más, «Mi lista»
+  lo avisa y propone «Copiar lista», que copia el texto.
+- No hace falta publicar nada: funciona con los productos que ya están en la tienda.
+
 ### Catálogo en PDF o imágenes
 
 En el panel, **Catálogo PDF o imágenes** arma un catálogo con tus productos, fotos y precios actuales:
 
 - **PDF (A4):** para mandar por WhatsApp o imprimir. Cada producto del PDF es un enlace a su página en
   la tienda, y el pie de cada página abre un chat de WhatsApp contigo.
-- **Imágenes 1080×1350:** seis productos por imagen, para estados y publicaciones (se descargan en un ZIP).
+- **Imágenes 1080×1350:** hasta seis productos por imagen, para estados y publicaciones (se descargan en un ZIP).
 - Eliges qué departamentos entran y si incluir los agotados. Se genera en tu navegador, sin subir nada.
+- Los productos con **precio por mayor** lo llevan anotado sobre la foto («6 o más: S/ 16.00 c/u»).
+- **Mostrar los tipos de cada producto** (viene marcado): un producto cuyos tipos tienen foto ocupa
+  una fila entera, con su foto principal, su nombre y su precio a la izquierda y, al lado, **cada
+  tipo con su foto y su nombre**. Así quien recibe el catálogo ve los catorce shampoos, no solo la
+  foto de todos juntos.
+  - Con pocos tipos, sus fotos salen grandes; con muchos, más pequeñas, para que quepan en la fila.
+  - Un producto con sus tipos **no se parte entre dos páginas** si cabe en una. Si tiene más tipos
+    de los que entran en una página, sigue en la siguiente con su nombre, «(continuación)» y su precio.
+  - Los tipos **agotados no salen**, salvo que marques «Incluir productos agotados»: entonces van
+    apagados y con la etiqueta «Agotado».
+  - Si los tipos cuestan distinto, cada uno lleva su precio debajo del nombre.
+  - Los tipos sin foto propia (aromas con solo el nombre o un color) siguen como antes: sus nombres
+    van en una línea de la tarjeta («3 aromas: Lavanda, Coco, Menta»).
+  - El catálogo sale más largo (cada producto con tipos ocupa su fila). Si quieres la versión corta,
+    de una tarjeta por producto, desmarca la casilla.
 
 ### WhatsApp y Yape
 
@@ -348,6 +446,40 @@ Escríbelo una vez en **Datos de la tienda → Cómo comprar y entregas** y la t
   ficha de cada producto, que es donde surge la duda.
 - **Lo que dejes vacío no se muestra.** Si no llenas ninguno, la tienda enseña solo los tres pasos.
 - Es una línea por campo (160 letras como mucho). Publica para que se vea en la tienda.
+
+En el mismo grupo está **Máximo de unidades por producto**: cuántas unidades de un mismo producto
+(de cada tipo, si tiene varios) deja pedir la tienda de una vez. De fábrica son **20**. Si vendes por
+mayor, súbelo (48, 100…); admite hasta 9999. El stock sigue mandando: la tienda nunca deja pedir más
+de lo que hay, y el servidor aplica el mismo tope al registrar o cobrar un pedido.
+
+**Dónde lo ve el cliente en «Mi lista».** El cajón tiene arriba los productos y abajo, siempre a la
+vista, el total y los dos botones de pedir (WhatsApp y Yape, o el pago en línea si lo activaste). Lo
+demás —estos datos de entrega, la cotización en PDF, copiar o vaciar la lista— está al final de los
+productos, deslizando. Así el total y el botón de pedir caben en cualquier teléfono, escribas lo que
+escribas aquí.
+
+### La portada: titular y presentación
+
+Lo primero que lee quien entra a la tienda es el titular grande y el texto que lo acompaña. Se
+escriben en **Datos de la tienda → Portada**:
+
+| Campo | Qué es | Ejemplo |
+|---|---|---|
+| Titular | El comienzo de la frase grande | `Todo para tu aseo,` |
+| Final del titular, subrayado | Opcional. Va a continuación, en verde y subrayado a mano | `al por mayor` |
+| Presentación | Qué vendes y cómo se pide, en una o dos frases | `Shampoo, jabones y afeitado de las marcas de siempre. Arma tu lista y pídela por WhatsApp.` |
+| Título en Google y en la pestaña | Opcional; unos 55 caracteres | `Núa · Aseo al por mayor en Lima` |
+
+- El diálogo trae el texto actual para que lo edites, y debajo del titular una vista previa de
+  cómo se lee, con su parte subrayada.
+- La **presentación** es también lo que Google muestra bajo el nombre de la tienda y lo que sale
+  al compartir el enlace por WhatsApp. Si es larga, Google la corta hacia los 160 caracteres.
+- El titular y la presentación no pueden quedar vacíos. El final subrayado sí: sin él, el titular
+  va solo.
+- Mientras no lo cambies, la tienda usa el texto con el que viene («Tu aseo de cada día, hecho con
+  cuidado»), que habla de los productos de ejemplo. Cuando ya vendes productos tuyos, el panel te
+  recuerda cambiarlo en «N cosas por revisar».
+- Publica para que se vea en la tienda.
 
 ### Cobro automático con Mercado Pago (tarjeta y Yape)
 
@@ -538,6 +670,26 @@ tocar nada en Mercado Pago. Sin la base, la tienda funciona igual que antes, sin
 
 El stock se puede descontar solo con cada pedido: ver la sección siguiente.
 
+**Copia en Excel.** Los pedidos viven en la base de datos de la tienda (Cloudflare): si esa base se
+perdiera, se perderían con ella. En **Pedidos → Descargar copia en Excel** bajas un archivo
+`pedidos-nua-AAAA-MM-DD.xlsx` con **todos** los pedidos registrados, aunque sean más de los 500 que
+caben en la lista. Trae tres hojas:
+
+- **Pedidos:** una fila por pedido, con código, fecha y hora de Lima, canal, estado, unidades, total,
+  el nombre con el que dijo yapear, el pago en línea (estado, monto, operación, medio y cuándo se
+  aprobó) y el aviso si no cuadraba.
+- **Productos pedidos:** una fila por producto de cada pedido, con cantidad, precio e importe. Con
+  ella sumas las ventas por producto o por mes (filtra por *Estado* para contar solo lo entregado).
+- **Sobre esta copia:** de cuándo es y qué fechas abarca.
+
+Conviene bajarla **una vez al mes** y guardarla donde guardas tus papeles del negocio. Lleva el
+nombre con el que yapeó cada cliente: no la compartas, y borra las copias viejas cuando ya no te
+hagan falta (la tienda borra ese nombre de sus pedidos a los dos años, como dice tu política de
+privacidad). El archivo se arma en tu navegador: no se sube a ningún sitio.
+
+Lo que escribió cada cliente va como texto, tal cual: aunque alguien ponga algo que empiece por «=»,
+Excel no lo trata como una fórmula.
+
 ### Stock que se descuenta solo
 
 En **Datos de la tienda → Stock automático**, marca **«Descontar el stock con cada pedido pagado o
@@ -656,6 +808,13 @@ WhatsApp; el panel también te lo recuerda. Sin el paso 3, las hojas se registra
 puede imprimir su copia, pero no salen correos. Responder en el plazo es obligación tuya: si no
 respondes en 15 días hábiles, Indecopi puede multar aunque el reclamo no tuviera razón.
 
+**Copia en Excel.** El reglamento te obliga a **conservar las hojas al menos dos años** y a mostrarlas
+si el Indecopi las pide. En **Reclamos → Descargar copia en Excel** bajas `reclamos-nua-AAAA-MM-DD.xlsx`
+con todas las hojas: número, fecha, datos del consumidor, lo reclamado, el pedido, cuándo vence, y tu
+respuesta con su fecha. Bájala cada vez que respondas una hoja, o al menos una vez al mes, y guárdala
+en un lugar seguro: lleva **datos personales** (documento, domicilio, teléfono y correo), así que no
+la compartas ni la subas a ningún sitio.
+
 Para probar en tu computadora: `npm run dev:pagos -- --d1 TIENDA_DB=tienda-local`, con
 `SMTP_USER` y `SMTP_PASS` en `.dev.vars`.
 
@@ -733,7 +892,7 @@ Tus productos son **datos**, no programa, y viven en tres sitios del repositorio
 - `data/catalogo.json`: la lista de productos, con sus precios y categorías. **Un solo archivo.**
 - `assets/productos/`: las fotos.
 - `data/tienda.json`: los datos de la tienda (WhatsApp, Yape, razón social, cómo comprar, el
-  código de Google y tu dominio propio).
+  texto de la portada, el código de Google y tu dominio propio).
 - `data/stock-pedidos.json`: los pedidos que ya se descontaron del stock (solo existe si usas el
   stock automático).
 
@@ -765,6 +924,60 @@ Si alguna vez se pierden productos, no se borraron del todo: siguen en el histor
 (*Commits* → el commit «Panel: actualiza el catálogo…» → *Browse files*). Desde ahí se recupera
 `data/catalogo.json`.
 
+**Archivos de versiones anteriores.** Descomprimir encima sustituye y añade archivos, pero no borra
+los que la versión nueva ya no trae: se quedan en el repositorio sin que nada los use. El panel los
+retira solo la siguiente vez que publicas (el aviso dice «Se retiraron N archivos antiguos del
+programa»). No se pierde nada: siguen en el historial de GitHub. Después, al «Traer cambios»,
+desaparecen también de tu carpeta.
+
+### Comprobación automática en GitHub (opcional)
+
+El programa trae una **comprobación automática**: cada vez que cambia el programa en GitHub, un equipo
+de GitHub revisa por su cuenta que todo siga en pie y te avisa si algo se rompió. **No publica ni
+cambia nada**: solo mira. En un repositorio público, como el de la tienda, GitHub no cobra por ello.
+
+Revisa cinco cosas, en un par de minutos:
+
+1. Que no queden archivos de versiones anteriores.
+2. Los **tipos** de todo el código de la tienda, el panel y el servidor.
+3. Las **pruebas** (precios, lista, pedidos, panel, Excel, PDF…). Una de ellas recorre tu catálogo publicado
+   y comprueba que el cobro en línea pediría por cada producto lo mismo que enseña la tienda.
+4. Que las listas de módulos que el navegador pide por adelantado estén al día.
+5. La **tienda y el panel abiertos en un navegador de verdad** (Chrome), con un catálogo de muestra:
+   que arrancan sin errores, que se puede armar una lista y que «Mi lista» cabe en un teléfono pequeño.
+
+**Viene apagada.** El archivo que la activa debe estar en la carpeta `.github/workflows/`, y GitHub
+rechaza una subida entera si la clave con la que subes no tiene permiso para tocar esa carpeta. Para
+no arriesgar tus subidas, el programa lo trae guardado en `tools/ci/pruebas.yml`, donde no hace nada.
+
+**Para activarla (una vez, desde la web de GitHub):**
+
+1. Sube esta versión como siempre y **publica una vez desde el panel**, para que retire los archivos
+   de versiones anteriores (ver más arriba). Si no, la primera comprobación fallará por ellos.
+2. En GitHub, abre el archivo `tools/ci/pruebas.yml` y pulsa el botón de copiar (**Copy raw file**), arriba a la
+   derecha del texto.
+3. Abre <https://github.com/JoelPasapera/Nua/new/main?filename=.github/workflows/pruebas.yml>, pega
+   lo copiado y pulsa **Commit changes**.
+4. En la pestaña **Actions** verás la primera comprobación. Si todo va bien, termina con un ✓ verde.
+
+**Qué verás después:**
+
+- Junto a cada cambio del programa, un ✓ verde o una ✗ roja. Si falla, GitHub te envía un correo.
+  Abre el enlace del correo: dice qué paso falló y por qué.
+- **La tienda sigue funcionando aunque la comprobación falle.** Cloudflare publica igual; la ✗ es un
+  aviso para revisar, no un bloqueo.
+- Publicar el catálogo desde el panel **no** la lanza (no cambia el programa). También puedes lanzarla
+  a mano: *Actions* → *Pruebas* → *Run workflow*.
+- Con la comprobación activada, sigue haciendo **«Traer cambios» antes de subir** una versión nueva:
+  así tu carpeta tiene el archivo de la comprobación y GitPush Studio no intenta borrarlo. Si en la
+  vista previa aparece `.github/workflows/pruebas.yml` en «Se borrarán», pulsa «Mantener».
+- Para apagarla, borra `.github/workflows/pruebas.yml` desde la web de GitHub.
+
+**En tu computadora (opcional).** Con Node 22 y Chrome instalados, `npm run comprobar` hace lo mismo.
+`npm test` pasa solo las pruebas, y `npm run test:navegador`, solo las del navegador. Las pruebas que
+contrastan los archivos generados con herramientas externas (`openpyxl`, `pypdf`, `qpdf`, `git`) se
+saltan solas, diciéndolo, si en tu equipo falta alguna.
+
 ### Otras formas de guardar (sin GitHub)
 
 En el menú **Otras formas de guardar**:
@@ -782,6 +995,10 @@ En el menú **Otras formas de guardar**:
   Los datos de los clientes (DNI, domicilio, correo) quedan en la base D1 de tu cuenta de
   Cloudflare y solo se ven desde el panel con una clave válida. Qué se guarda y cuánto tiempo
   está en «Política de privacidad».
+- **Copias en Excel de pedidos y reclamos:** se arman en tu navegador con lo que el servidor le
+  entrega al panel y se descargan a tu equipo; no pasan por ningún otro sitio. Desde ese momento
+  son un archivo más con datos personales: guárdalas donde solo tú las abras, no las mandes por
+  chat ni las dejes en una computadora compartida, y borra las que ya no necesites.
 - **Estadísticas:** no guardan datos de nadie (ni dirección, ni cookie, ni identificador), solo
   cuentas por día. El informe se entrega, como los pedidos, solo con una clave válida.
 - La tienda y el panel tienen una política de seguridad (`_headers`): el navegador solo ejecuta

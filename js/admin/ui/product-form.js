@@ -10,13 +10,16 @@
  * foco mientras se escribe.
  */
 
+import { hasOwnPrices, regularPriceOf, shownPriceText } from "../../domain/line-price.js";
 import { formatSaleEnd, isValidDate, todayInLima } from "../../domain/sale-window.js";
 import { el, requireElement, replaceChildren } from "../../lib/dom.js";
 import { discountPercent, formatMoney } from "../../lib/format.js";
 import { DEFAULT_BRAND } from "../catalog-serializer.js";
 import { IDEAL_SIDE, SHARP_SIDE } from "../media/photo-advice.js";
+import { centsToInput, parseSoles } from "../money-input.js";
 import { createImageManager } from "./image-manager.js";
 import { createVariantsEditor } from "./variants-editor.js";
+import { createWholesaleEditor } from "./wholesale-editor.js";
 import { createSpecsEditor } from "./specs-editor.js";
 import { askNewCategory } from "./category-dialog.js";
 import { categoryOptions } from "./category-options.js";
@@ -36,37 +39,12 @@ const PHOTOS_HELP = "La foto principal es la que se ve en la tarjeta de la tiend
 /* ---------------------------- Utilidades de campos ---------------------------- */
 
 /**
- * Lee un precio escrito en soles ("12,90" o "12.90") y lo pasa a céntimos.
- * @param {string} text
- * @returns {number | null} null si está vacío o no es un número válido.
- */
-export function parseSoles(text) {
-  const clean = text.trim().replace(/\s/g, "").replace("S/", "").replace(",", ".");
-  if (clean === "") {
-    return null;
-  }
-  const value = Number(clean);
-  if (!Number.isFinite(value) || value < 0) {
-    return null;
-  }
-  return Math.round(value * 100);
-}
-
-/**
  * Dirección de un producto en la tienda, como se ve en el navegador.
  * @param {string} slug
  * @returns {string} "/p/jabon-de-avena"
  */
 function productPath(slug) {
   return `/p/${slug}`;
-}
-
-/**
- * @param {number} cents
- * @returns {string} "12.90"
- */
-function centsToInput(cents) {
-  return (cents / 100).toFixed(2);
 }
 
 /**
@@ -107,6 +85,41 @@ function section(title, description, children, tourKey) {
   ]);
 }
 
+/**
+ * Pone o quita una marca opcional del producto. Quitarla borra la clave: en el
+ * catálogo solo se escribe lo que está puesto.
+ * @param {Product} product
+ * @param {"featured" | "hidden"} mark
+ * @param {boolean} on
+ * @returns {Product}
+ */
+function withMark(product, mark, on) {
+  const next = { ...product };
+  if (on) {
+    next[mark] = true;
+  } else {
+    delete next[mark];
+  }
+  return next;
+}
+
+/**
+ * Casilla con título y explicación, para las opciones de «Visibilidad».
+ * @param {HTMLInputElement} input
+ * @param {string} title
+ * @param {string} explanation
+ * @returns {HTMLElement}
+ */
+function markToggle(input, title, explanation) {
+  return el("label", { className: "settings-toggle field--wide", attrs: { for: input.id } }, [
+    input,
+    el("span", {}, [
+      el("strong", { text: title }),
+      el("span", { className: "field__optional", text: explanation }),
+    ]),
+  ]);
+}
+
 /* ---------------------------- Formulario ---------------------------- */
 
 /**
@@ -138,6 +151,8 @@ export function initProductForm(admin, toast) {
     const title = el("h2", { className: "editor__title", text: product.name === "" ? "Producto nuevo" : product.name });
     // Solo un producto ya publicado tiene página en la tienda; un borrador la tendrá al publicarlo.
     const storeLink = el("a", { className: "link-button", text: "Ver en la tienda", attrs: { target: "_blank", rel: "noopener" } });
+    // Un producto oculto no tiene página: en lugar del enlace, se dice por qué.
+    const hiddenNote = el("p", { className: "editor__hidden-note", text: "Oculto: no aparece en la tienda.", attrs: { hidden: true } });
 
     /* ---- Dirección del producto ----
        El enlace de un borrador sigue al nombre; el de un producto publicado no
@@ -169,8 +184,10 @@ export function initProductForm(admin, toast) {
 
     refreshStoreLink = () => {
       const slug = current().slug;
+      const isHidden = current().hidden === true;
       storeLink.href = `index.html#/producto/${encodeURIComponent(slug)}`;
-      storeLink.hidden = admin.isDraft(id);
+      storeLink.hidden = admin.isDraft(id) || isHidden;
+      hiddenNote.hidden = !isHidden;
       linkRow.hidden = slug === "";
       linkPath.textContent = productPath(slug);
       linkRenew.hidden = admin.isDraft(id) || admin.slugFromName(id) === slug;
@@ -226,7 +243,25 @@ export function initProductForm(admin, toast) {
     });
     const priceNote = el("p", { className: "price-note", attrs: { "aria-live": "polite" } });
 
+    // Precio por mayor: escalones «desde N unidades, S/ X cada una».
+    const wholesale = createWholesaleEditor({
+      tiers: product.wholesale ?? [],
+      getRegularPrice: () => regularPriceOf(current()),
+      onChange: (tiers) => update((p) => {
+        const next = { ...p };
+        if (tiers.length > 0) {
+          next.wholesale = tiers;
+        } else {
+          // Sin escalones no hay precio por mayor: la clave se quita, no se deja vacía.
+          delete next.wholesale;
+        }
+        return next;
+      }),
+    });
+
     const refreshPriceNote = () => {
+      // El precio por mayor se compara con el precio normal: si este cambia, se vuelve a comprobar.
+      wholesale.refresh();
       const p = current();
       if (p.price <= 0) {
         priceNote.textContent = "";
@@ -237,6 +272,10 @@ export function initProductForm(admin, toast) {
         priceNote.textContent = `En la tienda: ${formatMoney(p.price)}, antes ${formatMoney(p.compareAt)} (rebaja de ${discountPercent(p.price, p.compareAt)} %).${ends}`;
       } else {
         priceNote.textContent = `En la tienda: ${formatMoney(p.price)}.`;
+      }
+      // Con variantes de precio propio, la tarjeta no anuncia este precio sino el más bajo.
+      if (p.price > 0 && hasOwnPrices(p)) {
+        priceNote.textContent += ` Hay variantes con precio propio: la tarjeta anuncia «${shownPriceText(p, formatMoney)}».`;
       }
     };
 
@@ -286,12 +325,25 @@ export function initProductForm(admin, toast) {
       update((p) => ({ ...p, stock: value }));
     });
 
+    /* ---- Visibilidad: destacado y oculto ---- */
+    const featuredInput = el("input", { attrs: { id: "f-featured", type: "checkbox", checked: product.featured === true } });
+    featuredInput.addEventListener("change", () => update((p) => withMark(p, "featured", featuredInput.checked)));
+    const hiddenInput = el("input", { attrs: { id: "f-hidden", type: "checkbox", checked: product.hidden === true } });
+    hiddenInput.addEventListener("change", () => {
+      update((p) => withMark(p, "hidden", hiddenInput.checked));
+      refreshStoreLink?.();
+    });
+
     /* ---- Fotos y variantes (se avisan entre sí) ---- */
     const variants = createVariantsEditor({
       variantName: product.variantName,
       variants: product.variants,
       images: product.images,
-      onChange: (variantName, list) => update((p) => ({ ...p, variantName, variants: list })),
+      onChange: (variantName, list) => {
+        update((p) => ({ ...p, variantName, variants: list }));
+        // El precio anunciado depende de los precios propios de las variantes.
+        refreshPriceNote();
+      },
       // La foto de una variante sube a las del producto, al final: la principal no cambia.
       uploadPhoto: (file) => images.addPhoto(file),
     });
@@ -349,7 +401,7 @@ export function initProductForm(admin, toast) {
 
     return el("form", { className: "editor", attrs: { novalidate: true, "aria-labelledby": "editor-title" } }, [
       el("header", { className: "editor__head" }, [
-        el("div", {}, [el("p", { className: "editor__eyebrow mono", text: product.id }), title, storeLink]),
+        el("div", {}, [el("p", { className: "editor__eyebrow mono", text: product.id }), title, storeLink, hiddenNote]),
         el("div", { className: "editor__actions" }, [duplicate, remove]),
       ]),
 
@@ -376,9 +428,15 @@ export function initProductForm(admin, toast) {
         field("f-ends", "La oferta termina", endsInput, "Opcional. Pasado ese día vuelve solo el precio anterior."),
         field("f-stock", "Unidades disponibles", stockInput, "Con 0 aparece como agotado."),
         el("div", { className: "field field--wide" }, [priceNote]),
+        wholesale.element,
       ], "precio"),
 
       section("Variantes", "Si vendes el mismo producto en varios tipos, aromas o presentaciones, añádelos aquí con su nombre y su foto.", [variants.element], "variantes"),
+
+      section("Visibilidad", "Dónde aparece este producto en la tienda.", [
+        markToggle(featuredInput, "Destacar", "Sale entre los primeros de la portada y de su categoría. Úsalo en pocos productos: si todos destacan, ninguno destaca."),
+        markToggle(hiddenInput, "Ocultar de la tienda", "No aparece en la tienda ni en el buscador, y no se puede pedir. Sirve para preparar un producto con calma o retirarlo un tiempo sin borrarlo."),
+      ], "visibilidad"),
 
       section("Características", "Aparecen como ficha técnica: contenido, ingredientes, modo de uso…", [createSpecsEditor(product.specs, (specs) => update((p) => ({ ...p, specs })))], "caracteristicas"),
 

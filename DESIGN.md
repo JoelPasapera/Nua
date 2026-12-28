@@ -62,6 +62,12 @@ Alineación a la izquierda; rejilla de catálogo con `auto-fill` y consultas de 
 - **En el teléfono, dos columnas.** Caben el doble de productos por pantalla y se compara sin
   tanto deslizar; la tarjeta estrecha recoloca su precio y su botón (consulta de contenedor en
   `css/components/product-card.css`).
+- **El pie de la tarjeta es un renglón**: el precio a la izquierda y el botón a la derecha, apoyados
+  en la misma línea (`align-items: last baseline`), pase lo que pase encima. Lo que solo tienen
+  algunos productos —el precio de antes, tachado; el «Desde»; el precio por mayor— va **por
+  encima** de ese renglón, así el botón queda a la misma altura y a la misma distancia del borde en
+  toda la fila. Si el renglón no cabe (tarjeta muy estrecha o precio de muchas cifras), el botón
+  baja entero y ocupa el ancho; nunca se parte un precio en dos líneas para hacerle sitio.
 - **«Lo más pedido»**: una fila que se desliza de lado, sobre el escaparate de la portada, con los
   productos que más se han pedido de verdad. Solo aparece cuando hay pedidos suficientes; no se
   rellena con suposiciones.
@@ -123,10 +129,118 @@ Reglas del tratamiento a sangre:
 
 1. **El elemento memorable:** la hoja de pedido cuadriculada con su margen lima. Los productos con
    fondo transparente (los renders 3D propios, con la misma luz de estudio) se apoyan sobre un
-   recorte de ese papel; al elegir otro aroma, el frasco cambia de color. Las fotos con fondo
-   propio ocupan su recuadro entero, como una estampa pegada en la hoja.
+   recorte de ese papel; cada aroma enseña su frasco, de su color, en su fila de la ficha. Las
+   fotos con fondo propio ocupan su recuadro entero, como una estampa pegada en la hoja.
 2. La hoja cuadriculada es el lienzo; todo lo demás (tarjetas, botones) es sobrio: borde fino, sin sombras.
 3. El rojo se gasta solo en el margen y en las rebajas; el azul tinta marca lo accionable.
+
+## El titular de la portada
+
+- El titular («Tu aseo de cada día, *hecho con cuidado*») ya no está escrito en el código: lo
+  escribe la tienda en sus datos, en dos partes. La segunda es la que lleva el color del acento y
+  el **subrayado a mano**, que sigue siendo el mismo trazo (js/lib/icons.js) y se estira a lo ancho
+  de la frase, sea la que sea.
+- La frase subrayada es corta (24 caracteres como mucho): tiene que caber en una línea sobre su
+  trazo. Sin frase, el titular va solo; nunca un trazo bajo nada.
+- En el panel, la vista previa imita el subrayado con una línea ondulada del mismo verde: basta
+  para entender qué parte va marcada, sin copiar el dibujo.
+
+## Ficha de un producto con variantes
+
+- **Una fila por variante**, con su foto (3,25 rem), su nombre y su cantidad, que empieza en cero.
+  El cliente que compra para revender pide varios tipos a la vez (3 de uno, 6 de otro): con
+  «elegir uno, bajar hasta el botón, añadir y volver a subir» el botón quedaba a más de dos
+  pantallas en el celular, y había que repetirlo por cada tipo.
+- **El botón que añade va en una barra fija al pie** y dice lo que va a pasar: «Añadir 17 unidades
+  · S/ 289.00». Sin cantidades marcadas está desactivado y lo dice («Elige las cantidades»).
+- **La fila con unidades se tiñe y gana un filete del acento**: se ve de un vistazo qué se lleva.
+  Lo que ya está en «Mi lista» se anota en su fila («En tu lista: 3»).
+- **La galería no repite las fotos de las variantes**: enseña la principal y las compartidas. La de
+  cada variante se abre desde su fila, a pantalla completa y con su nombre, y desde ahí se recorren
+  todas.
+- Una variante agotada se queda en la lista: quien la busca sabe que existe. Su foto va en gris y,
+  donde iría la cantidad, una etiqueta llena que dice **AGOTADO** en la letra monoespaciada de los
+  datos, del tamaño del texto: se lee al pasar, sin tener que probar a sumar. La misma etiqueta la
+  ve el dueño en el panel al marcarla, para que sepa cómo queda sin abrir la tienda.
+- Con precios distintos, el precio de cada variante va en su fila y el del producto se anuncia
+  como «Desde S/ …» (el «Desde» en gris y más pequeño: acompaña, no compite).
+
+## Pestañas de la marca (de una línea a otra sin cerrar la ficha)
+
+Quien compra una marca suele llevar varias de sus líneas: el shampoo y su acondicionador. Buscarlas
+una por una era cerrar la ficha, escribir y volver a abrir.
+
+- **Pestañas de archivador en el borde superior de la ficha**: el nombre de la marca y, a su lado,
+  una pestaña por producto suyo («Shampoo · Acondicionador · Crema de peinar»). La abierta se funde
+  con la hoja y lleva un filete del acento arriba; las demás esperan detrás, en gris, y se tiñen al
+  acercar el cursor. Es el mismo objeto que el separador de un archivador: no hubo que inventar un
+  control nuevo.
+- **El rótulo es el nombre sin la marca**: «Savital Shampoo» → «Shampoo». La marca ya está dicha
+  una vez, a la izquierda.
+- Cambiar de pestaña **cambia la ficha en su sitio**: la dirección pasa a la del otro producto (se
+  puede compartir y el botón «atrás» vuelve), y el foco se queda en la pestaña para seguir con el
+  teclado.
+- En el teléfono la fila se desliza de lado, con una sombra en el borde donde hay más, y la marca
+  sube a su propio renglón. Nunca ensancha la ficha ni se mete bajo el botón de cerrar.
+- La marca es un botón: lleva al catálogo de esa marca, que se titula con su nombre.
+- Sin configuración: salen solas cuando dos productos comparten marca. Con más de ocho, ocho y un
+  «Ver los N».
+
+## Catálogo en PDF: un producto con sus tipos
+
+- **Una fila por producto con tipos**: su tarjeta de siempre a la izquierda (foto de todos juntos,
+  nombre, «14 tipos», precio) y, a la derecha, una celda por tipo con su foto cuadrada y su nombre.
+  Se lee como la ficha de la tienda: primero el producto, luego sus tipos.
+- **El tamaño de las celdas depende de cuántas son**: hasta tres, sus fotos miden lo que la de la
+  tarjeta y la fila parece una sola tira; con más, encogen hasta cinco por fila (tres en las
+  imágenes para estados, que se ven en un teléfono).
+- **Una familia no se parte** si cabe en una página; se pasa entera a la siguiente. Si no cabe en
+  ninguna, empieza donde entre al menos la mitad de lo que cabría en una página nueva y continúa con
+  su nombre, «(continuación)» y su precio: cada página se tiene que entender sola, porque en un
+  estado de WhatsApp se ve sin la anterior.
+- El nombre del tipo va en letra pequeña y sin precio (salvo que los tipos cuesten distinto): así
+  no se confunde con un producto, que lleva nombre grande y precio.
+
+## Precio por mayor
+
+- **Se anuncia donde se decide cuánto llevar**, con la misma frase en todas partes. La tarjeta dice
+  solo el primer escalón, en la letra monoespaciada de los datos («6 o más: S/ 16.00 c/u»); la
+  ficha los enseña todos en una tabla corta y marca el que ya se alcanzó; «Mi lista» pone el precio
+  rebajado en el verde del acento, con el normal tachado al lado.
+- **Lo que falta se dice en unidades, no en soles**: «Con 2 unidades más, cada una te sale a
+  S/ 16.00». Es la cuenta que hace quien compra para revender.
+- En «Mi lista» los avisos van en un recuadro de **borde punteado** bajo las líneas, tres como
+  mucho: más distraen de enviar el pedido. Punteado, como una nota al margen de la hoja, no como
+  otra tarjeta.
+- En el catálogo en PDF va como una etiqueta verde al pie de la foto, pareja de la roja del
+  descuento que va arriba.
+
+## «Mi lista»: un pie corto y lo demás tras los productos
+
+- El cajón tiene tres franjas: cabecera, productos (se desplazan) y un **pie fijo que solo lleva
+  lo necesario para pedir**: el total, los dos botones principales (WhatsApp y Yape, o el pago en
+  línea si la tienda lo activó) y la línea de privacidad.
+- Todo lo demás —el texto de ayuda, los datos de entrega que escribe la tienda, «Cotización en
+  PDF», copiar la lista o su enlace, compartir, vaciar— va **al final de los productos**, dentro de
+  lo que se desplaza. Antes vivía en el pie, y el pie crecía con cada dato que la tienda escribía:
+  en un teléfono de 640 px de alto llegaba a dejar los productos sin sitio.
+- Así el pie mide siempre lo mismo (unos 260 px) y en cualquier pantalla se ve al menos un
+  producto entero. Con la pantalla muy baja (un teléfono tumbado) ni eso cabe: el cajón entero se
+  desplaza, con la cabecera pegada arriba y el total al final, como en un recibo.
+- «Vaciar lista» es el único enlace rojo de su fila y, si la fila no cabe, es el que baja solo a
+  la siguiente: lo destructivo queda aparte.
+
+## Lista compartida (un enlace que trae una lista)
+
+- Abrir un enlace **nunca cambia «Mi lista» sin preguntar**: aparece un aviso estrecho con lo que
+  trae —foto, nombre, tipo, cantidad y lo que suma cada línea, a precios de hoy— y el total.
+- Con la lista vacía hay una sola decisión: «Usar esta lista». Con productos propios, dos, y la
+  principal es la que no pierde nada: «Sumar a mi lista»; «Reemplazar mi lista» va de botón
+  secundario. Después, el aviso de siempre con «Deshacer».
+- Las líneas viven en un recuadro que se desplaza por dentro: con una lista larga, el total y los
+  botones no se van de la pantalla.
+- Lo que el enlace traía y hoy no se puede llevar se dice en una nota con filete rojo, sobre los
+  botones: se decide sabiendo lo que falta.
 
 ## Gráficos del panel («Estadísticas»)
 
@@ -183,6 +297,17 @@ más; los plazos van en una tabla de dos columnas que en el teléfono se apila.
 - Tarjetas con sombra gris difusa y degradados: sustituidas por bordes finos sobre papel.
 - Hero con número grande + etiqueta + degradado: el encabezado es una línea manuscrita subrayada.
 - Animaciones de entrada en cada sección: solo se anima lo que responde a una acción (cajón del carrito, toasts).
+- Fichas grandes con foto para elegir **una** variante (la versión anterior): con catorce tipos
+  ocupaban 750 px en el celular y obligaban a un viaje de ida y vuelta por cada tipo. Filas con
+  cantidad: una sola pasada.
+- Flechas «anterior / siguiente» o un carrusel de «más de esta marca» al final de la ficha: no dicen
+  a dónde llevan y quedan a dos pantallas del pulgar. Las pestañas nombran cada destino y están
+  arriba, donde se mira al abrir.
+- En el catálogo en PDF, una página entera por producto con tipos: triplica las páginas y deja
+  media hoja vacía cuando son pocos. Y repetir la tarjeta del producto por cada tipo: catorce veces
+  el mismo nombre y el mismo precio.
+- Alinear el botón de la tarjeta estirándolo o fijando su posición con `position: absolute`: tapa
+  el precio en cuanto este crece. Se alinea el renglón, no el botón.
 - Exigir un solo tipo de foto: el catálogo real mezcla afiches de marca y fotos de estudio sobre
   blanco. En lugar de prohibirlos, cada tipo tiene su tratamiento (arriba) y el recuadro mide
   siempre lo mismo, así la cuadrícula sigue ordenada.

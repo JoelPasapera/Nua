@@ -33,8 +33,9 @@ import { RECENT_LIMIT } from "../data/commerce-rules.js";
 /**
  * @param {AppStore} store
  * @param {CatalogRepository} repository
+ * @param {number} maxPerLine  Máximo de unidades por línea que fija la tienda (limits.maxPerLine).
  */
-export function createActions(store, repository) {
+export function createActions(store, repository, maxPerLine) {
   /**
    * Modifica la consulta y vuelve a la página 1.
    * @param {(query: CatalogQuery) => Partial<CatalogQuery>} change
@@ -104,6 +105,18 @@ export function createActions(store, repository) {
       store.update((state) => ({ ...state, query: { ...state.query, page } }));
     },
 
+    /**
+     * Enseña el catálogo de una sola marca: todos sus productos, sin búsqueda ni
+     * otros filtros (el orden elegido se conserva).
+     * @param {readonly string[]} brands  Las formas en que la marca está escrita en el catálogo.
+     */
+    showBrand(brands) {
+      store.update((state) => ({
+        ...state,
+        query: { ...DEFAULT_QUERY, brands: [...brands], sort: state.query.sort },
+      }));
+    },
+
     /** Quita filtros pero conserva el texto y el orden. */
     resetFilters() {
       store.update((state) => ({
@@ -131,7 +144,25 @@ export function createActions(store, repository) {
      */
     addToCart(product, variantId, qty) {
       const before = store.getState().cart;
-      const after = cart.addToCart(before, product, variantId, qty);
+      const after = cart.addToCart(before, product, variantId, qty, maxPerLine);
+      const added = cart.countItems(after) - cart.countItems(before);
+
+      if (added > 0) {
+        store.update((state) => ({ ...state, cart: after }));
+      }
+      return Math.max(0, added);
+    },
+
+    /**
+     * Añade de una vez lo marcado en la ficha de un producto con variantes.
+     * Es un solo cambio de estado: la lista se guarda y se redibuja una vez.
+     * @param {Product} product
+     * @param {ReadonlyMap<string, number>} picks  Unidades por variante.
+     * @returns {number} Unidades que entraron de verdad (ver `addToCart`).
+     */
+    addPicksToCart(product, picks) {
+      const before = store.getState().cart;
+      const after = cart.addPicksToCart(before, product, picks, maxPerLine);
       const added = cart.countItems(after) - cart.countItems(before);
 
       if (added > 0) {
@@ -151,7 +182,7 @@ export function createActions(store, repository) {
         if (product === undefined) {
           return state;
         }
-        const max = cart.maxQtyForLine(state.cart, product, /** @type {import("../types.js").CartLine} */ (line).variantId);
+        const max = cart.maxQtyForLine(state.cart, product, /** @type {import("../types.js").CartLine} */ (line).variantId, maxPerLine);
         return { ...state, cart: cart.setLineQty(state.cart, key, qty, max) };
       });
     },
@@ -171,7 +202,7 @@ export function createActions(store, repository) {
       store.update((state) => {
         const next = [...state.cart];
         next.splice(Math.min(index, next.length), 0, line);
-        return { ...state, cart: cart.normalizeCart(next, repository) };
+        return { ...state, cart: cart.normalizeCart(next, repository, maxPerLine) };
       });
     },
 
@@ -181,7 +212,24 @@ export function createActions(store, repository) {
      * @param {import("../types.js").CartLine[]} lines
      */
     restoreCart(lines) {
-      store.update((state) => ({ ...state, cart: cart.normalizeCart([...lines, ...state.cart], repository) }));
+      store.update((state) => ({ ...state, cart: cart.normalizeCart([...lines, ...state.cart], repository, maxPerLine) }));
+    },
+
+    /**
+     * Suma varias líneas a la lista, al final (una lista compartida). Las que
+     * ya estaban suman sus cantidades; todo queda ajustado al catálogo de hoy.
+     * @param {readonly import("../types.js").CartLine[]} lines
+     */
+    addLines(lines) {
+      store.update((state) => ({ ...state, cart: cart.normalizeCart([...state.cart, ...lines], repository, maxPerLine) }));
+    },
+
+    /**
+     * Sustituye la lista entera por otra (usar una lista compartida, o deshacerlo).
+     * @param {readonly import("../types.js").CartLine[]} lines
+     */
+    replaceCart(lines) {
+      store.update((state) => ({ ...state, cart: cart.normalizeCart(lines, repository, maxPerLine) }));
     },
 
     clearCart() {

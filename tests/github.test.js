@@ -7,8 +7,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { skipWithout } from "./helpers/tools.js";
 import { base64ToText, bytesToBase64, gitBlobSha } from "../js/admin/github/git-blob.js";
 import { findOrphans, planPublish } from "../js/admin/github/publish-plan.js";
+import { RETIRED_FILES, retiredFilesIn } from "../js/admin/github/retired-files.js";
 import { GitHubError, createGitHubClient, rateLimitWait } from "../js/admin/github/github-client.js";
 import { MONTHLY_BUILDS, budgetLevel, budgetText, daysToNextMonth, monthStart, totalFromLink } from "../js/admin/github/deploy-budget.js";
 import { friendlyError } from "../js/admin/ui/github-connect-dialog.js";
@@ -22,7 +25,7 @@ function realGitSha(bytes) {
   return execFileSync("git", ["hash-object", "--stdin"], { input: bytes }).toString().trim();
 }
 
-test("gitBlobSha coincide con git hash-object", async () => {
+test("gitBlobSha coincide con git hash-object", { skip: skipWithout("git") }, async () => {
   const samples = [
     new Uint8Array(0),
     new TextEncoder().encode("{\n  \"version\": 2\n}\n"),
@@ -73,6 +76,34 @@ test("planPublish sube solo lo cambiado y borra lo que existe", () => {
   assert.deepEqual(plan.deletions, ["assets/productos/b.webp"]);
   assert.equal(plan.tree.length, 3);
   assert.equal(plan.tree[2].sha, null);
+});
+
+test("los archivos retirados se quitan del repositorio al publicar, y sus nombres no se reutilizan", () => {
+  // Un repositorio actualizado descomprimiendo encima: conserva dos archivos de versiones anteriores.
+  const remote = new Map([
+    ["data/catalogo.json", "a"],
+    ["js/domain/cart.js", "b"],
+    ["js/domain/checkout.js", "c"],
+    ["tests/share.test.js", "d"],
+  ]);
+  assert.deepEqual(retiredFilesIn(remote), ["js/domain/checkout.js", "tests/share.test.js"]);
+  const plan = planPublish(remote, [{ path: "data/catalogo.json", sha: "a" }], retiredFilesIn(remote));
+  assert.deepEqual(plan.deletions, ["js/domain/checkout.js", "tests/share.test.js"]);
+  assert.equal(plan.uploads.length, 0);
+  assert.deepEqual(plan.tree.map((entry) => entry.sha), [null, null]);
+
+  // Ya limpio, no hay nada que retirar: publicar sin cambios sigue sin generar commit.
+  const clean = new Map([["data/catalogo.json", "a"], ["js/domain/cart.js", "b"]]);
+  assert.deepEqual(retiredFilesIn(clean), []);
+  assert.equal(planPublish(clean, [{ path: "data/catalogo.json", sha: "a" }], retiredFilesIn(clean)).tree.length, 0);
+
+  // Ningún archivo del programa actual lleva un nombre de la lista: si lo llevara, el panel lo borraría.
+  const root = new URL("../", import.meta.url);
+  for (const path of RETIRED_FILES) {
+    assert.equal(existsSync(new URL(path, root)), false, `${path} está en la lista de retirados y existe en el programa`);
+  }
+  // Y la lista solo nombra archivos del programa: nunca datos de la tienda ni fotos de productos.
+  assert.equal(RETIRED_FILES.some((path) => path.startsWith("data/") || path.startsWith("assets/productos/")), false);
 });
 
 test("planPublish sin cambios no genera árbol", () => {

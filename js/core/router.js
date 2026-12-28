@@ -9,8 +9,9 @@
  * en el servidor.
  *
  * Formatos:
- *   #/?q=tinta&cat=tintas&p=2   → catálogo con parámetros
- *   #/producto/cuaderno-cosido  → ficha de producto
+ *   #/?q=tinta&cat=tintas&p=2       → catálogo con parámetros
+ *   #/producto/cuaderno-cosido      → ficha de producto
+ *   #/lista/p005.coco.4/p039.2      → lista compartida (su contenido lo lee js/domain/list-link.js)
  */
 
 import { decodeUriPart } from "../lib/uri.js";
@@ -18,6 +19,7 @@ import { decodeUriPart } from "../lib/uri.js";
 /** @typedef {import("../types.js").Route} Route */
 
 const PRODUCT_PREFIX = "/producto/";
+const LIST_PREFIX = "/lista/";
 
 /**
  * Convierte un hash en una Route. Cualquier cosa desconocida o mal formada es el catálogo.
@@ -40,6 +42,14 @@ export function parseHash(hash) {
     }
   }
 
+  if (path.startsWith(LIST_PREFIX)) {
+    // La lista se entrega tal como viene: sus barras y puntos son parte del formato.
+    const code = path.slice(LIST_PREFIX.length);
+    if (code.length > 0) {
+      return { name: "list", code, params };
+    }
+  }
+
   return { name: "catalog", params };
 }
 
@@ -58,6 +68,14 @@ export function buildCatalogHash(params) {
  */
 export function buildProductHash(slug) {
   return `#${PRODUCT_PREFIX}${encodeURIComponent(slug)}`;
+}
+
+/**
+ * @param {string} code  La lista ya escrita para la dirección (encodeListCode en js/domain/list-link.js).
+ * @returns {string}
+ */
+export function buildListHash(code) {
+  return `#${LIST_PREFIX}${code}`;
 }
 
 /**

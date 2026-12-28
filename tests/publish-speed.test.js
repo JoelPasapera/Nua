@@ -57,7 +57,7 @@ test("mapWithConcurrency deja de empezar tareas cuando una falla", async () => {
  * @returns {any}
  */
 function product(changes = {}) {
-  return { id: "p001", name: "Jabón", price: 1290, stock: 5, images: ["assets/productos/jabon/a.webp"], ...changes };
+  return { id: "p001", name: "Jabón", price: 1290, stock: 5, images: ["assets/productos/jabon/a.webp"], variants: [{ id: "unica", label: "Única" }], ...changes };
 }
 
 test("la huella de la tarjeta cambia solo si cambia lo que se dibuja", async () => {
@@ -68,6 +68,20 @@ test("la huella de la tarjeta cambia solo si cambia lo que se dibuja", async () 
     assert.notEqual(await shortHash(cardContent(product(changed), "sha-1")), base, JSON.stringify(changed));
   }
   assert.notEqual(await shortHash(cardContent(product(), "sha-2")), base, "foto reemplazada");
+
+  // Un espacio de sobra al escribir el nombre no cambia el dibujo ni la huella (el catálogo lo guarda limpio).
+  assert.equal(await shortHash(cardContent(product({ name: " Jabón  " }), "sha-1")), base, "espacios en los extremos del nombre");
+
+  // La huella de un producto corriente tiene la forma de siempre (ocho datos): las tarjetas
+  // ya publicadas no se vuelven a subir por haber añadido precios por variante.
+  const plain = JSON.parse(cardContent(product(), "sha-1"));
+  assert.deepEqual(plain.slice(1), ["Jabón", 1290, null, null, false, "assets/productos/jabon/a.webp", "sha-1"]);
+  // Con variantes de precio distinto se dibuja «Desde» y el más bajo: la tarjeta cambia.
+  const ranged = product({ variants: [{ id: "g", label: "375 ml" }, { id: "c", label: "180 ml", price: 900 }] });
+  assert.deepEqual(JSON.parse(cardContent(ranged, "sha-1")).slice(1), ["Jabón", 900, null, null, false, "assets/productos/jabon/a.webp", "sha-1", "desde"]);
+  // Todas las variantes agotadas: la tarjeta dice «Agotado» aunque quede stock.
+  const allOut = product({ variants: [{ id: "a", label: "A", soldOut: true }, { id: "b", label: "B", soldOut: true }] });
+  assert.equal(JSON.parse(cardContent(allOut, "sha-1"))[5], true);
   assert.equal(shareCardPath(product(), base), `assets/productos/jabon/compartir-p001-${base}.jpg`);
 });
 

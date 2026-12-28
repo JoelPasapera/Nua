@@ -13,6 +13,7 @@ import { getPayment } from "../mercadopago.js";
 import { fail, json, readSmallJson } from "../http.js";
 import { clientKey } from "../db.js";
 import { requireAdmin } from "../admin-auth.js";
+import { loadMaxPerLine } from "../site-assets.js";
 import { countRecentOrders, forgetOldPayers, getOrder, insertOrder, listOrders, recordPayment, updateStatus } from "./order-db.js";
 import { reconcile } from "./reconcile.js";
 import { isOrderReference } from "../../js/domain/order-reference.js";
@@ -41,6 +42,42 @@ export const MAX_BODY_BYTES = 32 * 1024;
 /** Longitud máxima del aviso que se guarda con un pedido. */
 const MAX_PROBLEM_LENGTH = 500;
 
+/** Pedidos que recibe el panel en cada página (GET /api/pedidos). */
+export const ORDERS_PAGE_SIZE = 500;
+
+/** Separa el instante y el código en la marca de página ("2026-12-10T22:06:31.120Z~NUA-ABC234"). */
+const CURSOR_SEPARATOR = "~";
+
+/** Un instante tal como lo guarda la base: ISO en UTC. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+
+/**
+ * Marca para pedir la página que sigue a un pedido.
+ * @param {StoredOrder} order  El último de la página.
+ * @returns {string}
+ */
+export function orderCursorOf(order) {
+  return `${order.createdAt}${CURSOR_SEPARATOR}${order.reference}`;
+}
+
+/**
+ * Lee la marca de página que envía el panel.
+ * @param {string} raw
+ * @returns {import("./order-db.js").OrderCursor | null}  null si no tiene la forma esperada.
+ */
+function readOrderCursor(raw) {
+  const cut = raw.indexOf(CURSOR_SEPARATOR);
+  if (cut === -1) {
+    return null;
+  }
+  const createdAt = raw.slice(0, cut);
+  const reference = raw.slice(cut + CURSOR_SEPARATOR.length);
+  if (!ISO_INSTANT.test(createdAt) || !isOrderReference(reference)) {
+    return null;
+  }
+  return { createdAt, reference };
+}
+
 /**
  * Pone precio a una lista con el catálogo publicado (la única fuente de precios).
  * @param {OrderEnv} env
@@ -51,11 +88,15 @@ const MAX_PROBLEM_LENGTH = 500;
  */
 export async function priceFromCatalog(env, origin, body, options) {
   const lines = readRequestedLines(body);
-  const catalogResponse = await env.ASSETS.fetch(new URL("/data/catalogo.json", origin));
+  // El catálogo y el máximo por línea se piden a la vez; los dos salen del propio sitio publicado.
+  const [catalogResponse, maxPerLine] = await Promise.all([
+    env.ASSETS.fetch(new URL("/data/catalogo.json", origin)),
+    loadMaxPerLine(env, origin),
+  ]);
   if (!catalogResponse.ok) {
     throw new Error("No se pudo leer el catálogo publicado.");
   }
-  return priceOrder(await catalogResponse.json(), lines, new Date(), options);
+  return priceOrder(await catalogResponse.json(), lines, new Date(), { ...options, maxPerLine });
 }
 
 /**
@@ -262,27 +303,40 @@ export async function reconcilePayment(env, payment) {
 }
 
 /**
- * GET /api/pedidos: lista para el panel.
+ * GET /api/pedidos: lista para el panel, por páginas.
+ *
+ * Sin parámetros entrega los pedidos más recientes. Si quedan más, la
+ * respuesta trae `next`: enviándolo en `?antes=` se recibe la página
+ * siguiente. Así el panel puede descargar una copia de todos los pedidos,
+ * por muchos que sean.
  * @param {Request} request
  * @param {OrderEnv} env
  * @param {typeof fetch} [fetcher]
+ * @param {number} [pageSize]  Pedidos por página; solo las pruebas pasan uno distinto.
  * @returns {Promise<Response>}
  */
-export async function listOrdersForAdmin(request, env, fetcher) {
+export async function listOrdersForAdmin(request, env, fetcher, pageSize = ORDERS_PAGE_SIZE) {
   const denied = await requireAdmin(request, env, fetcher);
   if (denied !== null) {
     return denied;
   }
+  const onlinePayments = typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "";
   if (env.TIENDA_DB === undefined) {
-    return json({ orders: [], configured: false, onlinePayments: typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "" });
+    return json({ orders: [], next: null, configured: false, onlinePayments });
   }
+
+  const rawCursor = new URL(request.url).searchParams.get("antes");
+  const before = rawCursor === null ? null : readOrderCursor(rawCursor);
+  if (rawCursor !== null && before === null) {
+    return fail("No se pudo seguir leyendo los pedidos: la marca de página no es válida.", 400);
+  }
+
   // Abrir los pedidos es también el momento de soltar lo que ya no hace falta guardar.
   await forgetOldPayers(env.TIENDA_DB, new Date());
-  return json({
-    orders: await listOrders(env.TIENDA_DB, 500),
-    configured: true,
-    onlinePayments: typeof env.MP_ACCESS_TOKEN === "string" && env.MP_ACCESS_TOKEN !== "",
-  });
+  const orders = await listOrders(env.TIENDA_DB, pageSize, before);
+  // Una página llena puede tener otra detrás; una a medias es la última.
+  const next = orders.length === pageSize ? orderCursorOf(orders[orders.length - 1]) : null;
+  return json({ orders, next, configured: true, onlinePayments });
 }
 
 /**

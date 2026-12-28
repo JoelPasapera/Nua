@@ -2,29 +2,30 @@
 
 /**
  * @file Nombres de lo que cambia entre variantes: «Tipo», «Aroma», «Presentación»…
- * Responsabilidad única: la lista que ofrece el panel y las frases que la tienda
- * arma con ese nombre («Elige un tipo», «Elige una presentación»).
+ * Responsabilidad única: la lista que ofrece el panel y el ejemplo que acompaña
+ * a cada uno.
  *
  * El nombre se guarda tal cual en `product.variantName`; un producto puede usar
- * uno que no esté en la lista (el panel lo permite con «Otro…»).
+ * uno que no esté en la lista (el panel lo permite con «Otro…»). La tienda lo
+ * usa en minúscula dentro de sus frases («Elige cuántas unidades de cada tipo»),
+ * que valen para cualquier nombre, sea cual sea su género.
  */
 
 /**
  * @typedef {Object} VariantKind
  * @property {string} name      Como se escribe en el panel y en la ficha.
- * @property {"m" | "f"} gender Para el artículo: «un tipo», «una presentación».
  * @property {string} example   Ejemplo de nombre de variante, para los campos vacíos del panel.
  */
 
 /** Lo que ofrece el panel, en este orden. «Tipo» primero: es como lo llama el negocio. */
 /** @type {readonly VariantKind[]} */
 export const VARIANT_KINDS = Object.freeze([
-  { name: "Tipo", gender: "m", example: "Anticaspa" },
-  { name: "Aroma", gender: "m", example: "Lavanda" },
-  { name: "Presentación", gender: "f", example: "375 ml" },
-  { name: "Color", gender: "m", example: "Azul" },
-  { name: "Talla", gender: "f", example: "M" },
-  { name: "Tamaño", gender: "m", example: "Grande" },
+  { name: "Tipo", example: "Anticaspa" },
+  { name: "Aroma", example: "Lavanda" },
+  { name: "Presentación", example: "375 ml" },
+  { name: "Color", example: "Azul" },
+  { name: "Talla", example: "M" },
+  { name: "Tamaño", example: "Grande" },
 ]);
 
 /** Con el que empieza un producto nuevo. */
@@ -40,19 +41,36 @@ export function findVariantKind(name) {
   return VARIANT_KINDS.find((kind) => kind.name.toLowerCase() === wanted);
 }
 
+/** Vocal acentuada → sin acento, para los plurales que lo pierden («presentación» → «presentaciones»). */
+const UNACCENTED = Object.freeze(new Map([["á", "a"], ["é", "e"], ["í", "i"], ["ó", "o"], ["ú", "u"]]));
+
 /**
- * Frase del botón de la ficha mientras no se ha elegido variante.
- * Con un nombre que no está en la lista no se adivina el género: «Elige una opción».
- * @param {string} variantName
+ * Plural en español de un nombre de variante, en minúscula: "Tipo" → "tipos",
+ * "Color" → "colores", "Presentación" → "presentaciones", "Luz" → "luces".
+ * Sirve para cualquier nombre que escriba el dueño, no solo para los de la lista.
+ * @param {string} word
  * @returns {string}
  */
-export function chooseVariantText(variantName) {
-  const kind = findVariantKind(variantName);
-  if (kind === undefined) {
-    return "Elige una opción";
+export function pluralVariantName(word) {
+  const lower = word.trim().toLowerCase();
+  if (lower === "") {
+    return "opciones";
   }
-  const article = kind.gender === "f" ? "una" : "un";
-  return `Elige ${article} ${kind.name.toLowerCase()}`;
+  // Termina en vocal: basta una «s» («aroma» → «aromas», «café» → «cafés»).
+  if (/[aeiouáéó]$/.test(lower)) {
+    return `${lower}s`;
+  }
+  // «luz» → «luces».
+  if (lower.endsWith("z")) {
+    return `${lower.slice(0, -1)}ces`;
+  }
+  // Aguda terminada en «n» o «s»: al añadir «es» el acento sobra («presentación» → «presentaciones»).
+  const accented = /([áéíóú])([ns])$/.exec(lower);
+  if (accented !== null) {
+    const plain = UNACCENTED.get(accented[1]) ?? accented[1];
+    return `${lower.slice(0, -2)}${plain}${accented[2]}es`;
+  }
+  return `${lower}es`;
 }
 
 /**

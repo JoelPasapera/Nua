@@ -2,31 +2,18 @@
 
 /**
  * @file Diálogo «Catálogo para enviar».
- * Responsabilidad única: preguntar formato, departamentos y si entran los
- * agotados; generar el catálogo con el progreso a la vista y descargarlo.
+ * Responsabilidad única: preguntar formato, departamentos, si se enseñan los
+ * tipos de cada producto y si entran los agotados; generar el catálogo con el
+ * progreso a la vista y descargarlo.
  */
 
 import { el, requireElement } from "../../lib/dom.js";
+import { downloadBlob } from "../../lib/download.js";
 import { pluralize } from "../../lib/format.js";
 import { exportCatalog } from "../catalog-export/catalog-export.js";
 
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
-
-/**
- * Descarga un archivo generado en el navegador.
- * @param {Blob} blob
- * @param {string} filename
- * @returns {void}
- */
-function download(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const link = el("a", { attrs: { href: url, download: filename } });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
 
 /**
  * Opción de formato con su explicación.
@@ -59,6 +46,8 @@ function openExportDialog(admin, toast) {
     ]),
   );
   const soldOut = el("input", { attrs: { type: "checkbox", name: "soldOut" } });
+  // Marcado de fábrica: quien reparte el catálogo quiere que se vea todo lo que hay para elegir.
+  const showTypes = el("input", { attrs: { type: "checkbox", name: "showTypes", checked: true } });
   const progress = el("p", { className: "field__optional", attrs: { role: "status", "aria-live": "polite" } });
   const submit = el("button", { className: "button", text: "Generar y descargar", attrs: { type: "submit" } });
 
@@ -69,7 +58,7 @@ function openExportDialog(admin, toast) {
     el("fieldset", { className: "export-group" }, [
       el("legend", { className: "settings__group", text: "Formato" }),
       formatOption("pdf", "PDF (A4)", "Para mandar por WhatsApp o imprimir. Tocar un producto abre su página en la tienda.", true),
-      formatOption("imagenes", "Imágenes para estados y publicaciones", "1080 × 1350, seis productos por imagen, en un ZIP.", false),
+      formatOption("imagenes", "Imágenes para estados y publicaciones", "1080 × 1350, hasta seis productos por imagen, en un ZIP.", false),
     ]),
 
     el("fieldset", { className: "export-group" }, [
@@ -78,8 +67,16 @@ function openExportDialog(admin, toast) {
     ]),
 
     el("label", { className: "settings-toggle" }, [
+      showTypes,
+      el("span", {}, [
+        el("strong", { text: "Mostrar los tipos de cada producto" }),
+        el("span", { className: "field__optional", text: "Un producto con tipos ocupa una fila: su foto principal y, al lado, cada tipo con su foto y su nombre." }),
+      ]),
+    ]),
+
+    el("label", { className: "settings-toggle" }, [
       soldOut,
-      el("span", {}, [el("strong", { text: "Incluir productos agotados" }), el("span", { className: "field__optional", text: "Aparecen con la etiqueta «Agotado»." })]),
+      el("span", {}, [el("strong", { text: "Incluir productos agotados" }), el("span", { className: "field__optional", text: "Aparecen con la etiqueta «Agotado»; también los tipos agotados." })]),
     ]),
 
     progress,
@@ -116,12 +113,13 @@ function openExportDialog(admin, toast) {
         format,
         departmentIds,
         includeSoldOut: soldOut.checked,
+        showTypes: showTypes.checked,
         whatsapp: current.settings.whatsapp,
         onProgress: (done, total) => {
           progress.textContent = `Dibujando página ${done} de ${total}…`;
         },
       });
-      download(result.blob, result.filename);
+      downloadBlob(result.blob, result.filename);
       progress.textContent = `Listo: ${pluralize(result.products, "producto", "productos")} en ${pluralize(result.pages, format === "pdf" ? "página" : "imagen", format === "pdf" ? "páginas" : "imágenes")}.`;
       toast.show(`Catálogo descargado (${result.filename}).`, { tone: "success" });
     } catch (error) {

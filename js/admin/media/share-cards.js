@@ -13,6 +13,8 @@
  */
 
 import { renderShareCard } from "./share-card.js";
+import { isSoldOut } from "../../domain/availability.js";
+import { shownPrice } from "../../domain/line-price.js";
 import { mapWithConcurrency } from "../../lib/task-pool.js";
 import { gitBlobSha } from "../github/git-blob.js";
 import { pendingBlob } from "../image-store.js";
@@ -43,16 +45,26 @@ const RENDER_CONCURRENCY = 4;
  * @returns {string}
  */
 export function cardContent(product, photoId) {
-  return JSON.stringify([
+  const shown = shownPrice(product);
+  const content = [
     CARD_DESIGN_VERSION,
-    product.name,
-    product.price,
-    product.compareAt ?? null,
+    // El nombre, como se guarda en el catálogo (sin espacios de sobra en los extremos). Un espacio
+    // escrito al final no cambia el dibujo: si contara, la tarjeta se volvería a subir en la
+    // publicación siguiente, cuando el panel relee el nombre ya limpio.
+    product.name.trim(),
+    shown.cents,
+    shown.compareAt ?? null,
     product.saleEndsAt ?? null,
-    product.stock <= 0,
+    isSoldOut(product),
     product.images[0],
     photoId,
-  ]);
+  ];
+  // «Desde» solo se añade cuando se dibuja: así la huella de las tarjetas ya
+  // publicadas no cambia y no hay que volver a subirlas todas.
+  if (shown.isFrom) {
+    content.push("desde");
+  }
+  return JSON.stringify(content);
 }
 
 /**

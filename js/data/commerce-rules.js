@@ -6,8 +6,24 @@
  * para cambiarlos sin tocar la lógica.
  */
 
-/** Máximo de unidades de una misma línea, aunque haya más stock. */
-export const MAX_QTY_PER_LINE = 20;
+/**
+ * Máximo de unidades de una misma línea, aunque haya más stock, mientras la
+ * tienda no fije otro en sus datos (data/tienda.json → limits.maxPerLine).
+ */
+export const DEFAULT_MAX_PER_LINE = 20;
+
+/** El máximo por línea más alto que la tienda puede fijar. */
+export const MAX_PER_LINE_CAP = 9999;
+
+/**
+ * Líneas (producto y variante) que puede traer un pedido. El servidor no
+ * acepta más (server/checkout.js), así que tampoco las lleva un enlace de
+ * lista (js/domain/list-link.js).
+ */
+export const MAX_ORDER_LINES = 60;
+
+/** Identificador de la variante implícita de los productos sin opciones. */
+export const SINGLE_VARIANT_ID = "unica";
 
 /** Productos por página del catálogo. */
 export const PAGE_SIZE = 12;

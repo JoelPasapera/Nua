@@ -14,7 +14,7 @@
 
 import { normalizeText } from "../../lib/text.js";
 import { describingWords, rootsOf, wordsOf } from "../../lib/word-roots.js";
-import { missingLegalData } from "../../data/store-settings.js";
+import { DEFAULT_SETTINGS, missingLegalData } from "../../data/store-settings.js";
 import { sampleProductIds } from "../../domain/sample-catalog.js";
 import { slugify } from "../slug.js";
 
@@ -52,7 +52,7 @@ import { slugify } from "../slug.js";
 /** Título y motivo de cada tipo de aviso, en el orden en que se muestran. */
 /** @type {ReadonlyArray<{ kind: ReviewKind, title: string, why: string }>} */
 const GROUPS = Object.freeze([
-  { kind: "samples", title: "Productos de ejemplo", why: "Tus clientes los ven como si los vendieras." },
+  { kind: "samples", title: "Productos de ejemplo", why: "Tus clientes los ven como si los vendieras. Puedes eliminarlos, u ocultarlos si aún quieres tenerlos de modelo." },
   { kind: "store-data", title: "Datos de la tienda", why: "Sin ellos, la tienda no puede decir quién vende ni cómo se compra." },
   { kind: "category", title: "Categoría que no parece la suya", why: "Quien busque por categoría no lo va a encontrar." },
   { kind: "name", title: "Nombre que no dice qué es", why: "El nombre es lo primero que se lee en la tienda y lo que busca Google: conviene que diga qué producto es y su tamaño." },
@@ -97,8 +97,8 @@ function displayName(product) {
 /* ------------------------------ Toda la tienda ------------------------------ */
 
 /**
- * Aviso de los productos de ejemplo que siguen en el catálogo.
- * @param {readonly Product[]} products
+ * Aviso de los productos de ejemplo que siguen a la vista.
+ * @param {readonly Product[]} products  Los que la tienda muestra (sin los ocultos).
  * @returns {ReviewNote[]}
  */
 function sampleNotes(products) {
@@ -107,8 +107,8 @@ function sampleNotes(products) {
     return [];
   }
   const message = count === 1
-    ? "Queda 1 producto de ejemplo en el catálogo."
-    : `Quedan ${count} productos de ejemplo en el catálogo.`;
+    ? "Queda 1 producto de ejemplo a la vista en la tienda."
+    : `Quedan ${count} productos de ejemplo a la vista en la tienda.`;
   // La firma no lleva la cantidad: quitar unos cuantos no debe volver a interrumpir.
   return [{ kind: "samples", productId: null, productName: "", message, signature: "samples" }];
 }
@@ -128,9 +128,10 @@ function sentenceList(items) {
 /**
  * Avisos de los datos de la tienda que faltan.
  * @param {StoreSettings} settings
+ * @param {boolean} sellsOwnProducts  true si la tienda ya muestra algún producto que no es de ejemplo.
  * @returns {ReviewNote[]}
  */
-function storeDataNotes(settings) {
+function storeDataNotes(settings, sellsOwnProducts) {
   /** @type {ReviewNote[]} */
   const notes = [];
 
@@ -154,6 +155,20 @@ function storeDataNotes(settings) {
       productName: "",
       message: "No has contado cómo se compra: a dónde entregas, cuánto tarda y cuesta el envío, tu horario y cómo se paga.",
       signature: "store-data:purchase",
+    });
+  }
+
+  // La portada de fábrica presenta el catálogo de ejemplo. Con productos propios a la vista,
+  // conviene que diga lo que la tienda vende de verdad.
+  const factory = DEFAULT_SETTINGS.home;
+  const homeUntouched = settings.home.heading === factory.heading && settings.home.lead === factory.lead;
+  if (sellsOwnProducts && homeUntouched) {
+    notes.push({
+      kind: "store-data",
+      productId: null,
+      productName: "",
+      message: "La portada sigue presentando la tienda con el texto de ejemplo («Jabones artesanales, shampoo sin sulfatos…»). Cámbialo por lo que vendes: «Datos de la tienda», sección «Portada».",
+      signature: "store-data:home",
     });
   }
   return notes;
@@ -402,12 +417,15 @@ export function reviewCatalog(products, categories, settings) {
   const index = indexCategories(categories);
   /** @type {Map<string, Set<string>>} */
   const nameStems = new Map(products.map((product) => [product.id, rootsOf(product.name)]));
+  // Un producto oculto no se ve en la tienda: ni cuenta como «de ejemplo a la vista» ni hace falta
+  // revisar todavía sus textos (se revisan cuando se vuelva a mostrar).
+  const shown = products.filter((product) => product.hidden !== true);
   // Los productos de ejemplo se van a quitar: revisar uno por uno sus textos solo haría ruido.
-  const samples = new Set(sampleProductIds(products));
-  const own = products.filter((product) => !samples.has(product.id));
+  const samples = new Set(sampleProductIds(shown));
+  const own = shown.filter((product) => !samples.has(product.id));
 
   /** @type {ReviewNote[]} */
-  const notes = [...sampleNotes(products), ...storeDataNotes(settings)];
+  const notes = [...sampleNotes(shown), ...storeDataNotes(settings, own.length > 0)];
   /** @param {ReviewNote | null} note */
   const add = (note) => {
     if (note !== null) {

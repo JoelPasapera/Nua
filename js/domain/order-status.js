@@ -37,6 +37,26 @@ export const CHANNEL_LABELS = Object.freeze({
   mercadopago: "Mercado Pago",
 });
 
+/** Cómo se nombra cada estado de un pago de Mercado Pago. */
+export const PAYMENT_STATUS_LABELS = Object.freeze({
+  approved: "aprobado",
+  pending: "pendiente",
+  in_process: "en proceso",
+  rejected: "rechazado",
+  cancelled: "cancelado",
+  refunded: "devuelto",
+  charged_back: "contracargo",
+});
+
+/**
+ * Nombre de un estado de pago; si Mercado Pago envía uno desconocido, se deja tal cual.
+ * @param {string} status
+ * @returns {string}
+ */
+export function paymentStatusLabel(status) {
+  return PAYMENT_STATUS_LABELS[/** @type {keyof typeof PAYMENT_STATUS_LABELS} */ (status)] ?? status;
+}
+
 /** Estados que piden una acción del dueño (cuentan en el número del botón «Pedidos»). */
 export const NEEDS_ACTION = Object.freeze(new Set(/** @type {OrderStatus[]} */ (["nuevo", "pagado", "revisar"])));
 

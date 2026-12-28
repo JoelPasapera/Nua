@@ -12,7 +12,11 @@ import { readFileSync } from "node:fs";
 import { createCatalogRepository } from "../js/domain/catalog-repository.js";
 import { PAST_ORDERS_KEPT, parsePastOrders, withSentOrder } from "../js/domain/past-orders.js";
 import { alreadyInList, latestReorderOffer, reorderOffer } from "../js/domain/reorder.js";
+import { DEFAULT_MAX_PER_LINE } from "../js/data/commerce-rules.js";
 import { CATEGORIES, makeProduct } from "./fixtures.js";
+
+/** Máximo de unidades por línea con el que se prueban las operaciones de la lista: el de fábrica. */
+const LIMIT = DEFAULT_MAX_PER_LINE;
 
 const soap = makeProduct({ id: "jabon", name: "Jabón", stock: 10, variants: [{ id: "lavanda", label: "Lavanda" }, { id: "avena", label: "Avena" }] });
 const towel = makeProduct({ id: "toalla", name: "Toalla", stock: 2 });
@@ -69,14 +73,14 @@ test("lo guardado en el navegador se lee con tolerancia", () => {
 
 test("repetir un pedido ofrece lo que hoy se puede llevar y dice lo que falta", () => {
   // Todo disponible.
-  const full = reorderOffer(past("NUA-AAAAAA", 1, [["jabon", "lavanda", 2], ["jabon", "avena", 1], ["toalla", "unica", 1]]), repository);
+  const full = reorderOffer(past("NUA-AAAAAA", 1, [["jabon", "lavanda", 2], ["jabon", "avena", 1], ["toalla", "unica", 1]]), repository, LIMIT);
   assert.ok(full !== null);
   assert.equal(full.units, 4);
   assert.equal(full.missingUnits, 0);
   assert.deepEqual(full.products.map((product) => product.id), ["jabon", "toalla"], "cada producto una vez, en el orden del pedido");
 
   // Un producto agotado, otro que ya no existe y más toallas de las que quedan.
-  const partial = reorderOffer(past("NUA-BBBBBB", 1, [["agotado", "unica", 2], ["borrado", "unica", 1], ["toalla", "unica", 5], ["jabon", "lavanda", 1]]), repository);
+  const partial = reorderOffer(past("NUA-BBBBBB", 1, [["agotado", "unica", 2], ["borrado", "unica", 1], ["toalla", "unica", 5], ["jabon", "lavanda", 1]]), repository, LIMIT);
   assert.ok(partial !== null);
   assert.deepEqual(partial.lines, [{ productId: "toalla", variantId: "unica", qty: 2 }, { productId: "jabon", variantId: "lavanda", qty: 1 }]);
   assert.equal(partial.units, 3);
@@ -84,11 +88,11 @@ test("repetir un pedido ofrece lo que hoy se puede llevar y dice lo que falta", 
 
   // Si no queda nada de ese pedido, no hay oferta; se prueba con el anterior.
   const nothing = past("NUA-CCCCCC", 3, [["agotado", "unica", 1]]);
-  assert.equal(reorderOffer(nothing, repository), null);
-  const offer = latestReorderOffer([nothing, past("NUA-DDDDDD", 2, [["jabon", "avena", 1]])], repository);
+  assert.equal(reorderOffer(nothing, repository, LIMIT), null);
+  const offer = latestReorderOffer([nothing, past("NUA-DDDDDD", 2, [["jabon", "avena", 1]])], repository, LIMIT);
   assert.equal(offer?.order.reference, "NUA-DDDDDD");
-  assert.equal(latestReorderOffer([], repository), null);
-  assert.equal(latestReorderOffer([nothing], repository), null);
+  assert.equal(latestReorderOffer([], repository, LIMIT), null);
+  assert.equal(latestReorderOffer([nothing], repository, LIMIT), null);
 });
 
 test("no se ofrece repetir lo que la lista ya lleva", () => {

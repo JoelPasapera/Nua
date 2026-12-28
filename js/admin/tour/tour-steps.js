@@ -59,17 +59,22 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: '[data-tour="precio"]',
     title: "Precio, oferta y stock",
-    body: "Para poner algo en oferta, escribe el precio anterior: la tienda mostrará el descuento. Si pones una fecha de fin, la oferta se quita sola ese día. Con 0 unidades aparece como agotado.",
+    body: "Para poner algo en oferta, escribe el precio anterior: la tienda mostrará el descuento. Si pones una fecha de fin, la oferta se quita sola ese día. Con 0 unidades aparece como agotado. Si vendes por cantidad, añade un precio por mayor: desde tantas unidades, cada una cuesta menos.",
   },
   {
     target: '[data-tour="variantes"]',
     title: "Variantes",
-    body: "Si un producto viene en varios tipos, aromas o presentaciones, añádelos aquí: cada uno con su nombre y su foto, que subes pulsando su cuadro. La tarjeta de la tienda muestra la foto principal; al abrirla, el cliente ve todos y elige uno.",
+    body: "Si un producto viene en varios tipos, aromas o presentaciones, añádelos aquí: cada uno con su nombre y su foto, que subes pulsando su cuadro. Si uno cuesta distinto, ponle su precio propio; si se te acabó, márcalo como agotado. En la tienda, el cliente ve todos y marca cuántas unidades quiere de cada uno.",
+  },
+  {
+    target: '[data-tour="visibilidad"]',
+    title: "Destacar u ocultar",
+    body: "Marca «Destacar» en los productos con los que quieres abrir la tienda: salen primero en la portada y en su categoría. Y si uno todavía no está listo, o se te acabó por un tiempo, ocúltalo: sigue aquí, en tu catálogo, pero la tienda no lo muestra ni deja pedirlo.",
   },
   {
     target: "[data-orders]",
     title: "Pedidos",
-    body: "Cada pedido que llega por WhatsApp, Yape o Mercado Pago queda registrado con su código (NUA-…). Los pagos en línea se confirman solos, solo si el monto coincide; los de Yape los marcas tú tras verlos en tu app. Aquí también los marcas entregados o cancelados. El número rojo indica cuántos esperan algo de ti.",
+    body: "Cada pedido que llega por WhatsApp, Yape o Mercado Pago queda registrado con su código (NUA-…). Los pagos en línea se confirman solos, solo si el monto coincide; los de Yape los marcas tú tras verlos en tu app. Aquí también los marcas entregados o cancelados, y descargas una copia de todos en Excel. El número rojo indica cuántos esperan algo de ti.",
   },
   {
     target: "[data-stats]",
@@ -94,7 +99,7 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: "[data-catalog-export]",
     title: "Catálogo PDF",
-    body: "Genera un catálogo en PDF o imágenes listas para mandar por WhatsApp. Cada producto lleva su enlace a la tienda.",
+    body: "Genera un catálogo en PDF o imágenes listas para mandar por WhatsApp. Cada producto lleva su enlace a la tienda, y los que tienen tipos salen con cada tipo y su foto al lado.",
   },
   {
     target: "[data-categories]",
@@ -104,12 +109,12 @@ export const TOUR_STEPS = Object.freeze([
   {
     target: "[data-store-settings]",
     title: "Datos de la tienda",
-    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta, cómo comprar y a dónde entregas, el stock que se descuenta solo con cada pedido y los datos del negocio (razón social, RUC y dirección) que aparecen en el Libro de Reclamaciones y en la política de privacidad. También el código de Google y tu dominio propio, si lo tienes.",
+    body: "El número donde llegan los pedidos, los datos de Yape, el cobro con tarjeta, cómo comprar y a dónde entregas, el texto de la portada (el titular y la presentación de tu tienda), el stock que se descuenta solo con cada pedido y los datos del negocio (razón social, RUC y dirección) que aparecen en el Libro de Reclamaciones y en la política de privacidad. También el código de Google y tu dominio propio, si lo tienes.",
   },
   {
     target: "[data-complaints]",
     title: "Reclamos",
-    body: "Las hojas del Libro de Reclamaciones que llegan desde la tienda. La ley da 15 días hábiles para responder: aquí ves cuántos quedan, escribes la respuesta y se envía al cliente por correo. El número rojo indica cuántas faltan responder.",
+    body: "Las hojas del Libro de Reclamaciones que llegan desde la tienda. La ley da 15 días hábiles para responder: aquí ves cuántos quedan, escribes la respuesta y se envía al cliente por correo. También descargas una copia del Libro en Excel, para conservarla. El número rojo indica cuántas faltan responder.",
   },
   {
     target: "[data-save-status]",

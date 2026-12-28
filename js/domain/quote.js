@@ -72,14 +72,16 @@ export function buildQuote(lines, settings, client, context) {
 
   const rows = lines.map((line) => {
     const { product } = line;
-    if (product.compareAt !== undefined && product.saleEndsAt !== undefined && product.saleEndsAt < validUntil) {
+    // Una variante con precio propio no está en la oferta del producto: su precio no vence con ella.
+    const usesSalePrice = product.compareAt !== undefined && line.variant.price === undefined;
+    if (usesSalePrice && product.saleEndsAt !== undefined && product.saleEndsAt < validUntil) {
       validUntil = product.saleEndsAt;
       validityCappedBySale = true;
     }
     return {
       qty: line.qty,
       description: lineLabel(line),
-      unitCents: Math.round(line.lineTotal / line.qty),
+      unitCents: line.unitPrice,
       totalCents: line.lineTotal,
     };
   });

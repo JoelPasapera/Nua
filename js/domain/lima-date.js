@@ -27,6 +27,15 @@ export function limaDate(instant = new Date()) {
 }
 
 /**
+ * La hora de Lima de un instante (por defecto, ahora), "HH:MM" en 24 horas.
+ * @param {Date} [instant]
+ * @returns {string}
+ */
+export function limaTime(instant = new Date()) {
+  return new Date(instant.getTime() + LIMA_OFFSET_MS).toISOString().slice(11, 16);
+}
+
+/**
  * Suma días de calendario a una fecha "AAAA-MM-DD".
  * @param {string} date
  * @param {number} days

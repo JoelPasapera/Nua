@@ -33,6 +33,12 @@ const MAX_BODY_BYTES = 32 * 1024;
 /** Tiempo máximo de espera para cada correo. */
 const MAIL_TIMEOUT_MS = 10_000;
 
+/** Hojas que recibe el panel en cada página (GET /api/reclamos). */
+export const COMPLAINTS_PAGE_SIZE = 500;
+
+/** Un id de hoja: entero positivo. */
+const COMPLAINT_ID = /^[1-9][0-9]{0,15}$/;
+
 /**
  * Envía un correo sin dejar que un fallo o una demora tumben la respuesta.
  * @param {ComplaintEnv} env
@@ -108,22 +114,36 @@ export async function createComplaint(request, env) {
 }
 
 /**
- * GET /api/reclamos: lista para el panel.
+ * GET /api/reclamos: lista para el panel, por páginas.
+ *
+ * Sin parámetros entrega las hojas más recientes. Si quedan más, la respuesta
+ * trae `next` (el id de la última): enviándolo en `?antes=` se recibe la
+ * página siguiente. Así el panel puede descargar una copia de todo el Libro.
  * @param {Request} request
  * @param {ComplaintEnv} env
  * @param {typeof fetch} [fetcher]
+ * @param {number} [pageSize]  Hojas por página; solo las pruebas pasan uno distinto.
  * @returns {Promise<Response>}
  */
-export async function listForAdmin(request, env, fetcher) {
+export async function listForAdmin(request, env, fetcher, pageSize = COMPLAINTS_PAGE_SIZE) {
   const denied = await requireAdmin(request, env, fetcher);
   if (denied !== null) {
     return denied;
   }
   if (env.TIENDA_DB === undefined) {
-    return json({ complaints: [], configured: false, mail: mailConfigured(env) });
+    return json({ complaints: [], next: null, configured: false, mail: mailConfigured(env) });
   }
-  const complaints = await listComplaints(env.TIENDA_DB, 500);
-  return json({ complaints: complaints.map(withDueDate), configured: true, mail: mailConfigured(env) });
+
+  const rawCursor = new URL(request.url).searchParams.get("antes");
+  if (rawCursor !== null && !COMPLAINT_ID.test(rawCursor)) {
+    return fail("No se pudo seguir leyendo las hojas: la marca de página no es válida.", 400);
+  }
+  const beforeId = rawCursor === null ? null : Number(rawCursor);
+
+  const complaints = await listComplaints(env.TIENDA_DB, pageSize, beforeId);
+  // Una página llena puede tener otra detrás; una a medias es la última.
+  const next = complaints.length === pageSize ? complaints[complaints.length - 1].id : null;
+  return json({ complaints: complaints.map(withDueDate), next, configured: true, mail: mailConfigured(env) });
 }
 
 /**

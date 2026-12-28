@@ -14,6 +14,15 @@
  * @property {string} [color]      Si existe (#rrggbb), se muestra como muestra de color.
  * @property {string} [image]      Foto principal de esta variante (por ejemplo, el frasco de ese aroma).
  * @property {string} [thumbnail]  Miniatura de esa foto.
+ * @property {number} [price]      Precio propio en céntimos (otra presentación, por ejemplo). Sin él, vale el del producto.
+ * @property {boolean} [soldOut]   true: esta variante está agotada y no se puede pedir, aunque el producto tenga stock.
+ */
+
+/**
+ * Escalón del precio por mayor: desde cuántas unidades baja el precio y a cuánto.
+ * @typedef {Object} PriceTier
+ * @property {number} minQty  Unidades a partir de las que vale (2 o más).
+ * @property {number} price   Precio de cada unidad, en céntimos.
  */
 
 /**
@@ -28,6 +37,7 @@
  * @property {number} price           Precio actual en céntimos.
  * @property {number} [compareAt]     Precio anterior en céntimos, si está rebajado.
  * @property {string} [saleEndsAt]    Último día de la oferta ("AAAA-MM-DD", hora de Lima). Sin él, dura hasta quitarla.
+ * @property {PriceTier[]} [wholesale] Precio por mayor, de menos a más unidades (ausente si no tiene). Ver js/domain/line-price.js.
  * @property {number} rating          Valoración media de 0 a 5.
  * @property {number} reviews         Número de reseñas.
  * @property {number} stock           Unidades disponibles.
@@ -40,6 +50,9 @@
  * @property {string[]} images                Rutas de la galería; al menos una.
  * @property {string} variantName             Qué es la variante ("Talla", "Color", "Opción").
  * @property {ProductVariant[]} variants      Al menos una (si el producto no tiene opciones, una "única").
+ * @property {boolean} [featured]  true: destacado; sale entre los primeros de la portada y de su categoría.
+ * @property {boolean} [hidden]    true: oculto. La tienda y el servidor no lo leen (ver `includeHidden` en
+ *   js/data/catalog-loader.js); solo el panel lo conserva, para prepararlo o retirarlo sin borrarlo.
  */
 
 /**
@@ -98,6 +111,7 @@
  * @property {Product} product
  * @property {ProductVariant} variant
  * @property {number} qty
+ * @property {number} unitPrice       Céntimos por unidad, ya con el precio propio de la variante o el precio por mayor.
  * @property {number} lineTotal       Céntimos.
  */
 
@@ -110,7 +124,13 @@
 
 /**
  * Ruta de la aplicación (enrutado por hash).
- * @typedef {{ name: "catalog", params: URLSearchParams } | { name: "product", slug: string, params: URLSearchParams }} Route
+ *   - "catalog": el catálogo, con sus filtros en `params`.
+ *   - "product": la ficha de un producto.
+ *   - "list": un enlace de lista compartida; `code` es la lista tal como viene
+ *     escrita en la dirección (la lee js/domain/list-link.js). Detrás se ve el catálogo.
+ * @typedef {{ name: "catalog", params: URLSearchParams }
+ *   | { name: "product", slug: string, params: URLSearchParams }
+ *   | { name: "list", code: string, params: URLSearchParams }} Route
  */
 
 /**

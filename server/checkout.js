@@ -9,18 +9,17 @@
  * Regla de seguridad: el navegador solo dice QUÉ quiere y CUÁNTO; el precio
  * siempre sale de data/catalogo.json. Así nadie puede pagar S/ 1 editando la
  * página.
+ *
+ * El precio de cada unidad se calcula con la misma regla que usa la tienda
+ * (js/domain/line-price.js): precio propio de la variante, precio del producto
+ * o precio por mayor según las unidades pedidas.
  */
 
+// MAX_ORDER_LINES: límite de líneas por pedido, que evita peticiones abusivas.
+// SINGLE_VARIANT_ID: variante implícita de los productos sin opciones.
+import { DEFAULT_MAX_PER_LINE, MAX_ORDER_LINES, SINGLE_VARIANT_ID } from "../js/data/commerce-rules.js";
+import { readOwnPrice, readWholesale, unitPrice } from "../js/domain/line-price.js";
 import { effectivePrice, isValidDate } from "../js/domain/sale-window.js";
-
-/** Igual que en la tienda (js/data/commerce-rules.js). */
-export const MAX_QTY_PER_LINE = 20;
-
-/** Límite de líneas por pedido: evita peticiones abusivas. */
-export const MAX_LINES = 60;
-
-/** Variante implícita de los productos sin opciones (como en js/data/catalog-loader.js). */
-const SINGLE_VARIANT_ID = "unica";
 
 /** Error con un mensaje que se puede mostrar al cliente tal cual. */
 export class OrderError extends Error {
@@ -58,6 +57,9 @@ export class OrderError extends Error {
  * @property {boolean} [lenient]
  *   false (cobro en línea): cualquier diferencia con el catálogo detiene el pedido con un mensaje para el cliente.
  *   true (registro de un pedido ya enviado por WhatsApp): se anota lo que se pueda y las diferencias van en `issues`.
+ * @property {number} [maxPerLine]
+ *   Máximo de unidades por línea que fija la tienda (data/tienda.json → limits.maxPerLine), el mismo
+ *   que aplica la tienda al armar la lista. Sin él vale el de fábrica.
  */
 
 /**
@@ -78,7 +80,7 @@ export function readRequestedLines(body) {
   if (!isRecord(body) || !Array.isArray(body.lines) || body.lines.length === 0) {
     throw new OrderError("Tu lista está vacía.");
   }
-  if (body.lines.length > MAX_LINES) {
+  if (body.lines.length > MAX_ORDER_LINES) {
     throw new OrderError("La lista es demasiado larga para un solo pago.");
   }
   return body.lines.map((raw) => {
@@ -110,6 +112,7 @@ export function priceOrder(catalog, lines, now = new Date(), options = {}) {
     throw new Error("El catálogo publicado no tiene productos.");
   }
   const lenient = options.lenient === true;
+  const maxPerLine = options.maxPerLine ?? DEFAULT_MAX_PER_LINE;
   /** @type {string[]} */
   const issues = [];
 
@@ -136,9 +139,18 @@ export function priceOrder(catalog, lines, now = new Date(), options = {}) {
 
   /** @type {Map<string, ChargeItem>} */
   const merged = new Map();
+  /**
+   * Con qué se calcula el precio de cada línea. Se resuelve al final, porque el
+   * precio por mayor depende de las unidades de todo el producto.
+   * @type {Map<string, { productId: string, basePrice: number, ownPrice: number | undefined, tiers: import("../js/types.js").PriceTier[] }>}
+   */
+  const pricing = new Map();
   /** Unidades pedidas por producto (el stock es del producto, no de cada variante). */
   /** @type {Map<string, number>} */
   const unitsByProduct = new Map();
+  /** Unidades por producto de variantes sin precio propio: las que cuentan para el precio por mayor. */
+  /** @type {Map<string, number>} */
+  const unitsAtBaseByProduct = new Map();
   /** Productos sin stock suficiente ya anotados (uno por producto, no por línea). */
   /** @type {Set<string>} */
   const shortOfStock = new Set();
@@ -153,12 +165,22 @@ export function priceOrder(catalog, lines, now = new Date(), options = {}) {
       continue;
     }
     const name = product.name;
+    // Un producto oculto no está a la venta: la tienda ni lo muestra, así que solo llega aquí
+    // desde una lista armada antes de ocultarlo (o desde una petición hecha a mano).
+    if (product.hidden === true) {
+      mismatch(
+        `«${name}» ya no está disponible. Quítalo de tu lista.`,
+        `«${name}» figura oculto en el catálogo: el cliente lo tenía en su lista de antes.`,
+      );
+      continue;
+    }
     // Mismo precio que muestra la tienda: si la oferta venció, se cobra el normal.
-    const price = effectivePrice({
+    const effective = effectivePrice({
       price: /** @type {number} */ (product.price),
       compareAt: typeof product.compareAt === "number" ? product.compareAt : undefined,
       saleEndsAt: isValidDate(product.saleEndsAt) ? product.saleEndsAt : undefined,
-    }, now).price;
+    }, now);
+    const price = effective.price;
     const stock = Number.isInteger(product.stock) ? /** @type {number} */ (product.stock) : 0;
 
     const variants = Array.isArray(product.variants) ? product.variants.filter(isRecord) : [];
@@ -170,9 +192,17 @@ export function priceOrder(catalog, lines, now = new Date(), options = {}) {
         `«${name}»: la opción que eligió el cliente ya no existe.`,
       );
     }
+    // Una variante marcada como agotada no se vende aunque al producto le quede stock.
+    if (variant !== undefined && variant.soldOut === true) {
+      const label = typeof variant.label === "string" ? variant.label : line.variantId;
+      mismatch(
+        `«${name}» (${label}) está agotado.`,
+        `«${name}»: «${label}» figura agotado.`,
+      );
+    }
     // Una cantidad fuera de rango no es un catálogo desactualizado, es una petición inválida: se rechaza siempre.
-    if (line.qty < 1 || line.qty > MAX_QTY_PER_LINE) {
-      throw new OrderError(`La cantidad de «${name}» debe estar entre 1 y ${MAX_QTY_PER_LINE}.`);
+    if (line.qty < 1 || line.qty > maxPerLine) {
+      throw new OrderError(`La cantidad de «${name}» debe estar entre 1 y ${maxPerLine}.`);
     }
 
     const units = (unitsByProduct.get(line.productId) ?? 0) + line.qty;
@@ -191,16 +221,37 @@ export function priceOrder(catalog, lines, now = new Date(), options = {}) {
     const existing = merged.get(key);
     if (existing !== undefined) {
       existing.quantity += line.qty;
-      if (existing.quantity > MAX_QTY_PER_LINE) {
-        throw new OrderError(`La cantidad de «${name}» debe estar entre 1 y ${MAX_QTY_PER_LINE}.`);
+      if (existing.quantity > maxPerLine) {
+        throw new OrderError(`La cantidad de «${name}» debe estar entre 1 y ${maxPerLine}.`);
       }
     } else {
       merged.set(key, {
         id: key,
         title: showVariant ? `${name} (${variantName}: ${String(variant?.label)})` : name,
         quantity: line.qty,
+        // Provisional: el precio definitivo se pone al terminar de recorrer la lista.
         unitCents: price,
       });
+      pricing.set(key, {
+        productId: line.productId,
+        basePrice: price,
+        ownPrice: variant === undefined ? undefined : readOwnPrice(variant.price),
+        tiers: readWholesale(product.wholesale, effective.compareAt ?? price),
+      });
+    }
+
+    const hasOwnPrice = variant !== undefined && readOwnPrice(variant.price) !== undefined;
+    if (!hasOwnPrice) {
+      unitsAtBaseByProduct.set(line.productId, (unitsAtBaseByProduct.get(line.productId) ?? 0) + line.qty);
+    }
+  }
+
+  // Precio de cada unidad, ya con todas las líneas a la vista.
+  for (const [key, item] of merged) {
+    const source = pricing.get(key);
+    if (source !== undefined) {
+      const unitsAtBase = unitsAtBaseByProduct.get(source.productId) ?? 0;
+      item.unitCents = unitPrice(source.basePrice, source.ownPrice, source.tiers, unitsAtBase);
     }
   }
 

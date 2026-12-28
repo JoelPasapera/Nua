@@ -1,0 +1,37 @@
+{
+  "whatsapp": "51900000000",
+  "yape": {
+    "number": "900000000",
+    "holder": "Tienda de Muestra",
+    "qr": null
+  },
+  "pagos": {
+    "mercadoPago": false
+  },
+  "purchase": {
+    "area": "Lima Metropolitana",
+    "shipping": "De 24 a 48 horas. Desde S/ 8 según el distrito.",
+    "pickup": "",
+    "hours": "Lunes a sábado, de 9 a. m. a 7 p. m.",
+    "payment": "Yape, Plin, transferencia o efectivo contra entrega."
+  },
+  "legal": {
+    "businessName": "Tienda de Muestra E.I.R.L.",
+    "ruc": "20123456789",
+    "address": "Av. de Muestra 123, Lima",
+    "email": "muestra@example.com"
+  },
+  "quote": {
+    "validityDays": 7,
+    "terms": ""
+  },
+  "home": {
+    "heading": "Todo para el aseo,",
+    "highlight": "de muestra",
+    "lead": "Catálogo de muestra para las pruebas de navegador.",
+    "seoTitle": ""
+  },
+  "limits": {
+    "maxPerLine": 48
+  }
+}

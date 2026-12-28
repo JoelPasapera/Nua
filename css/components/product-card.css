@@ -100,9 +100,12 @@
     inline-size: 1.25rem;
   }
 
+  /* En columna (flex) y no en rejilla: así el margen automático del pie lo lleva
+     al fondo de la tarjeta, y en una fila de tarjetas con más o menos renglones
+     (variantes, precio por mayor) los precios y los botones quedan a la misma altura. */
   .product-card__body {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: 0.4rem;
     padding: var(--space-xs) var(--space-s) var(--space-s);
   }
@@ -119,6 +122,8 @@
     font-size: var(--step-0);
     font-weight: 650;
     line-height: 1.2;
+    /* Una palabra más larga que la columna se parte antes que salirse de la tarjeta. */
+    overflow-wrap: anywhere;
   }
 
   .product-card__link {
@@ -150,14 +155,33 @@
     font-size: var(--step--1);
   }
 
+  /* Precio a la izquierda y botón a la derecha, apoyados los dos en el fondo de la
+     tarjeta. Es una rejilla de dos columnas y no una fila que salta de línea: en
+     una fila, un precio largo (el de una oferta, con el anterior tachado al lado)
+     mandaba el botón a la línea de abajo, a la izquierda, y en la misma fila de
+     tarjetas unos botones quedaban a un lado y otros al otro. */
   .product-card__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* El precio de hoy y el texto del botón comparten renglón. Donde el navegador
+       no entiende «last baseline», los dos se apoyan abajo. */
+    align-items: end;
+    align-items: last baseline;
     gap: var(--space-2xs);
     margin-block-start: auto;
     padding-block-start: var(--space-3xs);
+  }
+
+  /* Un precio que no quepa en su columna se parte antes que pisar el botón. */
+  .product-card__foot .price {
+    overflow-wrap: anywhere;
+  }
+
+  /* En oferta, el precio anterior va en su propia línea, encima del de hoy: así el
+     precio de hoy queda siempre en el renglón del botón, haya oferta o no. */
+  .product-card__foot .price__before {
+    order: -1;
+    flex-basis: 100%;
   }
 
   .product-card__add {
@@ -167,6 +191,13 @@
   .product-card__variants {
     font-size: var(--step--2);
     color: var(--color-text-muted);
+  }
+
+  /* Precio por mayor: el primer escalón, en el verde de la tienda para que se lea como ventaja. */
+  .product-card__wholesale {
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--color-accent);
   }
 
   /* ---- Puntos de color ---- */
@@ -186,7 +217,9 @@
   /* ---- Vista de lista: la tarjeta se vuelve horizontal ---- */
   .product-grid[data-view="list"] .product-card__inner {
     grid-template-rows: none;
-    grid-template-columns: minmax(7rem, 11rem) 1fr;
+    /* minmax(0, …): la columna del texto encoge hasta lo que haya; con «1fr» a secas
+       no bajaba de su palabra más larga y, en un teléfono, se salía de la tarjeta. */
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
   }
 
   .product-grid[data-view="list"] .product-card__media {
@@ -196,16 +229,57 @@
     place-items: center;
   }
 
-  /* El corazón queda sobre la esquina del texto: la primera línea le deja sitio. */
-  .product-grid[data-view="list"] .product-card__meta {
+  /* El corazón queda sobre la esquina del texto: la marca y el nombre le dejan sitio. */
+  .product-grid[data-view="list"] :is(.product-card__meta, .product-card__title) {
     padding-inline-end: 2.5rem;
   }
 
+  /* ---- El pie, en una tarjeta donde precio y botón no caben lado a lado ----
+     Por debajo del ancho mínimo de una tarjeta de escritorio (14.5rem, catalog.css)
+     el botón va debajo del precio y a lo ancho, en todas las tarjetas a la vez:
+     así un precio de cuatro cifras no tiene que partirse para dejarle sitio. */
+  @container (width < 14.5rem) {
+    .product-card__foot {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0.4rem;
+    }
+  }
+
+  /* ---- Lista en un teléfono ----
+     La foto se queda en una columna fija y estrecha; el texto ocupa el resto. La
+     categoría se omite (no cabe junto a la marca) y el botón va a lo ancho. */
+  @container (width < 26rem) {
+    .product-grid[data-view="list"] .product-card__inner {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+
+    .product-grid[data-view="list"] .product-card__category {
+      display: none;
+    }
+
+    /* Aquí el nombre necesita todo el ancho: en vez de esquivar el corazón por un
+       lado, empieza debajo de él (la línea de la marca mide lo que el botón). */
+    .product-grid[data-view="list"] .product-card__meta {
+      min-block-size: calc(0.35rem + 2.75rem - var(--space-xs));
+    }
+
+    .product-grid[data-view="list"] .product-card__title {
+      padding-inline-end: 0;
+    }
+
+    .product-grid[data-view="list"] .product-card__foot {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0.4rem;
+    }
+  }
+
   /* ---- Tarjeta estrecha (dos columnas en un teléfono) ----
-     Todo sigue ahí, más junto: menos relleno, el precio encima del botón y el
-     botón a lo ancho, que es más fácil de acertar con el pulgar. La categoría se
-     omite: en una columna de 10rem no cabe junto a la marca y la página ya dice
-     en qué categoría se está. */
+     Todo sigue ahí, más junto: menos relleno y el botón a lo ancho (regla de
+     arriba), que es más fácil de acertar con el pulgar. La categoría se omite: en
+     una columna de 10rem no cabe junto a la marca y la página ya dice en qué
+     categoría se está. */
   @container (width < 13rem) {
     .product-card__media {
       padding: var(--space-2xs);
@@ -224,12 +298,6 @@
       font-size: var(--step--1);
     }
 
-    .product-card__foot {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.4rem;
-    }
-
     .product-card__fav {
       inline-size: 2.25rem;
       block-size: 2.25rem;
@@ -242,7 +310,8 @@
   }
 
   @container (width >= 36rem) {
-    .product-card__desc {
+    /* Un producto sin descripción no deja un hueco en su lugar. */
+    .product-card__desc:not(:empty) {
       display: block;
       max-inline-size: 60ch;
     }

@@ -15,8 +15,11 @@
  */
 
 import { LOW_STOCK_THRESHOLD } from "../data/commerce-rules.js";
-import { discountPercent, pluralize } from "../lib/format.js";
+import { formatMoney, pluralize } from "../lib/format.js";
+import { isSoldOut } from "./availability.js";
 import { DEFAULT_QUERY, runQuery } from "./catalog-query.js";
+import { isOnSale, shownDiscount, wholesaleTeaser } from "./line-price.js";
+import { pluralVariantName } from "./variant-kinds.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").CatalogResult} CatalogResult */
@@ -90,7 +93,7 @@ export function showcaseTiles(repository) {
   for (const department of visibleDepartments(repository)) {
     const members = repository.products.filter((product) => repository.matchesCategory(product, department.id));
     const featured = members
-      .filter((product) => product.stock > 0)
+      .filter((product) => !isSoldOut(product))
       .sort((a, b) => b.rating * Math.log10(b.reviews + 10) - a.rating * Math.log10(a.reviews + 10))
       .slice(0, COLLAGE_SIZE);
 
@@ -122,7 +125,7 @@ const POPULAR_MIN_SHOWN = 3;
  * @returns {Product[]} Vacío si aún no hay datos suficientes: entonces la fila no se muestra.
  */
 export function popularRow(repository) {
-  const inStock = repository.popular.filter((product) => product.stock > 0).slice(0, POPULAR_SHOWN);
+  const inStock = repository.popular.filter((product) => !isSoldOut(product)).slice(0, POPULAR_SHOWN);
   return inStock.length >= POPULAR_MIN_SHOWN ? inStock : [];
 }
 
@@ -196,13 +199,14 @@ export function cardBadges(product) {
   /** @type {CardBadge[]} */
   const badges = [];
 
-  if (product.compareAt !== undefined) {
-    const percent = discountPercent(product.price, product.compareAt);
-    // Una rebaja de menos de medio punto se redondea a 0: se anuncia sin cifra, nunca «−0 %».
+  if (isOnSale(product)) {
+    // La cifra acompaña al precio anunciado: si ese precio no es el rebajado (el más bajo es el
+    // precio propio de una variante), se dice «Rebaja» sin cifra. Tampoco se anuncia nunca «−0 %».
+    const percent = shownDiscount(product);
     badges.push({ tone: "sale", text: percent > 0 ? `Rebaja −${percent} %` : "Rebaja" });
   }
 
-  if (product.stock <= 0) {
+  if (isSoldOut(product)) {
     badges.push({ tone: "muted", text: "Agotado" });
   } else if (product.stock <= LOW_STOCK_THRESHOLD) {
     badges.push({ tone: "warning", text: product.stock === 1 ? "Queda 1" : `Quedan ${product.stock}` });
@@ -211,11 +215,14 @@ export function cardBadges(product) {
   return badges;
 }
 
+/** Con más variantes que estas, la tarjeta dice cuántas son en lugar de nombrarlas todas. */
+const NAMED_VARIANTS_MAX = 4;
+
 /**
  * Resumen de las opciones de un producto en su tarjeta.
  * @typedef {{ kind: "text", text: string }
  *   | { kind: "dots", label: string, dots: { title: string, color: string }[] }} VariantSummary
- *   text: "Aroma: Lavanda, Coco"; dots: un punto de color por variante.
+ *   text: "Aroma: Lavanda, Coco" o, si son muchas, "14 tipos"; dots: un punto de color por variante.
  */
 
 /**
@@ -230,6 +237,10 @@ export function variantSummary(product) {
   const allHaveColor = product.variants.every((variant) => variant.color !== undefined);
 
   if (!allHaveColor) {
+    // Catorce nombres seguidos no caben en una tarjeta ni se leen: basta con decir cuántos hay.
+    if (labels.length > NAMED_VARIANTS_MAX) {
+      return { kind: "text", text: `${labels.length} ${pluralVariantName(product.variantName)}` };
+    }
     return { kind: "text", text: `${product.variantName}: ${labels.join(", ")}` };
   }
   return {
@@ -237,6 +248,20 @@ export function variantSummary(product) {
     label: `${labels.length} colores: ${labels.join(", ")}`,
     dots: product.variants.map((variant) => ({ title: variant.label, color: variant.color ?? "transparent" })),
   };
+}
+
+/**
+ * Lo que la tarjeta dice del precio por mayor de un producto: su primer
+ * escalón, que es el que antes se alcanza («6 o más: S/ 16.00 c/u»). Los
+ * demás se ven en la ficha.
+ * @param {Product} product
+ * @returns {string | null} null si no tiene precio por mayor que anunciar (o está agotado).
+ */
+export function cardWholesaleNote(product) {
+  if (isSoldOut(product)) {
+    return null;
+  }
+  return wholesaleTeaser(product, formatMoney);
 }
 
 /**
@@ -254,7 +279,7 @@ export function variantSummary(product) {
  * @returns {CardButton}
  */
 export function cardButton(product) {
-  if (product.stock <= 0) {
+  if (isSoldOut(product)) {
     return { action: "add", label: "Agotado", disabled: true };
   }
   if (product.variants.length > 1) {

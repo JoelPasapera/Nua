@@ -316,6 +316,26 @@
     cursor: pointer;
   }
 
+  /* Vista previa del titular de la portada: enseña qué parte va subrayada. */
+  .settings-home__preview {
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-hairline);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    font-family: var(--font-display, inherit);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-home__mark {
+    color: var(--color-accent);
+    text-decoration: underline wavy var(--color-margin);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
   .settings-toggle > span {
     display: grid;
     gap: 0.15rem;
@@ -813,6 +833,12 @@
     color: var(--color-text-muted);
   }
 
+  /* Aviso de que el cambio arrastra precios de variantes o por mayor. */
+  .bulk-extras {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
   .import-file {
     display: flex;
     flex-wrap: wrap;
@@ -996,7 +1022,14 @@
   .admin-select__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-xs);
+    gap: var(--space-3xs);
+  }
+
+  /* Cuatro acciones en una sola fila de la barra lateral: se reparten el ancho, con menos
+     relleno a los lados. Si aun así no caben (texto ampliado), pasan a la línea siguiente. */
+  .admin-select__actions > .button {
+    flex: 1 1 auto;
+    padding-inline: 0.4em;
   }
 
   .admin-select__picks [hidden] {
@@ -1034,6 +1067,13 @@
 
   .admin-item:hover {
     background: var(--color-surface);
+  }
+
+  /* Oculto de la tienda: la fila sigue ahí, apagada. */
+  .admin-item[data-state="hidden"] .admin-item__img,
+  .admin-item[data-state="hidden"] .admin-item__noimg,
+  .admin-item[data-state="hidden"] .admin-item__name {
+    opacity: 0.5;
   }
 
   /* Seleccionando varios: la casilla va delante y la fila entera la marca. */
@@ -1166,6 +1206,64 @@
 
   .editor__title {
     font-size: var(--step-3);
+  }
+
+  /* ---- Precio por mayor: una fila por escalón, «Desde [6] unidades, S/ [16.00] cada una» ---- */
+  .wholesale-editor {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+  }
+
+  .wholesale-editor__rows {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wholesale-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  /* Campos cortos: son dos cifras, no un texto. */
+  .wholesale-row__qty {
+    inline-size: 4.5rem;
+  }
+
+  .wholesale-row__price {
+    inline-size: 6.5rem;
+  }
+
+  .wholesale-row__word {
+    color: var(--color-text-muted);
+  }
+
+  .wholesale-editor__note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* Lo que está mal va en el mismo rojo que los errores de los demás campos. */
+  .wholesale-editor__note[data-state="problem"] {
+    color: var(--color-sale);
+    font-weight: 600;
+  }
+
+  .wholesale-editor__note:empty {
+    display: none;
+  }
+
+  /* En lugar de «Ver en la tienda», cuando el producto está oculto. */
+  .editor__hidden-note {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-muted);
   }
 
   .editor__actions {
@@ -1480,6 +1578,8 @@
 
   .variant-row__main {
     display: grid;
+    /* minmax(0, …): la columna se encoge con la pantalla en vez de crecer hasta lo que piden sus campos. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
     min-inline-size: 0;
   }
@@ -1497,12 +1597,90 @@
     font-size: var(--step--1);
   }
 
-  .variant-row__color-field {
+  .variant-row__color-field,
+  .variant-row__price-field,
+  .variant-row__sold-out {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     font-size: var(--step--1);
     color: var(--color-text-muted);
+  }
+
+  /* El rótulo y su campo pueden partirse en dos líneas si la fila es muy estrecha. */
+  .variant-row__price-field {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* Precio propio: un campo corto, que no compita con el nombre. */
+  .variant-row__price {
+    flex: 0 1 9.5rem;
+    inline-size: 9.5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding-block: 0.2rem;
+    font-size: var(--step--1);
+  }
+
+  /* «Agotado» es un interruptor con forma de botón: se ve que se puede pulsar, y
+     pulsado queda lleno y en mayúsculas, como la etiqueta que verá el cliente. */
+  .variant-row__sold-out {
+    min-block-size: 2.25rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .variant-row__sold-out:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  /* Una variante agotada se ve apagada también en el panel, para encontrarla de un vistazo… */
+  .variant-row[data-sold-out="true"] {
+    background: var(--color-surface-sunken);
+  }
+
+  .variant-row[data-sold-out="true"] .variant-row__sold-out {
+    border-color: var(--color-text);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* …y su foto lleva la misma palabra cruzada por encima. */
+  .variant-row[data-sold-out="true"] .variant-photo__wrap {
+    position: relative;
+  }
+
+  .variant-row[data-sold-out="true"] .variant-photo__img {
+    opacity: 0.5;
+    filter: grayscale(1);
+  }
+
+  .variant-row[data-sold-out="true"] .variant-photo__wrap::after {
+    content: "Agotado";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding-block: 0.15rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    /* La franja es solo un rótulo: los clics siguen llegando al botón de la foto. */
+    pointer-events: none;
   }
 
   /* El cuadro de la foto: vacío invita a subir; lleno enseña la foto y se cambia al pulsarlo. */
@@ -1587,6 +1765,18 @@
     .variant-photo {
       inline-size: 4rem;
       block-size: 4rem;
+    }
+
+    /* En el teléfono, los campos de la variante van debajo de su foto, a todo el ancho de la fila:
+       al lado no les queda sitio para el nombre, la foto elegida, el precio propio y «Agotado». */
+    .variant-row__main {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .variant-row > .icon-button {
+      grid-column: 3;
+      grid-row: 1;
     }
 
     .spec-row {

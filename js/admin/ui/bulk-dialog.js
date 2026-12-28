@@ -114,6 +114,9 @@ function openBulkDialog(admin, toast) {
 
   const summary = el("p", { className: "bulk-summary", attrs: { role: "status", "aria-live": "polite" } });
   const preview = el("ul", { className: "bulk-preview" });
+  // Subir o bajar arrastra los precios propios de las variantes y el precio por mayor: se avisa
+  // aquí, antes de aplicar, para que nadie lo descubra después en la tienda.
+  const extrasNote = el("p", { className: "bulk-extras", attrs: { hidden: true } });
   const apply = el("button", { className: "button", text: "Aplicar cambios", attrs: { type: "submit", disabled: true } });
 
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
@@ -136,6 +139,7 @@ function openBulkDialog(admin, toast) {
 
     summary,
     preview,
+    extrasNote,
     el("div", { className: "admin-confirm__actions" }, [
       el("button", { className: "button button--ghost", text: "Cerrar", attrs: { type: "button", value: "cancel" } }),
       apply,
@@ -202,6 +206,7 @@ function openBulkDialog(admin, toast) {
       changes = [];
       summary.textContent = action;
       preview.replaceChildren();
+      extrasNote.hidden = true;
       apply.disabled = true;
       return;
     }
@@ -223,6 +228,11 @@ function openBulkDialog(admin, toast) {
       ),
       changes.length > PREVIEW_LIMIT ? el("li", { className: "bulk-preview__more", text: `Y ${changes.length - PREVIEW_LIMIT} más.` }) : "",
     );
+    const withExtras = changes.filter((change) => change.variantPrices !== undefined || change.wholesale !== undefined).length;
+    extrasNote.hidden = withExtras === 0;
+    if (withExtras > 0) {
+      extrasNote.textContent = `En ${pluralize(withExtras, "producto", "productos")} también cambian, en la misma proporción, los precios propios de sus variantes o su precio por mayor.`;
+    }
     apply.disabled = changes.length === 0;
   }
 

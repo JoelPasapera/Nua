@@ -13,7 +13,7 @@
 
 import { el, requireElement } from "../../lib/dom.js";
 import { sampleProductIds } from "../../domain/sample-catalog.js";
-import { changedCount, idsBetween, movedToCategory, soldOut, withoutProducts } from "../bulk/selection-ops.js";
+import { allHidden, changedCount, idsBetween, movedToCategory, soldOut, withVisibility, withoutProducts } from "../bulk/selection-ops.js";
 import { categoryOptions } from "./category-options.js";
 import { confirmAction } from "./confirm-dialog.js";
 
@@ -98,6 +98,7 @@ export function initListSelection(admin, toast, list) {
   const pickNone = requireElement("[data-select-none]", HTMLButtonElement);
   const moveButton = requireElement("[data-select-move]", HTMLButtonElement);
   const soldOutButton = requireElement("[data-select-soldout]", HTMLButtonElement);
+  const hideButton = requireElement("[data-select-hide]", HTMLButtonElement);
   const removeButton = requireElement("[data-select-remove]", HTMLButtonElement);
 
   let active = false;
@@ -136,9 +137,11 @@ export function initListSelection(admin, toast, list) {
     pickSamples.textContent = `Los de ejemplo (${samples})`;
     pickNone.disabled = picked.size === 0;
 
-    for (const button of [moveButton, soldOutButton, removeButton]) {
+    for (const button of [moveButton, soldOutButton, hideButton, removeButton]) {
       button.disabled = picked.size === 0;
     }
+    // El mismo botón oculta o vuelve a mostrar, según lo que haya marcado.
+    hideButton.textContent = allHidden(products(), picked) ? "Mostrar" : "Ocultar";
   }
 
   /**
@@ -211,6 +214,21 @@ export function initListSelection(admin, toast, list) {
       return;
     }
     apply(after, `${productsText(changed)} ${changed === 1 ? "agotado" : "agotados"}.`);
+  });
+
+  hideButton.addEventListener("click", () => {
+    const before = products();
+    // Con todos los marcados ya ocultos, el botón los devuelve a la tienda; si no, los oculta.
+    const show = allHidden(before, picked);
+    const after = withVisibility(before, picked, !show);
+    const changed = changedCount(before, after);
+    if (changed === 0) {
+      return;
+    }
+    const message = show
+      ? `${productsText(changed)} ${changed === 1 ? "vuelve" : "vuelven"} a verse en la tienda.`
+      : `${productsText(changed)} ${changed === 1 ? "oculto" : "ocultos"}: ${changed === 1 ? "sigue" : "siguen"} en el catálogo, pero no en la tienda.`;
+    apply(after, message);
   });
 
   removeButton.addEventListener("click", async () => {

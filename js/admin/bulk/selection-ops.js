@@ -69,6 +69,43 @@ export function soldOut(products, ids) {
 }
 
 /**
+ * ¿Están ocultos todos los productos marcados? Entonces lo que toca ofrecer es
+ * volver a mostrarlos; si alguno está a la vista, ocultarlos.
+ * @param {readonly Product[]} products
+ * @param {ReadonlySet<string>} ids
+ * @returns {boolean} false si no hay ninguno marcado.
+ */
+export function allHidden(products, ids) {
+  const picked = products.filter((product) => ids.has(product.id));
+  return picked.length > 0 && picked.every((product) => product.hidden === true);
+}
+
+/**
+ * La lista con los productos marcados ocultos de la tienda, o visibles de
+ * nuevo. Los que ya estaban así no cambian (siguen siendo el mismo objeto).
+ * @param {readonly Product[]} products
+ * @param {ReadonlySet<string>} ids
+ * @param {boolean} hidden  true los oculta; false los vuelve a mostrar.
+ * @returns {Product[]}
+ */
+export function withVisibility(products, ids, hidden) {
+  return products.map((product) => {
+    const isHidden = product.hidden === true;
+    if (!ids.has(product.id) || isHidden === hidden) {
+      return product;
+    }
+    const next = { ...product };
+    if (hidden) {
+      next.hidden = true;
+    } else {
+      // Visible es lo normal: la marca se quita, no se deja en falso.
+      delete next.hidden;
+    }
+    return next;
+  });
+}
+
+/**
  * Cuántos productos cambian entre dos listas del mismo largo y orden.
  * @param {readonly Product[]} before
  * @param {readonly Product[]} after

@@ -15,6 +15,8 @@ import { el } from "../../lib/dom.js";
  * @property {number} min
  * @property {number} max
  * @property {string} label             Nombre accesible del campo.
+ * @property {string} [of]              De qué es la cantidad («Hidratación»). Con varios selectores en la misma
+ *   pantalla, sus botones se nombran con él: «Añadir una unidad de Hidratación».
  * @property {(value: number) => void} onChange
  */
 
@@ -24,6 +26,7 @@ import { el } from "../../lib/dom.js";
  * @property {() => number} getValue
  * @property {(max: number) => void} setMax
  * @property {(value: number) => void} reset  Pone un valor sin avisar por onChange (lo pide quien lo creó).
+ * @property {() => void} focus  Lleva el foco al selector sin desplazar la página.
  */
 
 /**
@@ -57,16 +60,19 @@ export function createQuantityStepper(options) {
     },
   });
 
+  // Con varios selectores a la vista (uno por tipo), cada botón dice de qué es la unidad.
+  const subject = options.of === undefined ? "" : ` de ${options.of}`;
+
   const decrease = el("button", {
     className: "stepper__btn",
     text: "−",
-    attrs: { type: "button", "aria-label": "Quitar una unidad" },
+    attrs: { type: "button", "aria-label": `Quitar una unidad${subject}` },
   });
 
   const increase = el("button", {
     className: "stepper__btn",
     text: "+",
-    attrs: { type: "button", "aria-label": "Añadir una unidad" },
+    attrs: { type: "button", "aria-label": `Añadir una unidad${subject}` },
   });
 
   /** Refleja el valor en los controles. */
@@ -107,6 +113,12 @@ export function createQuantityStepper(options) {
     reset(nextValue) {
       value = clamp(nextValue, min, max);
       render();
+    },
+    focus() {
+      // El botón de sumar es el que casi siempre se usa a continuación; si está
+      // desactivado (no cabe ni una unidad más), el campo.
+      const target = increase.disabled ? input : increase;
+      target.focus({ preventScroll: true });
     },
   };
 }

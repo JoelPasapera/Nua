@@ -53,6 +53,7 @@
   <link rel="modulepreload" href="js/admin/media/image-loader.js">
   <link rel="modulepreload" href="js/lib/dom.js">
   <link rel="modulepreload" href="js/core/store.js">
+  <link rel="modulepreload" href="js/data/commerce-rules.js">
   <link rel="modulepreload" href="js/domain/variant-kinds.js">
   <link rel="modulepreload" href="js/admin/slug.js">
   <link rel="modulepreload" href="js/admin/stock/stock-ledger.js">
@@ -60,6 +61,8 @@
   <link rel="modulepreload" href="js/data/store-settings.js">
   <link rel="modulepreload" href="js/admin/github/github-config.js">
   <link rel="modulepreload" href="js/admin/github/github-publisher.js">
+  <link rel="modulepreload" href="js/domain/availability.js">
+  <link rel="modulepreload" href="js/domain/line-price.js">
   <link rel="modulepreload" href="js/lib/format.js">
   <link rel="modulepreload" href="js/lib/text.js">
   <link rel="modulepreload" href="js/ui/components/photo-backdrop.js">
@@ -69,8 +72,10 @@
   <link rel="modulepreload" href="js/admin/ui/list-selection.js">
   <link rel="modulepreload" href="js/domain/sale-window.js">
   <link rel="modulepreload" href="js/admin/media/photo-advice.js">
+  <link rel="modulepreload" href="js/admin/money-input.js">
   <link rel="modulepreload" href="js/admin/ui/image-manager.js">
   <link rel="modulepreload" href="js/admin/ui/variants-editor.js">
+  <link rel="modulepreload" href="js/admin/ui/wholesale-editor.js">
   <link rel="modulepreload" href="js/admin/ui/specs-editor.js">
   <link rel="modulepreload" href="js/admin/ui/category-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/category-options.js">
@@ -78,11 +83,15 @@
   <link rel="modulepreload" href="js/admin/github/git-blob.js">
   <link rel="modulepreload" href="js/admin/github/deploy-budget.js">
   <link rel="modulepreload" href="js/admin/github/publish-plan.js">
+  <link rel="modulepreload" href="js/admin/github/retired-files.js">
   <link rel="modulepreload" href="js/admin/stock/stock-file.js">
   <link rel="modulepreload" href="js/admin/ui/github-connect-dialog.js">
   <link rel="modulepreload" href="js/admin/ui/validation-dialog.js">
+  <link rel="modulepreload" href="js/domain/lima-date.js">
+  <link rel="modulepreload" href="js/lib/download.js">
   <link rel="modulepreload" href="js/admin/project-folder.js">
   <link rel="modulepreload" href="js/admin/zip-writer.js">
+  <link rel="modulepreload" href="js/domain/seo-text.js">
   <link rel="modulepreload" href="js/domain/complaint.js">
   <link rel="modulepreload" href="js/admin/image-processor.js">
   <link rel="modulepreload" href="js/admin/catalog-export/catalog-export.js">
@@ -100,10 +109,12 @@
   <link rel="modulepreload" href="js/admin/tour/tour-position.js">
   <link rel="modulepreload" href="js/data/complaints-api.js">
   <link rel="modulepreload" href="js/domain/business-days.js">
-  <link rel="modulepreload" href="js/domain/seo-text.js">
   <link rel="modulepreload" href="js/complaints/complaint-sheet.js">
+  <link rel="modulepreload" href="js/admin/backup/complaint-sheets.js">
+  <link rel="modulepreload" href="js/admin/ui/backup-button.js">
   <link rel="modulepreload" href="js/data/orders-api.js">
   <link rel="modulepreload" href="js/domain/order-status.js">
+  <link rel="modulepreload" href="js/admin/backup/order-sheets.js">
   <link rel="modulepreload" href="js/admin/stats/popular-products.js">
   <link rel="modulepreload" href="js/admin/stock/stock-sync.js">
   <link rel="modulepreload" href="js/data/events-api.js">
@@ -124,8 +135,8 @@
   <link rel="modulepreload" href="js/lib/photo-extension.js">
   <link rel="modulepreload" href="js/lib/photo-fit.js">
   <link rel="modulepreload" href="js/domain/sample-catalog.js">
-  <link rel="modulepreload" href="js/domain/lima-date.js">
   <link rel="modulepreload" href="js/admin/media/share-card.js">
+  <link rel="modulepreload" href="js/admin/catalog-export/catalog-families.js">
   <link rel="modulepreload" href="js/admin/catalog-export/catalog-layout.js">
   <link rel="modulepreload" href="js/admin/catalog-export/catalog-renderer.js">
   <link rel="modulepreload" href="js/admin/catalog-export/pdf-writer.js">
@@ -213,6 +224,7 @@
           <div class="admin-select__actions">
             <button class="button button--ghost button--small" type="button" data-select-move>Mover a…</button>
             <button class="button button--ghost button--small" type="button" data-select-soldout>Agotar</button>
+            <button class="button button--ghost button--small" type="button" data-select-hide>Ocultar</button>
             <button class="button button--danger button--small" type="button" data-select-remove>Eliminar</button>
           </div>
         </div>

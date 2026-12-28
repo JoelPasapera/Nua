@@ -77,6 +77,18 @@ export function storeFrom(settings) {
 }
 
 /**
+ * Máximo de unidades por línea que fija la tienda en sus datos publicados, para
+ * que el servidor acepte lo mismo que la tienda deja armar. Si los datos no se
+ * pueden leer vale el de fábrica: un tropiezo al leerlos no debe impedir un pedido.
+ * @param {AssetsEnv} env
+ * @param {string} origin
+ * @returns {Promise<number>}
+ */
+export async function loadMaxPerLine(env, origin) {
+  return storeFrom(await loadStoreSettings(env, origin)).limits.maxPerLine;
+}
+
+/**
  * Dirección con la que la tienda se presenta ante buscadores y redes sociales
  * (enlace canónico, mapa del sitio, vistas previas): la que el dueño fijó en el
  * panel al poner su dominio propio o, si no fijó ninguna, la de la visita.

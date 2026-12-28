@@ -12,6 +12,7 @@ import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { skipWithout } from "./helpers/tools.js";
 
 import { amountInWords, integerToWords } from "../js/domain/number-words.js";
 import { textWidth, toWinAnsi, wrapText } from "../js/lib/pdf/font-metrics.js";
@@ -65,7 +66,7 @@ test("formato de montos de Perú", () => {
  * @returns {any}
  */
 function line(name, price, qty, extra = {}) {
-  return { qty, lineTotal: price * qty, variant: { label: "Coco" }, product: { name, price, variantName: "Aroma", variants: [{}], ...extra } };
+  return { qty, unitPrice: price, lineTotal: price * qty, variant: { label: "Coco" }, product: { name, price, variantName: "Aroma", variants: [{}], ...extra } };
 }
 
 const SETTINGS = /** @type {any} */ ({
@@ -105,7 +106,7 @@ function inspectPdf(bytes) {
   return JSON.parse(execFileSync("python3", ["-c", script, path], { encoding: "utf8" }));
 }
 
-test("el PDF es válido, trae los datos y pasa a otra página si hay muchos productos", () => {
+test("el PDF es válido, trae los datos y pasa a otra página si hay muchos productos", { skip: skipWithout("qpdf", "python", "pypdf") }, () => {
   const lines = [line("Crema corporal hidratante 500 ml", 3290, 2)];
   for (let index = 0; index < 45; index += 1) {
     lines.push(line(`Jabón artesanal número ${index}`, 1290, 3));

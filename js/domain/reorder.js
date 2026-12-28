@@ -31,10 +31,11 @@ import { countItems, normalizeCart } from "./cart.js";
  * Lo que se puede repetir de un pedido; null si hoy no queda nada de él.
  * @param {PastOrder} order
  * @param {CatalogRepository} repository
+ * @param {number} maxPerLine  Máximo de unidades por línea que fija la tienda.
  * @returns {ReorderOffer | null}
  */
-export function reorderOffer(order, repository) {
-  const lines = normalizeCart(order.lines, repository);
+export function reorderOffer(order, repository, maxPerLine) {
+  const lines = normalizeCart(order.lines, repository, maxPerLine);
   if (lines.length === 0) {
     return null;
   }
@@ -68,11 +69,12 @@ export function alreadyInList(cart, offered) {
  * El pedido más reciente del que aún se puede repetir algo.
  * @param {readonly PastOrder[]} orders  Del más reciente al más antiguo.
  * @param {CatalogRepository} repository
+ * @param {number} maxPerLine  Máximo de unidades por línea que fija la tienda.
  * @returns {ReorderOffer | null}
  */
-export function latestReorderOffer(orders, repository) {
+export function latestReorderOffer(orders, repository, maxPerLine) {
   for (const order of orders) {
-    const offer = reorderOffer(order, repository);
+    const offer = reorderOffer(order, repository, maxPerLine);
     if (offer !== null) {
       return offer;
     }

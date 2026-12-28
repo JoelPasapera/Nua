@@ -7,6 +7,9 @@
  * imágenes JPEG para estados y publicaciones (en un ZIP si son varias).
  */
 
+import { isSoldOut } from "../../domain/availability.js";
+import { limaDate } from "../../domain/lima-date.js";
+import { productFamily } from "./catalog-families.js";
 import { PDF_A4, SOCIAL_4X5, paginate } from "./catalog-layout.js";
 import { renderCatalogPage } from "./catalog-renderer.js";
 import { A4, createPdf } from "./pdf-writer.js";
@@ -23,6 +26,7 @@ import { createZip } from "../zip-writer.js";
  * @property {"pdf" | "imagenes"} format
  * @property {ReadonlySet<string>} departmentIds  Departamentos que entran.
  * @property {boolean} includeSoldOut
+ * @property {boolean} showTypes  Enseñar los tipos de cada producto uno por uno, con su foto.
  * @property {string} whatsapp
  * @property {(done: number, total: number) => void} [onProgress]
  */
@@ -68,8 +72,9 @@ export function groupByDepartment(products, categories, departmentIds, includeSo
       title: department.name,
       items: products.filter((product) =>
         parentOf.get(product.category) === department.id &&
+        product.hidden !== true &&
         product.images.length > 0 &&
-        (includeSoldOut || product.stock > 0)),
+        (includeSoldOut || !isSoldOut(product))),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -102,10 +107,27 @@ export async function exportCatalog(options) {
     throw new Error("No hay productos para exportar con esas opciones.");
   }
 
-  const pages = paginate(groups, spec);
+  // Un producto con tipos (cada uno con su foto) va como familia: él y, a su lado, todos sus tipos.
+  // Se decide una vez por producto: lo consultan la distribución y, después, el dibujo de cada página.
+  const familyOptions = { showTypes: options.showTypes, includeSoldOut: options.includeSoldOut };
+  const families = new Map(groups.flatMap((group) => group.items).map((product) => [product.id, productFamily(product, familyOptions)]));
+  /**
+   * @param {Product} product
+   * @returns {import("./catalog-families.js").ProductFamily | null}
+   */
+  const familyOf = (product) => families.get(product.id) ?? null;
+
+  const pages = paginate(groups, spec, (product) => {
+    const family = familyOf(product);
+    if (family === null) {
+      return null;
+    }
+    return { members: family.members.length, priced: family.priced };
+  });
   const now = new Date();
   const dateLabel = `${MONTHS[now.getMonth()]} de ${now.getFullYear()}`;
-  const stamp = now.toISOString().slice(0, 10);
+  // La fecha del nombre del archivo es la de Lima: pasadas las 7 p. m., la de UTC ya es la de mañana.
+  const stamp = limaDate(now);
   const siteUrl = publicSiteUrl();
 
   /** @type {Array<{ jpeg: Blob, links: import("./pdf-writer.js").PdfLink[] }>} */
@@ -118,6 +140,7 @@ export async function exportCatalog(options) {
       dateLabel,
       siteUrl,
       whatsapp: options.whatsapp,
+      familyOf,
     });
     rendered.push({ jpeg: await toJpeg(canvas), links });
   }

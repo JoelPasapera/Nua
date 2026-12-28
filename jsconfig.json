@@ -3,6 +3,7 @@
     "allowJs": true,
     "checkJs": true,
     "strict": true,
+    "noUnusedLocals": true,
     "noEmit": true,
     "target": "ES2022",
     "module": "ESNext",

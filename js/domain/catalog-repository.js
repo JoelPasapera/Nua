@@ -11,6 +11,8 @@
  * productos directamente.
  */
 
+import { shownPrice } from "./line-price.js";
+
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
 /** @typedef {import("../types.js").ProductVariant} ProductVariant */
@@ -138,8 +140,10 @@ function computePriceBounds(products) {
   let max = 0;
 
   for (const product of products) {
-    min = Math.min(min, product.price);
-    max = Math.max(max, product.price);
+    // El mismo precio con el que se filtra: el más bajo de sus variantes (js/domain/catalog-query.js).
+    const price = shownPrice(product).cents;
+    min = Math.min(min, price);
+    max = Math.max(max, price);
   }
 
   // Redondeo a soles enteros para que los campos del filtro muestren cifras limpias.

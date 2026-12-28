@@ -4,12 +4,15 @@
  * @file Datos de contacto y de pago de la tienda.
  * Responsabilidad única: leer, validar y escribir data/tienda.json, donde viven
  * el número de WhatsApp que recibe los pedidos, los datos de Yape, lo que el
- * cliente debe saber para comprar (entregas, horario, pagos) y los datos legales.
+ * cliente debe saber para comprar (entregas, horario, pagos), los datos legales
+ * y el texto con el que la portada presenta la tienda.
  *
  * Están en un JSON (y no en el código) para que se cambien desde el panel,
  * igual que los productos. Si el archivo falta o está mal, la tienda usa los
  * valores por defecto en lugar de romperse.
  */
+
+import { DEFAULT_MAX_PER_LINE, MAX_PER_LINE_CAP } from "./commerce-rules.js";
 
 /**
  * @typedef {Object} YapeSettings
@@ -70,6 +73,28 @@
  */
 
 /**
+ * Topes que la tienda pone a un pedido.
+ * @typedef {Object} LimitSettings
+ * @property {number} maxPerLine
+ *   Máximo de unidades de un mismo producto (y variante) en una lista, aunque haya más stock.
+ *   Entero entre 1 y MAX_PER_LINE_CAP. Lo aplican la tienda y el servidor al cobrar.
+ */
+
+/**
+ * Cómo presenta la portada a la tienda: lo primero que lee quien entra.
+ * @typedef {Object} HomeSettings
+ * @property {string} heading
+ *   Comienzo del titular ("Tu aseo de cada día,").
+ * @property {string} highlight
+ *   Final del titular, que va subrayado a mano ("hecho con cuidado"). Vacío: el titular va sin subrayado.
+ * @property {string} lead
+ *   Presentación, bajo el titular: qué vende la tienda y cómo se pide. También es lo que Google y
+ *   WhatsApp muestran como descripción de la tienda.
+ * @property {string} seoTitle
+ *   Título de la pestaña y del resultado de Google. Vacío: el de fábrica (js/domain/seo-text.js).
+ */
+
+/**
  * @typedef {Object} StoreSettings
  * @property {string} whatsapp  Número que recibe los pedidos, con código de país y sin "+" ("51916669004").
  * @property {YapeSettings} yape
@@ -79,10 +104,24 @@
  * @property {LegalSettings} legal
  * @property {QuoteSettings} quote
  * @property {SiteSettings} site
+ * @property {HomeSettings} home
+ * @property {LimitSettings} limits
  */
 
 /** Largo máximo de cada dato de compra: una línea que se lee de un vistazo. */
 export const PURCHASE_TEXT_MAX = 160;
+
+/** Largo máximo del comienzo del titular de la portada: dos líneas en un teléfono. */
+export const HOME_HEADING_MAX = 60;
+
+/** Largo máximo de la frase subrayada: tiene que caber en una línea, sobre su trazo. */
+export const HOME_HIGHLIGHT_MAX = 24;
+
+/** Largo máximo de la presentación: tres o cuatro líneas en un teléfono. */
+export const HOME_LEAD_MAX = 240;
+
+/** Largo máximo del título para Google, que corta hacia los 60 caracteres. */
+export const HOME_SEO_TITLE_MAX = 70;
 
 /** Valores por defecto de Núa. */
 /** @type {Readonly<StoreSettings>} */
@@ -100,6 +139,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
   quote: Object.freeze({ validityDays: 7, terms: "" }),
   // Vacíos hasta que haya dominio propio o se dé de alta la tienda en Google Search Console.
   site: Object.freeze({ url: "", googleVerification: "" }),
+  // El texto de fábrica de la portada (el mismo que trae index.html). Se cambia en «Datos de la tienda».
+  home: Object.freeze({
+    heading: "Tu aseo de cada día,",
+    highlight: "hecho con cuidado",
+    lead: "Jabones artesanales, shampoo sin sulfatos, desodorantes, cremas, afeitado y toallas de algodón. Arma tu lista y envíanosla por WhatsApp.",
+    seoTitle: "",
+  }),
+  limits: Object.freeze({ maxPerLine: DEFAULT_MAX_PER_LINE }),
 });
 
 /** Código de país de Perú: se añade si el número tiene solo 9 dígitos. */
@@ -218,6 +265,16 @@ export function validateSettings(settings) {
   if (settings.legal.email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(settings.legal.email)) {
     issues.push("Revisa el correo para los reclamos.");
   }
+  const maxPerLine = settings.limits.maxPerLine;
+  if (!Number.isInteger(maxPerLine) || maxPerLine < 1 || maxPerLine > MAX_PER_LINE_CAP) {
+    issues.push(`El máximo de unidades por producto debe ser un número entero entre 1 y ${MAX_PER_LINE_CAP}.`);
+  }
+  if (settings.home.heading.trim() === "") {
+    issues.push("Escribe el titular de la portada: es lo primero que lee quien entra a la tienda.");
+  }
+  if (settings.home.lead.trim() === "") {
+    issues.push("Escribe la presentación de la portada: qué vendes y cómo se pide.");
+  }
   return issues;
 }
 
@@ -258,6 +315,8 @@ export function parseSettings(data) {
   const purchase = typeof record.purchase === "object" && record.purchase !== null ? /** @type {Record<string, unknown>} */ (record.purchase) : {};
   const stock = typeof record.stock === "object" && record.stock !== null ? /** @type {Record<string, unknown>} */ (record.stock) : {};
   const site = typeof record.site === "object" && record.site !== null ? /** @type {Record<string, unknown>} */ (record.site) : {};
+  // Sin el grupo «home» (un tienda.json anterior a esta opción), la portada conserva su texto de fábrica.
+  const home = typeof record.home === "object" && record.home !== null ? /** @type {Record<string, unknown>} */ (record.home) : null;
   // Sin una fecha de inicio válida no se sabe desde qué pedido contar: se trata como apagado.
   const stockSince = typeof stock.since === "string" && !Number.isNaN(Date.parse(stock.since)) ? stock.since : null;
   const stockAuto = stock.auto === true && stockSince !== null;
@@ -298,6 +357,45 @@ export function parseSettings(data) {
       url: typeof site.url === "string" ? normalizeSiteUrl(site.url) : "",
       googleVerification: typeof site.googleVerification === "string" ? normalizeGoogleVerification(site.googleVerification) : "",
     },
+    home: home === null ? { ...DEFAULT_SETTINGS.home } : parseHome(home),
+    limits: { maxPerLine: parseMaxPerLine(record.limits) },
+  };
+}
+
+/**
+ * Lee el máximo de unidades por línea. Un valor que no sea un entero dentro
+ * del rango (o un tienda.json anterior a esta opción) deja el de fábrica.
+ * @param {unknown} limits  El grupo «limits» de data/tienda.json.
+ * @returns {number}
+ */
+export function parseMaxPerLine(limits) {
+  if (typeof limits !== "object" || limits === null) {
+    return DEFAULT_MAX_PER_LINE;
+  }
+  const value = /** @type {Record<string, unknown>} */ (limits).maxPerLine;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > MAX_PER_LINE_CAP) {
+    return DEFAULT_MAX_PER_LINE;
+  }
+  return value;
+}
+
+/**
+ * Lee el texto de la portada. El titular y la presentación no pueden quedar
+ * vacíos (la portada necesita un encabezado, y Google una descripción): si
+ * faltan, valen los de fábrica. La frase subrayada sí puede quitarse.
+ * @param {Record<string, unknown>} home
+ * @returns {HomeSettings}
+ */
+function parseHome(home) {
+  /** @param {unknown} value */
+  const oneLine = (value) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "");
+  const heading = oneLine(home.heading).slice(0, HOME_HEADING_MAX).trim();
+  const lead = oneLine(home.lead).slice(0, HOME_LEAD_MAX).trim();
+  return {
+    heading: heading === "" ? DEFAULT_SETTINGS.home.heading : heading,
+    highlight: typeof home.highlight === "string" ? oneLine(home.highlight).slice(0, HOME_HIGHLIGHT_MAX).trim() : DEFAULT_SETTINGS.home.highlight,
+    lead: lead === "" ? DEFAULT_SETTINGS.home.lead : lead,
+    seoTitle: oneLine(home.seoTitle).slice(0, HOME_SEO_TITLE_MAX).trim(),
   };
 }
 

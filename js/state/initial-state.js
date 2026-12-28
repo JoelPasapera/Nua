@@ -101,9 +101,10 @@ function readBootTheme() {
 
 /**
  * @param {CatalogRepository} repository
+ * @param {number} maxPerLine  Máximo de unidades por línea que fija la tienda.
  * @returns {AppState}
  */
-export function createInitialState(repository) {
+export function createInitialState(repository, maxPerLine) {
   const cart = readStored(STORAGE_KEYS.cart, /** @type {CartLine[]} */ ([]), isCartLines);
   const favorites = readStored(STORAGE_KEYS.favorites, /** @type {string[]} */ ([]), isStringArray);
   const recent = readStored(STORAGE_KEYS.recent, /** @type {string[]} */ ([]), isStringArray);
@@ -111,7 +112,7 @@ export function createInitialState(repository) {
   return {
     query: { ...DEFAULT_QUERY },
     // La lista guardada puede ser de antes de un cambio de catálogo: se ajusta a lo que hay ahora.
-    cart: normalizeCart(cart, repository),
+    cart: normalizeCart(cart, repository, maxPerLine),
     favorites: keepKnownIds(favorites, repository),
     recent: keepKnownIds(recent, repository).slice(0, RECENT_LIMIT),
     // Tal como se enviaron: qué se puede repetir hoy se decide al ofrecerlo (js/domain/reorder.js).

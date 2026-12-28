@@ -33,6 +33,7 @@ const COMPLETE_SETTINGS = {
   ...DEFAULT_SETTINGS,
   legal: { businessName: "Tienda de Prueba E.I.R.L.", ruc: "20123456789", address: "Av. Siempre Viva 123, Lima", email: "hola@example.com" },
   purchase: { ...DEFAULT_SETTINGS.purchase, area: "Lima Metropolitana" },
+  home: { ...DEFAULT_SETTINGS.home, heading: "Todo para tu aseo,", lead: "Shampoo, jabones y afeitado de las marcas de siempre." },
 };
 
 /** Descripción suficiente para no generar aviso. */
@@ -67,10 +68,10 @@ test("productos de ejemplo: un solo aviso, y sus textos no se revisan uno por un
   const sample = makeProduct({ id: "p001", name: "X", slug: "otro", description: "", category: "shampoo", images: ["assets/productos/jabon/lavanda.webp", "assets/productos/jabon/grupo.webp"] });
   const second = makeProduct({ id: "p002", name: "Y", description: "", images: ["assets/productos/gel/unica.webp"] });
   const one = reviewCatalog([sample], CATEGORIES, COMPLETE_SETTINGS);
-  assert.deepEqual(one.map((note) => [note.kind, note.productId, note.message]), [["samples", null, "Queda 1 producto de ejemplo en el catálogo."]]);
+  assert.deepEqual(one.map((note) => [note.kind, note.productId, note.message]), [["samples", null, "Queda 1 producto de ejemplo a la vista en la tienda."]]);
 
   const two = reviewCatalog([sample, second], CATEGORIES, COMPLETE_SETTINGS);
-  assert.deepEqual(two.map((note) => note.message), ["Quedan 2 productos de ejemplo en el catálogo."]);
+  assert.deepEqual(two.map((note) => note.message), ["Quedan 2 productos de ejemplo a la vista en la tienda."]);
   // Quitar unos cuantos no debe volver a interrumpir: la firma no depende de cuántos quedan.
   assert.equal(one[0].signature, two[0].signature);
 });
@@ -197,9 +198,10 @@ test("los avisos salen en orden, agrupados, y los ya vistos no interrumpen", () 
   const messy = ownProduct({ id: "p2", name: "H y S", slug: "h", category: "shampoo", description: "" });
   const notes = reviewCatalog([messy, sample], CATEGORIES, DEFAULT_SETTINGS);
 
-  assert.deepEqual(notes.map((note) => note.kind), ["samples", "store-data", "store-data", "name", "link", "description"]);
+  // Tres avisos de la tienda: datos del negocio, cómo se compra y la portada de fábrica.
+  assert.deepEqual(notes.map((note) => note.kind), ["samples", "store-data", "store-data", "store-data", "name", "link", "description"]);
   const groups = groupNotes(notes);
-  assert.deepEqual(groups.map((group) => [group.kind, group.notes.length]), [["samples", 1], ["store-data", 2], ["name", 1], ["link", 1], ["description", 1]]);
+  assert.deepEqual(groups.map((group) => [group.kind, group.notes.length]), [["samples", 1], ["store-data", 3], ["name", 1], ["link", 1], ["description", 1]]);
   assert.ok(groups.every((group) => group.title !== "" && group.why !== ""));
   assert.deepEqual(notesOfProduct(notes, "p2").map((note) => note.kind), ["name", "link", "description"]);
 
@@ -226,4 +228,42 @@ test("un producto nuevo nace sin categoría, y sin elegirla no se puede publicar
 
   admin.updateProduct(draft.id, (product) => ({ ...product, category: "shampoo" }));
   assert.deepEqual(validateCatalog(admin.store.getState().products, CATEGORIES), []);
+});
+
+test("productos ocultos: no cuentan como «de ejemplo a la vista» ni se revisan sus textos", () => {
+  const sample = makeProduct({ id: "p001", name: "X", slug: "otro", description: "", category: "shampoo", images: ["assets/productos/jabon/lavanda.webp", "assets/productos/jabon/grupo.webp"] });
+  const second = makeProduct({ id: "p002", name: "Y", description: "", images: ["assets/productos/gel/unica.webp"] });
+  // Un producto propio con todo por arreglar: nombre corto, sin descripción y en una categoría que no es la suya.
+  const draft = ownProduct({ id: "p9", name: "Shampoo", slug: "shampoo", description: "", category: "jabon-barra" });
+
+  // A la vista, todo eso se avisa.
+  const shown = reviewCatalog([sample, second, draft], CATEGORIES, COMPLETE_SETTINGS);
+  assert.deepEqual(shown.filter((note) => note.kind === "samples").map((note) => note.message), ["Quedan 2 productos de ejemplo a la vista en la tienda."]);
+  assert.ok(shown.some((note) => note.productId === "p9"));
+
+  // Ocultos, la tienda no los enseña: no hay nada que avisar.
+  const hidden = [sample, second, draft].map((product) => ({ ...product, hidden: true }));
+  assert.deepEqual(reviewCatalog(hidden, CATEGORIES, COMPLETE_SETTINGS), []);
+
+  // Con uno de ejemplo oculto y otro no, se cuenta solo el que se ve.
+  const mixed = reviewCatalog([{ ...sample, hidden: true }, second], CATEGORIES, COMPLETE_SETTINGS);
+  assert.deepEqual(mixed.map((note) => note.message), ["Queda 1 producto de ejemplo a la vista en la tienda."]);
+});
+
+test("portada de fábrica: se avisa cuando la tienda ya muestra productos propios", () => {
+  const own = ownProduct({ id: "p1", name: "Jabón de avena 90 g", slug: "jabon-de-avena-90-g", category: "jabon-barra" });
+  const sample = makeProduct({ id: "p001", name: "X", slug: "otro", images: ["assets/productos/jabon/lavanda.webp", "assets/productos/jabon/grupo.webp"] });
+  const factoryHome = { ...COMPLETE_SETTINGS, home: { ...DEFAULT_SETTINGS.home } };
+
+  const notes = reviewCatalog([own], CATEGORIES, factoryHome);
+  assert.deepEqual(notes.map((note) => [note.kind, note.signature]), [["store-data", "store-data:home"]]);
+  assert.match(notes[0].message, /Portada/);
+
+  // Solo con productos de ejemplo (o con el propio oculto), el texto de fábrica todavía les corresponde.
+  assert.deepEqual(reviewCatalog([sample], CATEGORIES, factoryHome).map((note) => note.kind), ["samples"]);
+  assert.deepEqual(reviewCatalog([{ ...own, hidden: true }], CATEGORIES, factoryHome), []);
+  // Con el titular o la presentación cambiados, ya no hay aviso.
+  assert.deepEqual(reviewCatalog([own], CATEGORIES, COMPLETE_SETTINGS), []);
+  const onlyLead = { ...factoryHome, home: { ...DEFAULT_SETTINGS.home, lead: "Shampoo y jabones de las marcas de siempre." } };
+  assert.deepEqual(reviewCatalog([own], CATEGORIES, onlyLead), []);
 });

@@ -10,8 +10,11 @@ import { createStore } from "../js/core/store.js";
 import { createActions } from "../js/state/actions.js";
 import { formatListDate, formatListText, summarizeList } from "../js/domain/order-list.js";
 import { createCatalogRepository } from "../js/domain/catalog-repository.js";
-import { MAX_QTY_PER_LINE } from "../js/data/commerce-rules.js";
+import { DEFAULT_MAX_PER_LINE } from "../js/data/commerce-rules.js";
 import { CATEGORIES, PRODUCTS, makeProduct } from "./fixtures.js";
+
+/** Máximo de unidades por línea con el que se prueban las operaciones de la lista: el de fábrica. */
+const LIMIT = DEFAULT_MAX_PER_LINE;
 
 const repository = createCatalogRepository(PRODUCTS, CATEGORIES);
 
@@ -25,37 +28,40 @@ function product(id) {
 /* ---------------------------- Carrito ---------------------------- */
 
 test("añadir el mismo producto y variante suma en la misma línea", () => {
-  let cart = addToCart([], product("sarten"), "unica", 1);
-  cart = addToCart(cart, product("sarten"), "unica", 2);
+  let cart = addToCart([], product("sarten"), "unica", 1, LIMIT);
+  cart = addToCart(cart, product("sarten"), "unica", 2, LIMIT);
   assert.equal(cart.length, 1);
   assert.equal(countItems(cart), 3);
 });
 
 test("otra talla es otra línea", () => {
-  let cart = addToCart([], product("vestido"), "s", 1);
-  cart = addToCart(cart, product("vestido"), "m", 1);
+  let cart = addToCart([], product("vestido"), "s", 1, LIMIT);
+  cart = addToCart(cart, product("vestido"), "m", 1, LIMIT);
   assert.equal(cart.length, 2);
 });
 
 test("la cantidad nunca supera el stock ni el máximo por línea", () => {
   const scarce = makeProduct({ id: "escaso", stock: 3 });
-  assert.equal(addToCart([], scarce, "unica", 10)[0].qty, 3);
+  assert.equal(addToCart([], scarce, "unica", 10, LIMIT)[0].qty, 3);
 
   const plenty = makeProduct({ id: "mucho", stock: 500 });
-  assert.equal(addToCart([], plenty, "unica", 999)[0].qty, MAX_QTY_PER_LINE);
+  assert.equal(addToCart([], plenty, "unica", 999, LIMIT)[0].qty, DEFAULT_MAX_PER_LINE);
+  // El máximo lo fija la tienda: con otro, la misma lista admite otra cantidad.
+  assert.equal(addToCart([], plenty, "unica", 999, 48)[0].qty, 48);
+  assert.equal(addToCart([], plenty, "unica", 999, 500)[0].qty, plenty.stock);
 });
 
 test("el stock es del producto: se reparte entre sus variantes", () => {
   const soap = makeProduct({ id: "jabon", stock: 5, variantName: "Aroma", variants: [{ id: "coco", label: "Coco" }, { id: "lavanda", label: "Lavanda" }] });
-  let cart = addToCart([], soap, "coco", 3);
-  assert.equal(maxQtyForLine(cart, soap, "lavanda"), 2, "quedan 2 para el otro aroma");
-  cart = addToCart(cart, soap, "lavanda", 4);
+  let cart = addToCart([], soap, "coco", 3, LIMIT);
+  assert.equal(maxQtyForLine(cart, soap, "lavanda", LIMIT), 2, "quedan 2 para el otro aroma");
+  cart = addToCart(cart, soap, "lavanda", 4, LIMIT);
   assert.deepEqual(cart.map((line) => line.qty), [3, 2]);
   // Ya no cabe ninguna más, en ninguna variante.
-  assert.equal(countItems(addToCart(cart, soap, "coco", 1)), 5);
-  assert.equal(countItems(addToCart(cart, soap, "lavanda", 1)), 5);
+  assert.equal(countItems(addToCart(cart, soap, "coco", 1, LIMIT)), 5);
+  assert.equal(countItems(addToCart(cart, soap, "lavanda", 1, LIMIT)), 5);
   // Al subir la cantidad de una línea tampoco se pasa del stock total.
-  assert.equal(maxQtyForLine(cart, soap, "coco"), 3);
+  assert.equal(maxQtyForLine(cart, soap, "coco", LIMIT), 3);
 });
 
 test("normalizeCart une repetidos, quita lo que no existe y recorta al stock", () => {
@@ -67,7 +73,7 @@ test("normalizeCart une repetidos, quita lo que no existe y recorta al stock", (
     { productId: "jabon", variantId: "ya-no-existe", qty: 1 },
     { productId: "agotado", variantId: "unica", qty: 1 },
     { productId: "jabon", variantId: "lavanda", qty: 9 },
-  ], repo);
+  ], repo, LIMIT);
   // La variante desaparecida cae en la primera (coco) y se une a su línea; lavanda recibe lo que queda.
   assert.deepEqual(clean, [
     { productId: "jabon", variantId: "coco", qty: 3 },
@@ -80,7 +86,7 @@ test("acciones: añadir dice cuántas entraron y «Deshacer» no duplica ni pier
   const comb = makeProduct({ id: "peine", stock: 9 });
   const repo = createCatalogRepository([soap, comb], CATEGORIES);
   const store = createStore(/** @type {any} */ ({ cart: [] }));
-  const actions = createActions(store, repo);
+  const actions = createActions(store, repo, LIMIT);
 
   assert.equal(actions.addToCart(soap, "unica", 3), 3);
   assert.equal(actions.addToCart(soap, "unica", 3), 1, "solo cabía una más");
@@ -101,12 +107,49 @@ test("acciones: añadir dice cuántas entraron y «Deshacer» no duplica ni pier
   assert.deepEqual(store.getState().cart.map((line) => line.productId), ["jabon", "peine"]);
 });
 
+test("acciones: una lista compartida se suma al final o sustituye a la propia, siempre ajustada al catálogo", () => {
+  const soap = makeProduct({ id: "jabon", stock: 6, variantName: "Aroma", variants: [{ id: "coco", label: "Coco" }, { id: "menta", label: "Menta" }] });
+  const comb = makeProduct({ id: "peine", stock: 9 });
+  const gone = makeProduct({ id: "agotado", stock: 0 });
+  const repo = createCatalogRepository([soap, comb, gone], CATEGORIES);
+  const store = createStore(/** @type {any} */ ({ cart: [] }));
+  const actions = createActions(store, repo, LIMIT);
+  const shared = [
+    { productId: "jabon", variantId: "coco", qty: 3 },
+    { productId: "peine", variantId: "unica", qty: 2 },
+    { productId: "agotado", variantId: "unica", qty: 1 },
+    { productId: "fantasma", variantId: "unica", qty: 4 },
+  ];
+
+  // Sumar: lo propio queda primero, lo nuevo al final y lo repetido suma sin pasar del stock (6 entre los dos aromas).
+  actions.addToCart(soap, "menta", 2);
+  actions.addToCart(soap, "coco", 2);
+  const own = store.getState().cart;
+  actions.addLines(shared);
+  assert.deepEqual(store.getState().cart, [
+    { productId: "jabon", variantId: "menta", qty: 2 },
+    { productId: "jabon", variantId: "coco", qty: 4 },
+    { productId: "peine", variantId: "unica", qty: 2 },
+  ]);
+
+  // Sustituir: queda solo lo del enlace que hoy se puede llevar.
+  actions.replaceCart(shared);
+  assert.deepEqual(store.getState().cart, [
+    { productId: "jabon", variantId: "coco", qty: 3 },
+    { productId: "peine", variantId: "unica", qty: 2 },
+  ]);
+
+  // «Deshacer» es sustituir por la lista de antes: vuelve tal cual.
+  actions.replaceCart(own);
+  assert.deepEqual(store.getState().cart, own);
+});
+
 test("un producto agotado no entra al carrito", () => {
-  assert.deepEqual(addToCart([], product("microondas"), "unica", 1), []);
+  assert.deepEqual(addToCart([], product("microondas"), "unica", 1, LIMIT), []);
 });
 
 test("cantidad 0 elimina la línea; removeLine también", () => {
-  const cart = addToCart([], product("olla"), "unica", 2);
+  const cart = addToCart([], product("olla"), "unica", 2, LIMIT);
   const key = lineKey("olla", "unica");
   assert.deepEqual(setLineQty(cart, key, 0, 10), []);
   assert.deepEqual(removeLine(cart, key), []);
@@ -116,8 +159,8 @@ test("cantidad 0 elimina la línea; removeLine también", () => {
 });
 
 test("las operaciones no modifican el carrito original (inmutabilidad)", () => {
-  const cart = Object.freeze(addToCart([], product("olla"), "unica", 1));
-  addToCart(cart, product("olla"), "unica", 1);
+  const cart = Object.freeze(addToCart([], product("olla"), "unica", 1, LIMIT));
+  addToCart(cart, product("olla"), "unica", 1, LIMIT);
   assert.equal(cart[0].qty, 1);
 });
 
@@ -180,7 +223,7 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
   assert.deepEqual(settings.parseSettings(null), settings.DEFAULT_SETTINGS);
   const parsed = settings.parseSettings({ whatsapp: "999888777", yape: { number: "999888777", holder: " Ana ", qr: "assets/img/q.webp" } });
   const emptyPurchase = { area: "", shipping: "", pickup: "", hours: "", payment: "" };
-  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, purchase: emptyPurchase, stock: { auto: false, since: null }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" }, site: { url: "", googleVerification: "" } });
+  assert.deepEqual(parsed, { whatsapp: "51999888777", yape: { number: "999888777", holder: "Ana", qr: "assets/img/q.webp" }, pagos: { mercadoPago: false }, purchase: emptyPurchase, stock: { auto: false, since: null }, legal: { businessName: "", ruc: "", address: "", email: "" }, quote: { validityDays: 7, terms: "" }, site: { url: "", googleVerification: "" }, home: { ...settings.DEFAULT_SETTINGS.home }, limits: { maxPerLine: 20 } });
 
   // Datos de compra: texto libre en una línea, recortado; lo que no sea texto queda vacío.
   const purchase = settings.parseSettings({ purchase: { area: "  Lima   Metropolitana ", shipping: "De 24 a 48 horas.\nDesde S/ 8.", pickup: 5, payment: "x".repeat(400) } }).purchase;
@@ -193,8 +236,8 @@ test("store-settings normaliza, valida y tolera archivos incompletos", async () 
 
   assert.deepEqual(settings.validateSettings(settings.parseSettings(null)), []);
   const emptyLegal = { businessName: "", ruc: "", address: "", email: "" };
-  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null }, pagos: { mercadoPago: false }, legal: { ...emptyLegal, ruc: "123", email: "x" }, quote: { validityDays: 0, terms: "" } });
-  assert.equal(bad.length, 6);
+  const bad = settings.validateSettings({ whatsapp: "123", yape: { number: "12345", holder: " ", qr: null }, pagos: { mercadoPago: false }, legal: { ...emptyLegal, ruc: "123", email: "x" }, quote: { validityDays: 0, terms: "" }, home: { heading: " ", highlight: "", lead: "", seoTitle: "" }, limits: { maxPerLine: 0 } });
+  assert.equal(bad.length, 9);
   assert.deepEqual(settings.parseSettings({ quote: { validityDays: 90, terms: " Precios incluyen IGV.\r\n" } }).quote, { validityDays: 60, terms: "Precios incluyen IGV." });
   const legal = settings.parseSettings({ legal: { businessName: "  Joel   Pasapera ", ruc: "10-1234567-89", address: "Lima", email: "A@B.PE" } }).legal;
   assert.deepEqual(legal, { businessName: "Joel Pasapera", ruc: "10123456789", address: "Lima", email: "a@b.pe" });
@@ -295,4 +338,91 @@ test("«Cómo comprar»: tres pasos siempre, y solo los datos de entrega y pago 
     assert.ok(client.includes(`"${className}"`), className);
     assert.ok(full.includes(`class="${className}"`), className);
   }
+});
+
+test("texto de la portada: se lee limpio, con largo máximo, y lo imprescindible nunca queda vacío", async () => {
+  const settings = await import("../js/data/store-settings.js");
+  const { HOME_DESCRIPTION, HOME_TITLE, clipText, homeDescription, homeTitle } = await import("../js/domain/seo-text.js");
+  const factory = settings.DEFAULT_SETTINGS.home;
+
+  // Un tienda.json anterior a esta opción no trae el grupo: la portada conserva su texto de fábrica.
+  assert.deepEqual(settings.parseSettings({ whatsapp: "999888777" }).home, factory);
+  assert.deepEqual(settings.parseSettings({ home: "mal" }).home, factory);
+
+  // Lo que escribe la tienda: una línea, sin espacios de sobra.
+  const own = settings.parseSettings({ home: { heading: "  Todo para   tu aseo, ", highlight: " al por mayor ", lead: "Shampoo, jabones y afeitado\nde las marcas de siempre.", seoTitle: " Núa · Aseo al por mayor en Lima " } }).home;
+  assert.deepEqual(own, { heading: "Todo para tu aseo,", highlight: "al por mayor", lead: "Shampoo, jabones y afeitado de las marcas de siempre.", seoTitle: "Núa · Aseo al por mayor en Lima" });
+
+  // La frase subrayada se puede quitar; el titular y la presentación, no: si faltan, valen los de fábrica.
+  const bare = settings.parseSettings({ home: { heading: "", highlight: "", lead: "   " } }).home;
+  assert.deepEqual(bare, { heading: factory.heading, highlight: "", lead: factory.lead, seoTitle: "" });
+  // Un grupo que no trae la frase subrayada (escrito a mano) conserva la de fábrica.
+  assert.equal(settings.parseSettings({ home: { heading: "Hola" } }).home.highlight, factory.highlight);
+
+  // Cada texto tiene su largo máximo.
+  const long = settings.parseSettings({ home: { heading: "a".repeat(200), highlight: "b".repeat(200), lead: "c".repeat(500), seoTitle: "d".repeat(200) } }).home;
+  assert.deepEqual([long.heading.length, long.highlight.length, long.lead.length, long.seoTitle.length], [settings.HOME_HEADING_MAX, settings.HOME_HIGHLIGHT_MAX, settings.HOME_LEAD_MAX, settings.HOME_SEO_TITLE_MAX]);
+
+  // Ida y vuelta por el archivo.
+  const saved = settings.parseSettings(JSON.parse(settings.serializeSettings({ ...settings.DEFAULT_SETTINGS, home: own })));
+  assert.deepEqual(saved.home, own);
+
+  // Título y descripción para Google: los de fábrica mientras no se escriban otros.
+  assert.equal(homeTitle(factory), HOME_TITLE);
+  assert.equal(homeDescription(factory), HOME_DESCRIPTION);
+  assert.equal(homeTitle(own), "Núa · Aseo al por mayor en Lima");
+  assert.equal(homeDescription(own), "Shampoo, jabones y afeitado de las marcas de siempre.");
+  // Una presentación larga se recorta sin partir palabras, con puntos suspensivos.
+  const wordy = { ...own, lead: "Shampoo, jabones, desodorantes y afeitado de las marcas de siempre, al por mayor y al por menor, con entrega en toda Lima Metropolitana y pago con Yape, Plin o efectivo al recibir tu pedido." };
+  const description = homeDescription(wordy);
+  assert.ok(description.length <= 160, String(description.length));
+  assert.ok(description.endsWith("…"));
+  assert.ok(wordy.lead.startsWith(description.slice(0, -1)));
+  assert.doesNotMatch(description, /[\s,]…$/);
+  assert.equal(clipText("corto", 160), "corto");
+});
+
+test("máximo de unidades por línea: lo fija la tienda y lo aplican igual la lista y el servidor", async () => {
+  const settings = await import("../js/data/store-settings.js");
+  const { MAX_PER_LINE_CAP } = await import("../js/data/commerce-rules.js");
+  const { OrderError, priceOrder } = await import("../server/checkout.js");
+  const { maxQtyFor } = await import("../js/domain/cart.js");
+
+  // Lectura: un entero entre 1 y el tope; cualquier otra cosa deja el de fábrica.
+  assert.equal(settings.parseSettings({}).limits.maxPerLine, DEFAULT_MAX_PER_LINE);
+  assert.equal(settings.parseSettings({ limits: { maxPerLine: 48 } }).limits.maxPerLine, 48);
+  assert.equal(settings.parseSettings({ limits: { maxPerLine: MAX_PER_LINE_CAP } }).limits.maxPerLine, MAX_PER_LINE_CAP);
+  for (const wrong of [0, -5, 2.5, MAX_PER_LINE_CAP + 1, "48", null, Number.NaN]) {
+    assert.equal(settings.parseSettings({ limits: { maxPerLine: wrong } }).limits.maxPerLine, DEFAULT_MAX_PER_LINE, String(wrong));
+  }
+  assert.equal(settings.parseSettings({ limits: "mal" }).limits.maxPerLine, DEFAULT_MAX_PER_LINE);
+  // Ida y vuelta por el archivo.
+  const saved = settings.parseSettings(JSON.parse(settings.serializeSettings({ ...settings.DEFAULT_SETTINGS, limits: { maxPerLine: 120 } })));
+  assert.equal(saved.limits.maxPerLine, 120);
+  // El panel no deja guardar un valor fuera de rango.
+  const issues = settings.validateSettings({ ...settings.DEFAULT_SETTINGS, limits: { maxPerLine: 20000 } });
+  assert.deepEqual(issues, [`El máximo de unidades por producto debe ser un número entero entre 1 y ${MAX_PER_LINE_CAP}.`]);
+
+  // La lista: con el máximo de la tienda, una línea admite hasta ahí (o hasta el stock, lo que llegue antes).
+  const plenty = makeProduct({ id: "mucho", stock: 500 });
+  const scarce = makeProduct({ id: "poco", stock: 30 });
+  assert.equal(maxQtyFor(plenty, 20), 20);
+  assert.equal(maxQtyFor(plenty, 144), 144);
+  assert.equal(maxQtyFor(scarce, 144), 30);
+  const repo = createCatalogRepository([plenty, scarce], CATEGORIES);
+  const kept = normalizeCart([{ productId: "mucho", variantId: "unica", qty: 100 }, { productId: "poco", variantId: "unica", qty: 100 }], repo, 144);
+  assert.deepEqual(kept.map((line) => line.qty), [100, 30]);
+  // Si la tienda baja el máximo, una lista guardada con más se recorta al cargarla.
+  assert.deepEqual(normalizeCart(kept, repo, 12).map((line) => line.qty), [12, 12]);
+
+  // El servidor: acepta lo mismo que la tienda deja armar, ni una unidad más.
+  const catalog = { products: [{ id: "mucho", name: "Jabón", price: 500, stock: 500 }] };
+  const line = (/** @type {number} */ qty) => [{ productId: "mucho", variantId: "unica", qty }];
+  assert.equal(priceOrder(catalog, line(100), new Date(), { maxPerLine: 144 }).totalCents, 50000);
+  assert.throws(() => priceOrder(catalog, line(145), new Date(), { maxPerLine: 144 }), (error) => error instanceof OrderError && error.message === "La cantidad de «Jabón» debe estar entre 1 y 144.");
+  // Sin el dato de la tienda (una llamada antigua), el de fábrica.
+  assert.throws(() => priceOrder(catalog, line(21)), (error) => error instanceof OrderError && error.message === "La cantidad de «Jabón» debe estar entre 1 y 20.");
+  // Dos líneas del mismo producto se suman antes de comparar.
+  const twice = [...line(80), ...line(80)];
+  assert.throws(() => priceOrder(catalog, twice, new Date(), { maxPerLine: 144 }), OrderError);
 });

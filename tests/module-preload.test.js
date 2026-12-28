@@ -24,7 +24,7 @@ import { STORE_ENTRY, STORE_MODULES } from "../js/boot/store-modules.js";
 import { loadCatalog } from "../js/data/catalog-loader.js";
 import { loadStoreSettings } from "../js/data/store-settings.js";
 import { isUnfiltered, DEFAULT_QUERY } from "../js/domain/catalog-query.js";
-import { galleryPhotos, openingPhoto } from "../js/domain/product-photos.js";
+import { galleryPhotos, openingPhoto, variantPhotos } from "../js/domain/product-photos.js";
 import { cardPhotoLoading, showcasePhotoLoading } from "../js/domain/storefront.js";
 import { readCatalog } from "../server/catalog-view.js";
 import { buildCategoryPage, buildHomePage, buildProductPage } from "../server/store-page.js";
@@ -407,13 +407,24 @@ test("el servidor aplica la misma regla de fotos y adelanta la foto del producto
   assert.equal(/class="showcase__collage"[^>]*><img class="product-img" [^>]*loading="eager"/.test(category), false, "el escaparate oculto no descarga fotos");
   assert.match(category, /class="product-card__media"[^>]*><img class="product-img" [^>]*loading="eager" decoding="async" fetchpriority="high"/);
 
-  // La ficha abre sin variante elegida, con la foto principal (la de grupo), y esa es la que se adelanta.
+  // La galería enseña la principal (la de grupo) y no repite las fotos de las variantes, que se
+  // ven en su fila de la ficha. La principal es la que se adelanta.
   const [soap, coffee] = view.products;
-  assert.deepEqual(galleryPhotos(soap, null), ["assets/productos/jabon/grupo.webp", "assets/productos/jabon/lavanda.webp"]);
-  // Al elegir una variante, su foto y las compartidas; no las de las otras variantes.
-  assert.deepEqual(galleryPhotos(soap, soap.variants[1]), ["assets/productos/jabon/avena.webp", "assets/productos/jabon/grupo.webp"]);
-  assert.deepEqual(galleryPhotos(soap, soap.variants[0]), ["assets/productos/jabon/lavanda.webp", "assets/productos/jabon/grupo.webp"]);
+  assert.deepEqual(galleryPhotos(soap), ["assets/productos/jabon/grupo.webp"]);
+  assert.deepEqual(variantPhotos(soap), [
+    { variantId: "lavanda", label: "Lavanda", src: "assets/productos/jabon/lavanda.webp" },
+    { variantId: "avena", label: "Avena", src: "assets/productos/jabon/avena.webp" },
+  ]);
   assert.equal(openingPhoto(soap), "assets/productos/jabon/grupo.webp");
+  // Si la principal es la foto de una variante, se queda en la galería: es la cara del producto.
+  const mainIsVariant = makeProduct({
+    id: "gel",
+    images: ["coco.webp", "menta.webp", "afiche.webp"],
+    variants: [{ id: "coco", label: "Coco", image: "coco.webp" }, { id: "menta", label: "Menta", image: "menta.webp" }],
+  });
+  assert.deepEqual(galleryPhotos(mainIsVariant), ["coco.webp", "afiche.webp"]);
+  // Sin fotos por variante, la galería son todas las del producto.
+  assert.deepEqual(galleryPhotos(makeProduct({ id: "t", images: ["a.webp", "b.webp"] })), ["a.webp", "b.webp"]);
   assert.equal(openingPhoto(makeProduct({ id: "x", images: [] })), undefined);
   const page = /** @type {string} */ (buildProductPage(template, view, "jabon-lavanda", origin));
   assert.match(page, /<link rel="preload" as="image" href="assets\/productos\/jabon\/grupo\.webp" fetchpriority="high">/);

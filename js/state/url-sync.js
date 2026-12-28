@@ -9,6 +9,10 @@
  *   hash cambia (enlace, Atrás, URL pegada) → se interpreta → setRoute (+ replaceQuery)
  *   query cambia en el catálogo            → replaceHash (sin crear historial)
  *
+ * Un enlace de lista compartida (#/lista/…) no toca los filtros: el catálogo
+ * sigue como estaba detrás del aviso (js/ui/shared-list.js), y al cerrarlo
+ * `closeList` vuelve a su dirección.
+ *
  * Abrir una ficha desde el catálogo crea una entrada de historial, así que el botón
  * "Atrás" del navegador o del móvil cierra la ficha y vuelve a los mismos filtros.
  */
@@ -27,6 +31,7 @@ import { paramsToQuery, queryToParams } from "../domain/query-codec.js";
  * @property {(slug: string) => void} openProduct     Crea una entrada de historial.
  * @property {(slug: string) => void} replaceProduct  Cambia de ficha sin crear entrada.
  * @property {() => void} closeProduct
+ * @property {() => void} closeList  Deja el enlace de lista compartida y vuelve al catálogo.
  * @property {() => string} catalogHash  Hash del catálogo con la consulta actual.
  */
 
@@ -139,6 +144,14 @@ export function initUrlSync(store, actions, repository) {
       }
       // Se entró directamente a la ficha (enlace compartido): ir al catálogo sin
       // dejar la ficha en el historial.
+      location.replace(catalogHash());
+    },
+
+    closeList() {
+      if (store.getState().route.name !== "list") {
+        return;
+      }
+      // Sin dejar el enlace en el historial: «Atrás» no debe volver a ofrecer la lista.
       location.replace(catalogHash());
     },
 

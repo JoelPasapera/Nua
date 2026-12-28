@@ -15,7 +15,7 @@
 import { el } from "../../lib/dom.js";
 import { HEART_PATH } from "../../lib/icons.js";
 import { productPath } from "../../core/router.js";
-import { cardBadges, cardButton, variantSummary } from "../../domain/storefront.js";
+import { cardBadges, cardButton, cardWholesaleNote, variantSummary } from "../../domain/storefront.js";
 import { createIcon } from "./icon.js";
 import { createProductImage } from "./product-image.js";
 import { createRating } from "./rating.js";
@@ -65,6 +65,16 @@ function createVariantSummary(product) {
     { className: "swatch-dots", attrs: { "aria-label": summary.label } },
     summary.dots.map((dot) => el("li", { className: "swatch-dots__dot", attrs: { title: dot.title }, styles: { "--swatch": dot.color } })),
   );
+}
+
+/**
+ * Precio por mayor de la tarjeta: su primer escalón («6 o más: S/ 16.00 c/u»).
+ * @param {Product} product
+ * @returns {HTMLElement | null}
+ */
+function createWholesaleNote(product) {
+  const note = cardWholesaleNote(product);
+  return note === null ? null : el("p", { className: "product-card__wholesale mono", text: note });
 }
 
 /**
@@ -127,6 +137,7 @@ export function createProductCard(product, options) {
     product.reviews > 0 ? createRating(product.rating, product.reviews) : null,
     el("p", { className: "product-card__desc", text: product.description }),
     createVariantSummary(product),
+    createWholesaleNote(product),
     el("div", { className: "product-card__foot" }, [createPrice(product), addButton]),
   ]);
 

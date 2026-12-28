@@ -5,7 +5,8 @@
  * Responsabilidad única: listar los pedidos registrados en el servidor
  * (WhatsApp, Yape y Mercado Pago), filtrarlos por estado, mostrar el pago
  * conciliado y dejar al dueño marcarlos como pagados, entregados o cancelados.
- * Usa la misma clave de GitHub con la que se publica.
+ * Usa la misma clave de GitHub con la que se publica. Desde aquí se descarga
+ * también la copia de todos los pedidos en Excel (js/admin/backup/order-sheets.js).
  *
  * Cada vez que lee los pedidos, y tras cada cambio de estado, recalcula «Lo
  * más pedido» (js/admin/stats/popular-products.js) y deja que el stock
@@ -14,14 +15,17 @@
  */
 
 import { el, requireElement } from "../../lib/dom.js";
-import { formatMoney } from "../../lib/format.js";
+import { formatMoney, pluralize } from "../../lib/format.js";
 import { readGitHubConfig } from "../github/github-config.js";
-import { changeOrderStatus, fetchOrders } from "../../data/orders-api.js";
-import { ACTION_LABELS, CHANNEL_LABELS, MANUAL_TRANSITIONS, NEEDS_ACTION, STATUS_LABELS } from "../../domain/order-status.js";
+import { changeOrderStatus, fetchAllOrders, fetchOrders } from "../../data/orders-api.js";
+import { ACTION_LABELS, CHANNEL_LABELS, MANUAL_TRANSITIONS, NEEDS_ACTION, STATUS_LABELS, paymentStatusLabel } from "../../domain/order-status.js";
 import { formatLimaDateTime } from "../../domain/complaint.js";
+import { STORE_NAME } from "../../domain/seo-text.js";
+import { ordersBackupName, ordersWorkbook } from "../backup/order-sheets.js";
 import { popularProductIds } from "../stats/popular-products.js";
 import { describeStockMoves } from "../stock/stock-ledger.js";
 import { ordersWithStockTaken, stockIsAutomatic, syncStockWithOrders } from "../stock/stock-sync.js";
+import { createBackupButton } from "./backup-button.js";
 
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
@@ -39,17 +43,6 @@ const FILTERS = Object.freeze([
   { id: "cancelled", label: "Cancelados", test: (order) => order.status === "cancelado" },
   { id: "all", label: "Todos", test: () => true },
 ]);
-
-/** Nombres de los estados de pago de Mercado Pago. */
-const PAYMENT_STATUS = Object.freeze({
-  approved: "aprobado",
-  pending: "pendiente",
-  in_process: "en proceso",
-  rejected: "rechazado",
-  cancelled: "cancelado",
-  refunded: "devuelto",
-  charged_back: "contracargo",
-});
 
 /**
  * Cuántos pedidos piden una acción del dueño.
@@ -74,7 +67,7 @@ export function paymentSummary(order) {
   const yapeClaim = order.channel === "yape" ? `yapeó ${formatMoney(order.totalCents)}${payer}` : null;
 
   if (order.payment !== null) {
-    const state = PAYMENT_STATUS[/** @type {keyof typeof PAYMENT_STATUS} */ (order.payment.status)] ?? order.payment.status;
+    const state = paymentStatusLabel(order.payment.status);
     const online = `Mercado Pago: ${state}, ${formatMoney(order.payment.amountCents)} (operación ${order.payment.id}, ${order.payment.method})`;
     if (yapeClaim === null) {
       return online;
@@ -179,11 +172,42 @@ function orderItem(order, onChange, stockTaken) {
  * @returns {Promise<void>}
  */
 async function openOrdersDialog(admin, toast, onCount) {
+  /** Los pedidos que se ven en el diálogo: los más recientes. */
+  /** @type {OrderView[]} */
+  let orders = [];
+  /** Marca para pedir los pedidos más antiguos que no caben en la lista; null si están todos. */
+  /** @type {string | null} */
+  let olderOrders = null;
+  let token = "";
+
+  // La copia lleva todos los pedidos: los que se ven aquí y, si hay más en el servidor, también los anteriores.
+  const backupButton = createBackupButton({
+    toast,
+    prepare: async (progress) => {
+      let all = orders;
+      if (olderOrders !== null) {
+        const everything = await fetchAllOrders(token, (loaded) => progress(`Leyendo pedidos: ${loaded}…`));
+        if (!everything.ok) {
+          return everything;
+        }
+        all = everything.orders;
+      }
+      const now = new Date();
+      return {
+        ok: true,
+        sheets: ordersWorkbook(all, now, STORE_NAME),
+        filename: ordersBackupName(now),
+        done: `Copia descargada: ${pluralize(all.length, "pedido", "pedidos")}. Guárdala en un lugar seguro: lleva el nombre con el que yapeó cada cliente.`,
+      };
+    },
+  });
+
   const body = el("div", { className: "complaints-admin" }, [el("p", { text: "Cargando pedidos…" })]);
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Pedidos", attrs: { id: "orders-title" } }),
     body,
     el("div", { className: "admin-confirm__actions" }, [
+      backupButton,
       el("button", { className: "button", text: "Cerrar", attrs: { type: "submit" } }),
     ]),
   ]);
@@ -197,12 +221,15 @@ async function openOrdersDialog(admin, toast, onCount) {
     body.replaceChildren(el("p", { text: "Para ver los pedidos, conecta primero GitHub con el botón «Publicar en la tienda». Se usa la misma clave." }));
     return;
   }
-  const token = config.token;
+  token = config.token;
   const result = await fetchOrders(token);
   if (!result.ok) {
     body.replaceChildren(el("p", { className: "field__error", text: result.message }));
     return;
   }
+  orders = result.orders;
+  olderOrders = result.next;
+  backupButton.hidden = orders.length === 0;
 
   /** @type {HTMLElement[]} */
   const notices = [];
@@ -220,8 +247,13 @@ async function openOrdersDialog(admin, toast, onCount) {
       : "¿Quieres que el stock se descuente solo con cada pedido pagado o entregado? Actívalo en «Datos de la tienda».",
   }));
 
-  /** @type {OrderView[]} */
-  let orders = result.orders;
+  if (olderOrders !== null) {
+    notices.push(el("p", {
+      className: "field__optional",
+      text: `Aquí se ven los ${orders.length} pedidos más recientes. Los anteriores siguen guardados: «Descargar copia en Excel» los trae todos.`,
+    }));
+  }
+
   /** Códigos de los pedidos cuyo stock ya está descontado. */
   /** @type {Set<string>} */
   let stockTaken = new Set();

@@ -193,14 +193,32 @@ export async function getOrder(db, reference) {
 }
 
 /**
- * Pedidos más recientes primero.
+ * Marca de página: el último pedido de la página anterior.
+ * @typedef {Object} OrderCursor
+ * @property {string} createdAt
+ * @property {string} reference
+ */
+
+/**
+ * Pedidos más recientes primero, por páginas.
+ *
+ * A igual instante se ordenan por código: así el orden es total y una página
+ * empieza exactamente donde terminó la anterior, sin saltarse ni repetir un
+ * pedido registrado en el mismo milisegundo que el último de ella.
  * @param {D1Database} db
  * @param {number} limit
+ * @param {OrderCursor | null} [before]  Solo los que van después de este pedido (más antiguos); null para la primera página.
  * @returns {Promise<StoredOrder[]>}
  */
-export async function listOrders(db, limit) {
+export async function listOrders(db, limit, before = null) {
   await ensureSchema(db);
-  const { results } = await db.prepare(`SELECT ${COLUMNS} FROM pedidos ORDER BY created_at DESC LIMIT ?`).bind(limit).all();
+  const order = "ORDER BY created_at DESC, reference DESC LIMIT ?";
+  const statement = before === null
+    ? db.prepare(`SELECT ${COLUMNS} FROM pedidos ${order}`).bind(limit)
+    : db
+      .prepare(`SELECT ${COLUMNS} FROM pedidos WHERE created_at < ? OR (created_at = ? AND reference < ?) ${order}`)
+      .bind(before.createdAt, before.createdAt, before.reference, limit);
+  const { results } = await statement.all();
   return results.map(rowToOrder);
 }
 

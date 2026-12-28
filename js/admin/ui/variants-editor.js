@@ -4,22 +4,25 @@
  * @file Editor de variantes (tipos, aromas, presentaciones, colores, tallas…).
  * Responsabilidad única: activar o desactivar variantes, elegir qué cambia entre
  * ellas, nombrarlas, darles su foto (subida ahí mismo o elegida entre las del
- * producto) y, si se quiere, un color de muestra.
+ * producto) y, si hace falta, un color de muestra, un precio propio o la marca
+ * de agotada.
  *
  * La foto de cada variante se guarda también entre las fotos del producto (al
  * final), así que la principal no cambia: la tarjeta de la tienda sigue
  * mostrando la foto principal, y al abrirla aparecen todas las variantes.
  */
 
+import { SINGLE_VARIANT_ID } from "../../data/commerce-rules.js";
 import { el, replaceChildren } from "../../lib/dom.js";
 import { VARIANT_KINDS, findVariantKind, variantExample } from "../../domain/variant-kinds.js";
 import { watchPhotoBackdrop } from "../../ui/components/photo-backdrop.js";
 import { displayUrl, thumbOf } from "../image-store.js";
+import { centsToInput, parseSoles } from "../money-input.js";
 import { slugify, uniqueSlug } from "../slug.js";
 
 /** @typedef {import("../../types.js").ProductVariant} ProductVariant */
 
-const SINGLE = Object.freeze({ id: "unica", label: "Única" });
+const SINGLE = Object.freeze({ id: SINGLE_VARIANT_ID, label: "Única" });
 
 /** Valor de la opción «Otro…» del desplegable: deja escribir un nombre propio. */
 const OTHER_KIND = "__otro__";
@@ -321,7 +324,49 @@ export function createVariantsEditor(options) {
       },
     });
 
-    return el("div", { className: "variant-row" }, [
+    // Precio propio: para una presentación que cuesta distinto (180 ml frente a 375 ml).
+    // Vacío, vale el precio del producto, con sus ofertas y su precio por mayor.
+    const priceInput = el("input", {
+      className: "input mono variant-row__price",
+      attrs: {
+        type: "text",
+        inputmode: "decimal",
+        value: row.price === undefined ? "" : centsToInput(row.price),
+        placeholder: "El del producto",
+        "aria-label": `Precio propio de ${rowName(variantName, index)}, en soles (opcional)`,
+      },
+      on: {
+        input: () => {
+          const cents = parseSoles(priceInput.value);
+          priceInput.toggleAttribute("aria-invalid", priceInput.value.trim() !== "" && (cents === null || cents === 0));
+          if (cents === null || cents === 0) {
+            delete row.price;
+          } else {
+            row.price = cents;
+          }
+          emit();
+        },
+      },
+    });
+
+    // Agotado: este tipo se terminó, pero el producto sigue a la venta con los demás.
+    const soldOutToggle = el("input", {
+      className: "checkbox",
+      attrs: { type: "checkbox", checked: row.soldOut === true },
+      on: {
+        change: () => {
+          if (soldOutToggle.checked) {
+            row.soldOut = true;
+          } else {
+            delete row.soldOut;
+          }
+          element.dataset.soldOut = String(soldOutToggle.checked);
+          emit();
+        },
+      },
+    });
+
+    const element = el("div", { className: "variant-row", dataset: { soldOut: String(row.soldOut === true) } }, [
       createPhotoButton(row, index),
       el("div", { className: "variant-row__main" }, [
         nameInput,
@@ -331,6 +376,16 @@ export function createVariantsEditor(options) {
             colorToggle,
             colorInput,
             el("span", { className: "variant-row__color-text", text: "Color" }),
+          ]),
+        ]),
+        el("div", { className: "variant-row__extras" }, [
+          el("label", { className: "variant-row__price-field", attrs: { title: "Solo si este cuesta distinto que el producto" } }, [
+            el("span", { text: "Precio propio S/" }),
+            priceInput,
+          ]),
+          el("label", { className: "variant-row__sold-out", attrs: { title: "No se podrá pedir, aunque el producto tenga unidades" } }, [
+            soldOutToggle,
+            el("span", { text: "Agotado" }),
           ]),
         ]),
       ]),
@@ -347,6 +402,7 @@ export function createVariantsEditor(options) {
         },
       }),
     ]);
+    return element;
   }
 
   function render() {
@@ -359,7 +415,8 @@ export function createVariantsEditor(options) {
       el("p", {
         className: "variants-editor__help",
         text: "Cada una con su nombre y su foto. En la tienda, la tarjeta muestra la foto principal del producto; "
-          + "al abrirla se ven todas las variantes con su foto y el cliente elige una.",
+          + "al abrirla se ven todas las variantes con su foto y el cliente marca cuántas unidades quiere de cada una. "
+          + "Si una cuesta distinto, ponle su precio propio; si se te acabó, márcala como agotada.",
       }),
       createKindField(),
       ...rows.map(createRow),

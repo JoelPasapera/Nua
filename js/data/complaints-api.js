@@ -56,25 +56,59 @@ export async function submitComplaint(payload) {
 }
 
 /**
- * @typedef {{ ok: true, complaints: ComplaintWithDue[], configured: boolean, mail: boolean } | { ok: false, message: string }} ListResult
+ * Una página de hojas. `next` es la marca para pedir la siguiente; null si no hay más.
+ * @typedef {{ ok: true, complaints: ComplaintWithDue[], next: number | null, configured: boolean, mail: boolean } | { ok: false, message: string }} ListResult
  */
 
 /**
- * Hojas registradas (panel).
+ * Páginas que se piden como mucho al leer todas las hojas: un tope para que
+ * una respuesta rara del servidor no deje al panel pidiendo páginas sin fin.
+ */
+const MAX_PAGES = 500;
+
+/**
+ * Hojas registradas (panel): las más recientes o, con `before`, la página que sigue.
  * @param {string} token  Clave de GitHub del panel.
+ * @param {number | null} [before]  El `next` de la página anterior.
  * @returns {Promise<ListResult>}
  */
-export async function fetchComplaints(token) {
+export async function fetchComplaints(token, before = null) {
+  const url = before === null ? "/api/reclamos" : `/api/reclamos?antes=${before}`;
   try {
-    const response = await fetch("/api/reclamos", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     if (!response.ok) {
       return { ok: false, message: (await readError(response)).message };
     }
-    const data = /** @type {{ complaints: ComplaintWithDue[], configured: boolean, mail: boolean }} */ (await response.json());
-    return { ok: true, complaints: data.complaints, configured: data.configured, mail: data.mail };
+    const data = /** @type {{ complaints: ComplaintWithDue[], next?: number | null, configured: boolean, mail: boolean }} */ (await response.json());
+    return { ok: true, complaints: data.complaints, next: data.next ?? null, configured: data.configured, mail: data.mail };
   } catch {
     return { ok: false, message: "No se pudo conectar con el servidor de reclamos." };
   }
+}
+
+/**
+ * Todas las hojas registradas, página a página (para la copia en Excel).
+ * @param {string} token
+ * @returns {Promise<{ ok: true, complaints: ComplaintWithDue[] } | { ok: false, message: string }>}
+ */
+export async function fetchAllComplaints(token) {
+  /** @type {ComplaintWithDue[]} */
+  const complaints = [];
+  /** @type {number | null} */
+  let before = null;
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const result = await fetchComplaints(token, before);
+    if (!result.ok) {
+      return result;
+    }
+    complaints.push(...result.complaints);
+    if (result.next === null) {
+      return { ok: true, complaints };
+    }
+    before = result.next;
+  }
+  return { ok: false, message: "Hay demasiadas hojas para leerlas de una vez. Inténtalo de nuevo o pide ayuda." };
 }
 
 /**

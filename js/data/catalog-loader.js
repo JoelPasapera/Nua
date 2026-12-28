@@ -15,7 +15,9 @@
  * descartaría al cargar.
  */
 
+import { readOwnPrice, readWholesale } from "../domain/line-price.js";
 import { effectivePrice, isValidDate } from "../domain/sale-window.js";
+import { SINGLE_VARIANT_ID } from "./commerce-rules.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").Category} Category */
@@ -32,7 +34,7 @@ import { effectivePrice, isValidDate } from "../domain/sale-window.js";
 const POPULAR_MAX = 12;
 
 /** Variante implícita de los productos sin opciones. */
-const SINGLE_VARIANT = Object.freeze({ id: "unica", label: "Única" });
+const SINGLE_VARIANT = Object.freeze({ id: SINGLE_VARIANT_ID, label: "Única" });
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -151,6 +153,14 @@ function parseVariants(raw) {
     if (typeof item.thumbnail === "string" && item.thumbnail.trim() !== "") {
       variant.thumbnail = item.thumbnail;
     }
+    // Precio propio (otra presentación) y «agotado» de esta variante: ambos opcionales.
+    const ownPrice = readOwnPrice(item.price);
+    if (ownPrice !== undefined) {
+      variant.price = ownPrice;
+    }
+    if (item.soldOut === true) {
+      variant.soldOut = true;
+    }
     return variant;
   });
 }
@@ -232,6 +242,20 @@ function parseProduct(raw, categoryIds, now) {
     product.saleEndsAt = effective.saleEndsAt;
   }
 
+  // Precio por mayor: solo los escalones que de verdad rebajan el precio normal del producto.
+  const wholesale = readWholesale(raw.wholesale, product.compareAt ?? product.price);
+  if (wholesale.length > 0) {
+    product.wholesale = wholesale;
+  }
+
+  // Destacado y oculto: dos marcas opcionales que pone el panel.
+  if (raw.featured === true) {
+    product.featured = true;
+  }
+  if (raw.hidden === true) {
+    product.hidden = true;
+  }
+
   return product;
 }
 
@@ -241,10 +265,11 @@ function parseProduct(raw, categoryIds, now) {
  * Descarga y valida el catálogo.
  * @param {string} url
  * @param {Promise<Response>} [underway]  La respuesta, si ya se pidió por adelantado (js/boot/early-data.js).
+ * @param {ParseOptions} [options]  Cómo leerlo; el panel pide aquí conservar los productos ocultos.
  * @returns {Promise<Catalog>}
  * @throws {Error} si no se puede descargar o la estructura general es inválida.
  */
-export async function loadCatalog(url, underway) {
+export async function loadCatalog(url, underway, options = {}) {
   const response = await (underway ?? fetch(url, { headers: { Accept: "application/json" } }));
   if (!response.ok) {
     throw new Error(`No se pudo cargar el catálogo (${response.status}).`);
@@ -252,7 +277,7 @@ export async function loadCatalog(url, underway) {
 
   /** @type {unknown} */
   const data = await response.json();
-  return parseCatalog(data);
+  return parseCatalog(data, options);
 }
 
 /**
@@ -260,6 +285,10 @@ export async function loadCatalog(url, underway) {
  * @property {Date} [now]  Momento para el que se calculan las ofertas vigentes (por defecto, ahora).
  * @property {(position: number, reason: string) => void} [onDiscard]
  *   Aviso por cada producto descartado (posición desde 1). Por defecto se escribe en la consola.
+ * @property {boolean} [includeHidden]
+ *   true: conserva los productos ocultos. Solo lo pide el panel, que es donde se editan; la tienda y
+ *   el servidor leen el catálogo sin ellos, así un producto oculto no tiene tarjeta, ni ficha, ni
+ *   página, ni sale en el buscador o en el mapa del sitio, ni se puede pedir.
  */
 
 /**
@@ -289,6 +318,10 @@ export function parseCatalog(data, options = {}) {
   data.products.forEach((raw, index) => {
     try {
       const product = parseProduct(raw, categoryIds, now);
+      // Un producto oculto no existe para la tienda: ni ocupa su enlace ni cuenta entre los más pedidos.
+      if (product.hidden === true && options.includeHidden !== true) {
+        return;
+      }
       if (seenSlugs.has(product.slug)) {
         throw new Error(`el slug "${product.slug}" está repetido`);
       }

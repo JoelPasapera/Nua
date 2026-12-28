@@ -13,6 +13,10 @@ import { onRequestPost } from "../functions/api/pago/crear.js";
 import { onRequestGet } from "../functions/api/pago/estado.js";
 import { cleanReturnUrl, readPaymentReturn } from "../js/domain/payment-return.js";
 import { readSmallJson } from "../server/http.js";
+import { parseCatalog } from "../js/data/catalog-loader.js";
+import { MAX_PER_LINE_CAP } from "../js/data/commerce-rules.js";
+import { isSoldOut, isVariantAvailable } from "../js/domain/availability.js";
+import { priceInOrder, tiersOf, unitsAtBasePrice } from "../js/domain/line-price.js";
 
 const CATALOG = {
   products: [
@@ -236,10 +240,43 @@ test("readPaymentReturn y cleanReturnUrl", () => {
   );
 });
 
-test("el catálogo real se puede cobrar", () => {
-  const catalog = JSON.parse(readFileSync(new URL("../data/catalogo.json", import.meta.url), "utf8"));
-  const first = catalog.products.find((/** @type {{ stock: number }} */ product) => product.stock > 0);
-  const variantId = Array.isArray(first.variants) && first.variants.length > 0 ? first.variants[0].id : "unica";
-  const order = priceOrder(catalog, [{ productId: first.id, variantId, qty: 1 }]);
-  assert.equal(order.totalCents, first.price);
+test("el catálogo real se puede cobrar: el servidor pide por cada producto lo mismo que enseña la tienda", (t) => {
+  // Esta es la única prueba que lee los datos de la tienda (data/catalogo.json), que cambian cada vez que
+  // se publica desde el panel. Por eso no da nada por sentado: vale con cualquier catálogo legítimo, tenga
+  // productos ocultos, tipos agotados, precios propios, ofertas vencidas o precio por mayor.
+  const raw = JSON.parse(readFileSync(new URL("../data/catalogo.json", import.meta.url), "utf8"));
+  const now = new Date();
+  // Lo que la tienda tiene a la vista hoy: lo oculto no existe para ella, y las ofertas vencidas ya no cuentan.
+  const { products } = parseCatalog(raw, { now, onDiscard: () => {} });
+
+  let checkedLines = 0;
+  for (const product of products) {
+    if (isSoldOut(product)) {
+      continue;
+    }
+    for (const variant of product.variants) {
+      if (!isVariantAvailable(product, variant)) {
+        continue;
+      }
+      // Una unidad, y si el producto tiene precio por mayor y stock para alcanzarlo, también su primer escalón.
+      const quantities = [1];
+      const firstTier = tiersOf(product)[0];
+      if (firstTier !== undefined && firstTier.minQty <= product.stock) {
+        quantities.push(firstTier.minQty);
+      }
+      for (const qty of quantities) {
+        const line = { productId: product.id, variantId: variant.id, qty };
+        const order = priceOrder(raw, [line], now, { maxPerLine: MAX_PER_LINE_CAP });
+        const shown = priceInOrder(product, variant, unitsAtBasePrice(product, [line]));
+        assert.equal(order.totalCents, shown * qty, `«${product.name}» (${variant.label}), ${qty} u.: el servidor cobraría otro precio que el de la tienda`);
+        assert.deepEqual(order.issues, []);
+        checkedLines += 1;
+      }
+    }
+  }
+
+  if (checkedLines === 0) {
+    // Un catálogo vacío, todo oculto o todo agotado es un estado normal de una tienda: no hay nada que cobrar.
+    t.skip("El catálogo no tiene ahora ningún producto que se pueda pedir.");
+  }
 });

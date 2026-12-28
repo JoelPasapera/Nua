@@ -8,6 +8,7 @@
  */
 
 import { thumbOf, zoomOf } from "./image-store.js";
+import { regularPriceOf, wholesaleIssue } from "../domain/line-price.js";
 import { isSaleActive } from "../domain/sale-window.js";
 
 /** @typedef {import("../types.js").Product} Product */
@@ -82,6 +83,15 @@ export function validateCatalog(products, categories) {
       if (variant.image !== undefined && !product.images.includes(variant.image)) {
         add(`La foto de «${variant.label}» ya no está entre las fotos del producto.`);
       }
+      if (variant.price !== undefined && (!Number.isInteger(variant.price) || variant.price <= 0)) {
+        add(`El precio propio de «${variant.label}» debe ser mayor que 0 (o déjalo vacío para usar el del producto).`);
+      }
+    }
+
+    // Precio por mayor: cada escalón pide más unidades que el anterior y cuesta menos.
+    const wholesaleProblem = wholesaleIssue(product.wholesale ?? [], regularPriceOf(product));
+    if (wholesaleProblem !== null) {
+      add(wholesaleProblem);
     }
   }
 
@@ -132,7 +142,7 @@ function serializeProduct(product, shareImage) {
   if (product.variants.length > 1) {
     out.variantName = product.variantName;
     out.variants = product.variants.map((variant) => {
-      /** @type {Record<string, string>} */
+      /** @type {Record<string, string | number | boolean>} */
       const v = { id: variant.id, label: variant.label.trim() };
       if (variant.color !== undefined) {
         v.color = variant.color;
@@ -141,8 +151,25 @@ function serializeProduct(product, shareImage) {
         v.image = variant.image;
         v.thumbnail = thumbOf(variant.image);
       }
+      // Precio propio y «agotado»: solo se escriben cuando existen, para no engordar el catálogo.
+      if (variant.price !== undefined) {
+        v.price = variant.price;
+      }
+      if (variant.soldOut === true) {
+        v.soldOut = true;
+      }
       return v;
     });
+  }
+  if (product.wholesale !== undefined && product.wholesale.length > 0) {
+    out.wholesale = product.wholesale.map((tier) => ({ minQty: tier.minQty, price: tier.price }));
+  }
+  // Destacado y oculto: solo se escriben cuando están puestos.
+  if (product.featured === true) {
+    out.featured = true;
+  }
+  if (product.hidden === true) {
+    out.hidden = true;
   }
   return out;
 }

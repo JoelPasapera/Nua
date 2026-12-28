@@ -9,8 +9,12 @@
  * Todo en céntimos enteros, como el resto de la tienda.
  */
 
+import { isSoldOut } from "../../domain/availability.js";
+import { readWholesale } from "../../domain/line-price.js";
+
 /** @typedef {import("../../types.js").Product} Product */
 /** @typedef {import("../../types.js").Category} Category */
+/** @typedef {import("../../types.js").PriceTier} PriceTier */
 
 /**
  * Redondeo del precio resultante:
@@ -41,6 +45,8 @@
  * @property {string} name
  * @property {PriceState} before
  * @property {PriceState} after
+ * @property {Record<string, number>} [variantPrices]  Al subir o bajar: nuevo precio propio de cada variante que lo tiene.
+ * @property {PriceTier[]} [wholesale]                 Al subir o bajar: nuevo precio por mayor.
  */
 
 /** Precio mínimo que se acepta tras un cambio: S/ 0.10. */
@@ -121,6 +127,18 @@ export function applyAction(state, action) {
 }
 
 /**
+ * Mueve un importe suelto (el precio propio de una variante, un escalón del
+ * precio por mayor) lo mismo que el precio del producto.
+ * @param {number} cents
+ * @param {Extract<BulkAction, { kind: "adjust" }>} action
+ * @returns {number}
+ */
+function adjustAmount(cents, action) {
+  const moved = action.mode === "percent" ? cents * (1 + action.value / 100) : cents + action.value;
+  return roundPrice(moved, action.rounding);
+}
+
+/**
  * ¿Pertenece el producto a la categoría elegida? "" = todas; un departamento incluye sus subcategorías.
  * @param {Product} product
  * @param {string} categoryId
@@ -160,7 +178,7 @@ export function planBulk(products, categories, scope, action) {
   /** @type {PriceChange[]} */
   const changes = [];
   for (const product of products) {
-    if (!inScope(product, scope.categoryId, categories) || (scope.onlyInStock && product.stock <= 0) || product.price <= 0) {
+    if (!inScope(product, scope.categoryId, categories) || (scope.onlyInStock && isSoldOut(product)) || product.price <= 0) {
       continue;
     }
     /** @type {PriceState} */
@@ -172,8 +190,35 @@ export function planBulk(products, categories, scope, action) {
       before.saleEndsAt = product.saleEndsAt;
     }
     const after = applyAction(before, action);
-    if (!samePrice(before, after)) {
-      changes.push({ id: product.id, name: product.name, before, after });
+    /** @type {PriceChange} */
+    const change = { id: product.id, name: product.name, before, after };
+    let extrasChanged = false;
+
+    // Subir o bajar mueve todos los precios del producto: también los precios propios de
+    // sus variantes y su precio por mayor. Las ofertas solo tocan el precio del producto.
+    if (action.kind === "adjust") {
+      /** @type {Record<string, number>} */
+      const variantPrices = {};
+      for (const variant of product.variants) {
+        if (variant.price !== undefined) {
+          variantPrices[variant.id] = adjustAmount(variant.price, action);
+          extrasChanged = extrasChanged || variantPrices[variant.id] !== variant.price;
+        }
+      }
+      if (Object.keys(variantPrices).length > 0) {
+        change.variantPrices = variantPrices;
+      }
+
+      if (product.wholesale !== undefined) {
+        const moved = product.wholesale.map((tier) => ({ minQty: tier.minQty, price: adjustAmount(tier.price, action) }));
+        // Tras el redondeo, un escalón puede dejar de rebajar: ese no se conserva.
+        change.wholesale = readWholesale(moved, regularPrice(after));
+        extrasChanged = extrasChanged || JSON.stringify(change.wholesale) !== JSON.stringify(product.wholesale);
+      }
+    }
+
+    if (!samePrice(before, after) || extrasChanged) {
+      changes.push(change);
     }
   }
   return changes;
@@ -186,13 +231,30 @@ export function planBulk(products, categories, scope, action) {
  * @returns {Product[]}
  */
 export function applyChanges(products, changes) {
-  const byId = new Map(changes.map((change) => [change.id, change.after]));
+  const byId = new Map(changes.map((change) => [change.id, change]));
   return products.map((product) => {
-    const after = byId.get(product.id);
-    if (after === undefined) {
+    const change = byId.get(product.id);
+    if (change === undefined) {
       return product;
     }
+    const after = change.after;
     const next = { ...product, price: after.price };
+
+    const { variantPrices } = change;
+    if (variantPrices !== undefined) {
+      next.variants = product.variants.map((variant) => {
+        const moved = variantPrices[variant.id];
+        return moved === undefined ? variant : { ...variant, price: moved };
+      });
+    }
+    if (change.wholesale !== undefined) {
+      if (change.wholesale.length > 0) {
+        next.wholesale = change.wholesale;
+      } else {
+        delete next.wholesale;
+      }
+    }
+
     delete next.compareAt;
     delete next.saleEndsAt;
     if (after.compareAt !== undefined) {

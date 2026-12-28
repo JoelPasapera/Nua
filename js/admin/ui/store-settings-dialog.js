@@ -4,13 +4,27 @@
  * @file «Datos de la tienda» en el panel.
  * Responsabilidad única: editar el número de WhatsApp que recibe los pedidos,
  * los datos de Yape (celular, titular y QR), lo que el cliente debe saber para
- * comprar (entregas, horario, pagos) y los datos legales del Libro de
- * Reclamaciones, validarlos y dejarlos en el estado del panel para que se
- * publiquen junto con el catálogo.
+ * comprar (entregas, horario, pagos), el texto de la portada y los datos
+ * legales del Libro de Reclamaciones, validarlos y dejarlos en el estado del
+ * panel para que se publiquen junto con el catálogo.
  */
 
 import { el, requireElement } from "../../lib/dom.js";
-import { PURCHASE_TEXT_MAX, formatPhone, normalizeGoogleVerification, normalizeSiteUrl, normalizeWhatsApp, normalizeYapeNumber, validateSettings } from "../../data/store-settings.js";
+import {
+  HOME_HEADING_MAX,
+  HOME_HIGHLIGHT_MAX,
+  HOME_LEAD_MAX,
+  HOME_SEO_TITLE_MAX,
+  PURCHASE_TEXT_MAX,
+  formatPhone,
+  normalizeGoogleVerification,
+  normalizeSiteUrl,
+  normalizeWhatsApp,
+  normalizeYapeNumber,
+  validateSettings,
+} from "../../data/store-settings.js";
+import { DEFAULT_MAX_PER_LINE, MAX_PER_LINE_CAP } from "../../data/commerce-rules.js";
+import { HOME_TITLE } from "../../domain/seo-text.js";
 import { formatLimaDateTime } from "../../domain/complaint.js";
 import { processImage } from "../image-processor.js";
 import { addPendingImage, displayUrl } from "../image-store.js";
@@ -95,6 +109,11 @@ function openSettingsDialog(admin, toast) {
   const pickupInput = purchaseInput("set-pickup", draft.purchase.pickup, "Gratis en nuestro punto de entrega, previa coordinación.");
   const hoursInput = purchaseInput("set-hours", draft.purchase.hours, "Lunes a sábado, de 9 a. m. a 7 p. m.");
   const paymentInput = purchaseInput("set-payment", draft.purchase.payment, "Yape, Plin, transferencia o efectivo contra entrega.");
+  // Máximo de unidades por línea: lo aplican la tienda y el servidor al cobrar.
+  const maxPerLineInput = el("input", {
+    className: "input",
+    attrs: { id: "set-max-per-line", type: "number", min: 1, max: MAX_PER_LINE_CAP, step: 1, inputmode: "numeric", value: String(draft.limits.maxPerLine) },
+  });
 
   /**
    * Campo de texto de los datos legales.
@@ -126,6 +145,47 @@ function openSettingsDialog(admin, toast) {
     className: "input",
     attrs: { id: "set-google-verification", type: "text", autocomplete: "off", spellcheck: "false", value: draft.site.googleVerification },
   });
+
+  /* ---- Portada: titular, frase subrayada, presentación y título para Google ---- */
+  const homeHeadingInput = el("input", {
+    className: "input",
+    attrs: { id: "set-home-heading", type: "text", autocomplete: "off", maxlength: String(HOME_HEADING_MAX), value: draft.home.heading },
+  });
+  const homeHighlightInput = el("input", {
+    className: "input",
+    attrs: { id: "set-home-highlight", type: "text", autocomplete: "off", maxlength: String(HOME_HIGHLIGHT_MAX), value: draft.home.highlight },
+  });
+  const homeLeadInput = el("textarea", {
+    className: "input textarea",
+    attrs: { id: "set-home-lead", rows: 3, maxlength: HOME_LEAD_MAX },
+  });
+  homeLeadInput.value = draft.home.lead;
+  const homeTitleInput = el("input", {
+    className: "input",
+    attrs: { id: "set-home-title", type: "text", autocomplete: "off", maxlength: String(HOME_SEO_TITLE_MAX), placeholder: HOME_TITLE, value: draft.home.seoTitle },
+  });
+  // Vista previa del titular: enseña qué parte queda subrayada.
+  const homePreviewHeading = el("span", {});
+  const homePreviewMark = el("span", { className: "settings-home__mark" });
+  const homePreview = el("p", { className: "settings-home__preview", attrs: { "aria-live": "polite" } }, [homePreviewHeading, " ", homePreviewMark]);
+
+  /**
+   * Una línea limpia: sin espacios de sobra ni saltos, recortada a su largo máximo.
+   * @param {string} value
+   * @param {number} max
+   * @returns {string}
+   */
+  function cleanLine(value, max) {
+    const singleSpaced = value.trim().replace(/\s+/g, " ");
+    return singleSpaced.slice(0, max).trim();
+  }
+
+  function renderHomePreview() {
+    homePreviewHeading.textContent = cleanLine(homeHeadingInput.value, HOME_HEADING_MAX);
+    homePreviewMark.textContent = cleanLine(homeHighlightInput.value, HOME_HIGHLIGHT_MAX);
+  }
+  homeHeadingInput.addEventListener("input", renderHomePreview);
+  homeHighlightInput.addEventListener("input", renderHomePreview);
 
   function renderQr() {
     qrPreview.replaceChildren(draft.yape.qr === null
@@ -210,6 +270,23 @@ function openSettingsDialog(admin, toast) {
     field("set-pickup", "Recojo", pickupInput, "Solo si el cliente puede pasar a recoger."),
     field("set-hours", "Horario de atención", hoursInput, "Cuándo respondes los pedidos por WhatsApp."),
     field("set-payment", "Formas de pago", paymentInput, "Todas las que aceptas, además de Yape."),
+    field(
+      "set-max-per-line",
+      "Máximo de unidades por producto",
+      maxPerLineInput,
+      `Cuántas unidades de un mismo producto (o de un mismo tipo) admite un pedido, aunque tengas más stock. De fábrica son ${DEFAULT_MAX_PER_LINE}; súbelo si vendes por mayor.`,
+    ),
+
+    el("h3", { className: "settings__group", text: "Portada" }),
+    el("p", { className: "field__optional", text: "Lo primero que lee quien entra a la tienda: el titular grande y el texto que lo acompaña. Cuéntalo con tus palabras y con lo que de verdad vendes." }),
+    field("set-home-heading", "Titular", homeHeadingInput, "El comienzo de la frase grande de la portada."),
+    field("set-home-highlight", "Final del titular, subrayado", homeHighlightInput, "Opcional. Va a continuación, en color y subrayado a mano. Si lo dejas vacío, el titular va solo."),
+    el("div", { className: "field" }, [
+      el("span", { className: "field__label", text: "Así se lee" }),
+      homePreview,
+    ]),
+    field("set-home-lead", "Presentación", homeLeadInput, "Qué vendes y cómo se pide, en una o dos frases. Es también lo que muestran Google y WhatsApp al compartir la tienda."),
+    field("set-home-title", "Título en Google y en la pestaña", homeTitleInput, "Opcional; unos 55 caracteres. Vacío, se usa el que ves en gris."),
 
     el("h3", { className: "settings__group", text: "Datos del negocio" }),
     el("p", { className: "field__optional" }, [
@@ -274,9 +351,17 @@ function openSettingsDialog(admin, toast) {
       address: addressInput.value.trim().replace(/\s+/g, " "),
       email: emailInput.value.trim().toLowerCase(),
     };
+    // Un valor vacío o con decimales no es un entero: la validación lo rechaza con su mensaje.
+    draft.limits = { maxPerLine: Number(maxPerLineInput.value) };
     draft.quote = {
       validityDays: Number(validityInput.value),
       terms: termsInput.value.replace(/\r\n?/g, "\n").trim(),
+    };
+    draft.home = {
+      heading: cleanLine(homeHeadingInput.value, HOME_HEADING_MAX),
+      highlight: cleanLine(homeHighlightInput.value, HOME_HIGHLIGHT_MAX),
+      lead: cleanLine(homeLeadInput.value, HOME_LEAD_MAX),
+      seoTitle: cleanLine(homeTitleInput.value, HOME_SEO_TITLE_MAX),
     };
     const typedUrl = siteUrlInput.value.trim();
     const typedCode = googleInput.value.trim();
@@ -302,6 +387,7 @@ function openSettingsDialog(admin, toast) {
   dialog.addEventListener("close", () => dialog.remove());
 
   renderQr();
+  renderHomePreview();
   document.body.appendChild(dialog);
   dialog.showModal();
 }

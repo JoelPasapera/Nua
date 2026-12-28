@@ -7,7 +7,9 @@
  * previa de lo que cambia, y aplicarlo con opción de deshacer.
  */
 
+import { limaDate } from "../../domain/lima-date.js";
 import { el, requireElement } from "../../lib/dom.js";
+import { downloadBlob } from "../../lib/download.js";
 import { pluralize, soles } from "../../lib/format.js";
 import { readXlsx } from "../import/xlsx-reader.js";
 import { parseCsv } from "../import/csv-reader.js";
@@ -23,19 +25,6 @@ import { FIELDS, FIELD_LABELS, applyImport, detectColumns, findHeaderRow, planIm
 /** Archivos más grandes que esto no parecen una lista de precios. */
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const PREVIEW_LIMIT = 30;
-
-/**
- * @param {Blob} blob
- * @param {string} filename
- */
-function download(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const link = el("a", { attrs: { href: url, download: filename } });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
 
 /**
  * Lee el archivo como tabla, según su extensión.
@@ -69,7 +58,7 @@ function openImportDialog(admin, toast) {
   exportButton.addEventListener("click", () => {
     const current = admin.store.getState();
     void writeXlsx(catalogRows(current.products, current.categories), { sheetName: "Productos", widths: SHEET_WIDTHS, moneyColumns: MONEY_COLUMNS })
-      .then((blob) => download(blob, `catalogo-nua-${new Date().toISOString().slice(0, 10)}.xlsx`));
+      .then((blob) => downloadBlob(blob, `catalogo-nua-${limaDate()}.xlsx`));
   });
 
   /* ---- Subir ---- */

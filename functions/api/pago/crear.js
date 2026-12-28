@@ -14,6 +14,7 @@ import { OrderError, buildPreference, newOrderReference, priceOrder, readRequest
 import { createPreference } from "../../../server/mercadopago.js";
 import { fail, json, readSmallJson } from "../../../server/http.js";
 import { MAX_BODY_BYTES, chooseCheckoutReference, openCheckoutOrder, withinOrderLimit } from "../../../server/orders/order-api.js";
+import { loadMaxPerLine } from "../../../server/site-assets.js";
 
 /**
  * Huella del contenido de una preferencia, para la clave de idempotencia:
@@ -55,12 +56,16 @@ export async function onRequestPost(context) {
       return fail("Demasiados intentos seguidos. Inténtalo más tarde.", 429);
     }
     const lines = readRequestedLines(body);
-    // El catálogo se lee del propio sitio publicado: es la única fuente de precios.
-    const catalogResponse = await env.ASSETS.fetch(new URL("/data/catalogo.json", origin));
+    // El catálogo se lee del propio sitio publicado: es la única fuente de precios. Con él se pide
+    // el máximo de unidades por línea que fija la tienda, para aceptar lo mismo que ella deja armar.
+    const [catalogResponse, maxPerLine] = await Promise.all([
+      env.ASSETS.fetch(new URL("/data/catalogo.json", origin)),
+      loadMaxPerLine(env, origin),
+    ]);
     if (!catalogResponse.ok) {
       return fail("No se pudo leer el catálogo. Inténtalo en un momento.", 502);
     }
-    const order = priceOrder(await catalogResponse.json(), lines);
+    const order = priceOrder(await catalogResponse.json(), lines, new Date(), { maxPerLine });
     // El mismo código que la lista del cliente, si puede ser (ver chooseCheckoutReference).
     const proposed = typeof body === "object" && body !== null ? /** @type {Record<string, unknown>} */ (body).reference : undefined;
     // Sin base no se sabe si el código propuesto ya es de un pedido cerrado: se cobra con uno nuevo, que nunca choca.

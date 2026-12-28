@@ -1,0 +1,278 @@
+{
+  "version": 2,
+  "currency": "PEN",
+  "categories": [
+    {
+      "id": "bano",
+      "name": "Baño"
+    },
+    {
+      "id": "jabones",
+      "name": "Jabones",
+      "parent": "bano"
+    },
+    {
+      "id": "toallas",
+      "name": "Toallas",
+      "parent": "bano"
+    },
+    {
+      "id": "cabello",
+      "name": "Cabello"
+    },
+    {
+      "id": "peines",
+      "name": "Peines",
+      "parent": "cabello"
+    },
+    {
+      "id": "shampoo",
+      "name": "Shampoo",
+      "parent": "cabello"
+    },
+    {
+      "id": "acondicionador",
+      "name": "Acondicionador",
+      "parent": "cabello"
+    }
+  ],
+  "products": [
+    {
+      "id": "m001",
+      "slug": "jabon-de-muestra",
+      "name": "Jabón de muestra",
+      "brand": "Muestra",
+      "category": "jabones",
+      "price": 2000,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 30,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Jabón de muestra: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/jabon-de-muestra/foto-min.webp",
+      "images": [
+        "assets/productos/jabon-de-muestra/foto.webp"
+      ],
+      "variantName": "Aroma",
+      "variants": [
+        {
+          "id": "coco",
+          "label": "Coco",
+          "image": "assets/productos/jabon-de-muestra/coco.webp",
+          "thumbnail": "assets/productos/jabon-de-muestra/coco-min.webp"
+        },
+        {
+          "id": "menta",
+          "label": "Menta",
+          "image": "assets/productos/jabon-de-muestra/menta.webp",
+          "thumbnail": "assets/productos/jabon-de-muestra/menta-min.webp"
+        },
+        {
+          "id": "rosa",
+          "label": "Rosa",
+          "soldOut": true
+        }
+      ],
+      "wholesale": [
+        {
+          "minQty": 6,
+          "price": 1800
+        },
+        {
+          "minQty": 12,
+          "price": 1600
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "m002",
+      "slug": "peine-de-muestra",
+      "name": "Peine de muestra",
+      "brand": "Muestra",
+      "category": "peines",
+      "price": 590,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 5,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Peine de muestra: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/peine-de-muestra/foto-min.webp",
+      "images": [
+        "assets/productos/peine-de-muestra/foto.webp"
+      ]
+    },
+    {
+      "id": "m003",
+      "slug": "toalla-de-muestra",
+      "name": "Toalla de muestra",
+      "brand": "Muestra",
+      "category": "toallas",
+      "price": 2490,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 40,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Toalla de muestra: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/toalla-de-muestra/foto-min.webp",
+      "images": [
+        "assets/productos/toalla-de-muestra/foto.webp"
+      ],
+      "compareAt": 2990
+    },
+    {
+      "id": "m004",
+      "slug": "shampoo-de-muestra",
+      "name": "Shampoo de muestra",
+      "brand": "Muestra",
+      "category": "shampoo",
+      "price": 1700,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 20,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Shampoo de muestra: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/shampoo-de-muestra/foto-min.webp",
+      "images": [
+        "assets/productos/shampoo-de-muestra/foto.webp"
+      ],
+      "variantName": "Tipo",
+      "variants": [
+        {
+          "id": "clasico",
+          "label": "Clásico"
+        },
+        {
+          "id": "viaje",
+          "label": "De viaje",
+          "price": 1000
+        }
+      ]
+    },
+    {
+      "id": "m005",
+      "slug": "esponja-de-muestra",
+      "name": "Esponja de muestra",
+      "brand": "Muestra",
+      "category": "toallas",
+      "price": 990,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 0,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Esponja de muestra: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/esponja-de-muestra/foto-min.webp",
+      "images": [
+        "assets/productos/esponja-de-muestra/foto.webp"
+      ]
+    },
+    {
+      "id": "m006",
+      "slug": "producto-oculto",
+      "name": "Producto oculto",
+      "brand": "Muestra",
+      "category": "jabones",
+      "price": 1500,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 10,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Producto oculto: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/producto-oculto/foto-min.webp",
+      "images": [
+        "assets/productos/producto-oculto/foto.webp"
+      ],
+      "hidden": true
+    },
+    {
+      "id": "m007",
+      "slug": "rizos-acondicionador",
+      "name": "Rizos Acondicionador",
+      "brand": "Rizos",
+      "category": "acondicionador",
+      "price": 1300,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 15,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Rizos Acondicionador: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/rizos-acondicionador/foto-min.webp",
+      "images": [
+        "assets/productos/rizos-acondicionador/foto.webp"
+      ]
+    },
+    {
+      "id": "m008",
+      "slug": "rizos-shampoo",
+      "name": "Rizos Shampoo",
+      "brand": "Rizos",
+      "category": "shampoo",
+      "price": 1200,
+      "rating": 0,
+      "reviews": 0,
+      "stock": 15,
+      "createdAt": "2026-01-15",
+      "tags": [],
+      "description": "Rizos Shampoo: producto de muestra para las pruebas de navegador.",
+      "specs": [
+        [
+          "Contenido",
+          "1 unidad"
+        ]
+      ],
+      "thumbnail": "assets/productos/rizos-shampoo/foto-min.webp",
+      "images": [
+        "assets/productos/rizos-shampoo/foto.webp"
+      ]
+    }
+  ]
+}

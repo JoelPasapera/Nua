@@ -123,17 +123,19 @@ export async function countRecent(db, clientKey, since) {
 }
 
 /**
- * Hojas más recientes primero.
+ * Hojas más recientes primero, por páginas.
  * @param {D1Database} db
  * @param {number} limit
+ * @param {number | null} [beforeId]  Solo las anteriores a la hoja con este id; null para la primera página.
  * @returns {Promise<Complaint[]>}
  */
-export async function listComplaints(db, limit) {
+export async function listComplaints(db, limit, beforeId = null) {
   await ensureSchema(db);
-  const { results } = await db
-    .prepare("SELECT id, created_at, data, response, responded_at FROM hojas ORDER BY id DESC LIMIT ?")
-    .bind(limit)
-    .all();
+  const columns = "SELECT id, created_at, data, response, responded_at FROM hojas";
+  const statement = beforeId === null
+    ? db.prepare(`${columns} ORDER BY id DESC LIMIT ?`).bind(limit)
+    : db.prepare(`${columns} WHERE id < ? ORDER BY id DESC LIMIT ?`).bind(beforeId, limit);
+  const { results } = await statement.all();
   return results.map((row) => rowToComplaint(/** @type {ComplaintRow} */ (/** @type {unknown} */ (row))));
 }
 

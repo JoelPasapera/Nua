@@ -219,6 +219,13 @@
     font-size: 0.85em;
   }
 
+  /* «Desde», cuando las variantes cuestan distinto: acompaña al precio sin competir con él. */
+  .price__from {
+    color: var(--color-text-muted);
+    font-family: var(--font-body, inherit);
+    font-size: 0.85em;
+  }
+
   .price--l .price__current {
     font-size: var(--step-3);
   }

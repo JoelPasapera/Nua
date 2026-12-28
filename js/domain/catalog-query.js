@@ -7,6 +7,8 @@
  */
 
 import { PAGE_SIZE } from "../data/commerce-rules.js";
+import { isSoldOut } from "./availability.js";
+import { isOnSale, shownPrice } from "./line-price.js";
 
 /** @typedef {import("../types.js").Product} Product */
 /** @typedef {import("../types.js").CatalogQuery} CatalogQuery */
@@ -35,6 +37,13 @@ const SALE_BONUS = 1.5;
 
 /** Penalización que manda lo agotado al final en la relevancia. */
 const SOLD_OUT_PENALTY = 1000;
+
+/**
+ * Lo que suma un producto destacado cuando no se busca nada: más que cualquier
+ * popularidad, para que vaya delante; menos que la penalización de lo agotado,
+ * para que un destacado sin unidades no encabece la lista.
+ */
+const FEATURED_BONUS = 100;
 
 /** @type {ReadonlySet<string>} */
 export const SORT_KEYS = new Set(["relevance", "price-asc", "price-desc", "rating", "newest", "name"]);
@@ -81,19 +90,21 @@ function passesFilters(product, query, context, skip) {
   if (skip.brands !== true && query.brands.length > 0 && !query.brands.includes(product.brand)) {
     return false;
   }
-  if (query.priceMin !== null && product.price < query.priceMin) {
+  // El precio de un producto, para filtrar y ordenar, es el más bajo al que se puede comprar.
+  const price = shownPrice(product).cents;
+  if (query.priceMin !== null && price < query.priceMin) {
     return false;
   }
-  if (query.priceMax !== null && product.price > query.priceMax) {
+  if (query.priceMax !== null && price > query.priceMax) {
     return false;
   }
   if (product.rating < query.minRating) {
     return false;
   }
-  if (query.inStock && product.stock <= 0) {
+  if (query.inStock && isSoldOut(product)) {
     return false;
   }
-  if (query.onSale && product.compareAt === undefined) {
+  if (query.onSale && !isOnSale(product)) {
     return false;
   }
   if (query.favoritesOnly && !favorites.has(product.id)) {
@@ -112,9 +123,9 @@ function passesFilters(product, query, context, skip) {
 function comparatorFor(sort, scores) {
   switch (sort) {
     case "price-asc":
-      return (a, b) => a.price - b.price;
+      return (a, b) => shownPrice(a).cents - shownPrice(b).cents;
     case "price-desc":
-      return (a, b) => b.price - a.price;
+      return (a, b) => shownPrice(b).cents - shownPrice(a).cents;
     case "rating":
       return (a, b) => b.rating - a.rating || b.reviews - a.reviews;
     case "newest":
@@ -135,14 +146,24 @@ function comparatorFor(sort, scores) {
 function relevanceOf(product, scores) {
   const popularity = product.rating * Math.log10(product.reviews + 10);
   // Lo agotado nunca encabeza; las rebajas suben un poco.
-  const stockPenalty = product.stock <= 0 ? SOLD_OUT_PENALTY : 0;
-  const saleBonus = product.compareAt === undefined ? 0 : SALE_BONUS;
+  const stockPenalty = isSoldOut(product) ? SOLD_OUT_PENALTY : 0;
+  const saleBonus = isOnSale(product) ? SALE_BONUS : 0;
 
   if (scores === null) {
-    return popularity + saleBonus - stockPenalty;
+    const featuredBonus = product.featured === true ? FEATURED_BONUS : 0;
+    return popularity + saleBonus + featuredBonus - stockPenalty;
   }
-  // La búsqueda manda; la popularidad solo desempata.
+  // La búsqueda manda; la popularidad solo desempata (y lo destacado no adelanta a lo que se busca).
   return (scores.get(product.id) ?? 0) * 100 + popularity + saleBonus - stockPenalty;
+}
+
+/**
+ * ¿Va este producto en cabeza de la lista por estar destacado? Solo si se puede pedir.
+ * @param {Product} product
+ * @returns {boolean}
+ */
+function leadsTheList(product) {
+  return product.featured === true && !isSoldOut(product);
 }
 
 /**
@@ -162,7 +183,7 @@ function interleaveByDepartment(sorted, departmentOf, departmentOrder) {
   const soldOut = [];
 
   for (const product of sorted) {
-    if (product.stock <= 0) {
+    if (isSoldOut(product)) {
       soldOut.push(product);
       continue;
     }
@@ -246,8 +267,17 @@ export function runQuery(query, context) {
   // alterna departamentos para que la primera página muestre de todo.
   matches.sort(comparatorFor(query.sort, scores));
   const isStorefront = query.sort === "relevance" && scores === null && query.category === "";
+  // En el escaparate, los destacados van primero y fuera del reparto por departamentos:
+  // el dueño los eligió para abrir la tienda, vengan del departamento que vengan.
   const ordered = isStorefront
-    ? interleaveByDepartment(matches, repository.departmentOf, repository.departments.map((department) => department.id))
+    ? [
+      ...matches.filter(leadsTheList),
+      ...interleaveByDepartment(
+        matches.filter((product) => !leadsTheList(product)),
+        repository.departmentOf,
+        repository.departments.map((department) => department.id),
+      ),
+    ]
     : matches;
 
   // 4. Paginación, con la página ajustada al rango válido.

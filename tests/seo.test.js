@@ -191,6 +191,14 @@ test("las piezas compartidas dicen lo mismo en el navegador y en el servidor", (
   assert.deepEqual(cardBadges(makeProduct({ id: "a", stock: 3 })), [{ tone: "warning", text: "Quedan 3" }]);
   assert.deepEqual(cardBadges(makeProduct({ id: "a", stock: 0, price: 999, compareAt: 1000 })), [{ tone: "sale", text: "Rebaja" }, { tone: "muted", text: "Agotado" }]);
   assert.equal(variantSummary(makeProduct({ id: "a" })), null);
+  // Pocas variantes se nombran; muchas se cuentan, con el nombre que les da el negocio.
+  const few = makeProduct({ id: "a", variantName: "Tipo", variants: ["A", "B", "C", "D"].map((label) => ({ id: label, label })) });
+  assert.deepEqual(variantSummary(few), { kind: "text", text: "Tipo: A, B, C, D" });
+  const many = makeProduct({ id: "a", variantName: "Presentación", variants: ["A", "B", "C", "D", "E"].map((label) => ({ id: label, label })) });
+  assert.deepEqual(variantSummary(many), { kind: "text", text: "5 presentaciones" });
+  // Si las variantes cuestan distinto, la tarjeta anuncia el precio más bajo con «Desde».
+  const priced = makeProduct({ id: "a", price: 1700, variants: [{ id: "g", label: "375 ml" }, { id: "c", label: "180 ml", price: 1000 }] });
+  assert.match(productCardHtml(priced, { categoryName: "Cocina", photoLoading: "lazy" }), /<p class="price price--s"><span class="price__from">Desde <\/span><span class="price__current">S\/\s10\.00<\/span><\/p>/);
   const colors = variantSummary(makeProduct({ id: "a", variants: [{ id: "r", label: "Rojo", color: "#ff0000" }, { id: "v", label: "Verde", color: "#00ff00" }] }));
   assert.deepEqual(colors, { kind: "dots", label: "2 colores: Rojo, Verde", dots: [{ title: "Rojo", color: "#ff0000" }, { title: "Verde", color: "#00ff00" }] });
   // Los puntos de color llegan del servidor sin color (es estilo); el navegador se lo pone.
@@ -321,7 +329,7 @@ test("textos de categoría en buen español", () => {
 
 test("escapeHtml y shareDescription", () => {
   assert.equal(escapeHtml(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
-  assert.equal(shareDescription(/** @type {any} */ (CATALOG.products[0])), "S/ 15.90 (antes S/ 18.90, −16 %) · Exfolia suave.");
+  assert.equal(shareDescription(VIEW.products[0]), "S/ 15.90 (antes S/ 18.90, −16 %) · Exfolia suave.");
 });
 
 test("la CSP de las funciones es la misma que la de _headers", () => {

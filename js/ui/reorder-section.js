@@ -48,7 +48,7 @@ export function initReorderSection(ctx, openCart) {
   ctx.store.select(
     (state) => ({ pastOrders: state.pastOrders, cart: state.cart }),
     ({ pastOrders, cart }) => {
-      const offer = latestReorderOffer(pastOrders, ctx.repository);
+      const offer = latestReorderOffer(pastOrders, ctx.repository, ctx.settings.limits.maxPerLine);
       const worthOffering = offer !== null && !alreadyInList(cart, offer.lines);
       section.hidden = !worthOffering;
       if (offer === null || !worthOffering) {

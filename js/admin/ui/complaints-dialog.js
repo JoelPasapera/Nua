@@ -5,17 +5,21 @@
  * Responsabilidad única: mostrar las hojas del Libro de Reclamaciones con su
  * plazo legal (15 días hábiles), y guardar y enviar la respuesta a cada una.
  * Usa la misma clave de GitHub con la que se publica: el servidor comprueba
- * con GitHub que quien la envía puede escribir en el repositorio.
+ * con GitHub que quien la envía puede escribir en el repositorio. Desde aquí
+ * se descarga también la copia del Libro en Excel (js/admin/backup/complaint-sheets.js).
  */
 
 import { el, requireElement } from "../../lib/dom.js";
 import { readGitHubConfig } from "../github/github-config.js";
-import { fetchComplaints, respondToComplaint } from "../../data/complaints-api.js";
+import { fetchAllComplaints, fetchComplaints, respondToComplaint } from "../../data/complaints-api.js";
 import { missingLegalData } from "../../data/store-settings.js";
 import { businessDaysUntil, limaDate } from "../../domain/business-days.js";
 import { complaintText, formatDate, formatLimaDateTime } from "../../domain/complaint.js";
 import { STORE_NAME } from "../../domain/seo-text.js";
+import { pluralize } from "../../lib/format.js";
 import { createComplaintSheet } from "../../complaints/complaint-sheet.js";
+import { complaintsBackupName, complaintsWorkbook } from "../backup/complaint-sheets.js";
+import { createBackupButton } from "./backup-button.js";
 
 /** @typedef {import("../admin-state.js").AdminStore} AdminStore */
 /** @typedef {import("../../ui/toast.js").Toaster} Toaster */
@@ -146,11 +150,42 @@ function complaintItem(complaint, admin, toast, token, onUpdated) {
  * @returns {Promise<void>}
  */
 async function openComplaintsDialog(admin, toast, onCount) {
+  /** Las hojas que se ven en el diálogo: las más recientes. */
+  /** @type {ComplaintWithDue[]} */
+  let complaints = [];
+  /** Marca para pedir las hojas más antiguas que no caben en la lista; null si están todas. */
+  /** @type {number | null} */
+  let olderComplaints = null;
+  let token = "";
+
+  // La copia lleva todas las hojas: las que se ven aquí y, si hay más en el servidor, también las anteriores.
+  const backupButton = createBackupButton({
+    toast,
+    prepare: async () => {
+      let all = complaints;
+      if (olderComplaints !== null) {
+        const everything = await fetchAllComplaints(token);
+        if (!everything.ok) {
+          return everything;
+        }
+        all = everything.complaints;
+      }
+      const now = new Date();
+      return {
+        ok: true,
+        sheets: complaintsWorkbook(all, now, STORE_NAME),
+        filename: complaintsBackupName(now),
+        done: `Copia descargada: ${pluralize(all.length, "hoja", "hojas")}. Guárdala en un lugar seguro y no la compartas: lleva datos personales de tus clientes.`,
+      };
+    },
+  });
+
   const body = el("div", { className: "complaints-admin" }, [el("p", { text: "Cargando reclamos…" })]);
   const form = el("form", { className: "admin-confirm__body", attrs: { method: "dialog" } }, [
     el("h2", { className: "admin-confirm__title", text: "Libro de Reclamaciones", attrs: { id: "complaints-title" } }),
     body,
     el("div", { className: "admin-confirm__actions" }, [
+      backupButton,
       el("a", { className: "button button--ghost", text: "Ver la página pública", attrs: { href: "libro-de-reclamaciones", target: "_blank", rel: "noopener" } }),
       el("button", { className: "button", text: "Cerrar", attrs: { type: "submit" } }),
     ]),
@@ -173,12 +208,15 @@ async function openComplaintsDialog(admin, toast, onCount) {
     return;
   }
 
-  const token = config.token;
+  token = config.token;
   const result = await fetchComplaints(token);
   if (!result.ok) {
     body.replaceChildren(...notices, el("p", { className: "field__error", text: result.message }));
     return;
   }
+  complaints = result.complaints;
+  olderComplaints = result.next;
+  backupButton.hidden = complaints.length === 0;
   if (!result.configured) {
     notices.push(el("p", { className: "complaints-admin__notice", text: "El Libro de Reclamaciones aún no tiene base de datos en Cloudflare, así que la página pública no puede registrar hojas. Sigue los pasos de «Libro de Reclamaciones» en docs/GUIA-DEL-PANEL.md." }));
   }
@@ -186,8 +224,13 @@ async function openComplaintsDialog(admin, toast, onCount) {
     notices.push(el("p", { className: "complaints-admin__notice", text: "El envío de correos no está configurado: el cliente no recibe su copia por correo (sí puede imprimirla) y tú no recibes avisos. Configura SMTP_USER y SMTP_PASS en Cloudflare." }));
   }
 
-  /** @type {ComplaintWithDue[]} */
-  let complaints = result.complaints;
+  if (olderComplaints !== null) {
+    notices.push(el("p", {
+      className: "field__optional",
+      text: `Aquí se ven las ${complaints.length} hojas más recientes. Las anteriores siguen guardadas: «Descargar copia en Excel» las trae todas.`,
+    }));
+  }
+
   const list = el("div", { className: "complaints-admin__list" });
   const summary = el("p", { className: "complaints-admin__summary mono" });
 

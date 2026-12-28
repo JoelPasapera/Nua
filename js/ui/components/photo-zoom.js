@@ -68,6 +68,7 @@ const withoutLargerVersion = new Set();
  * @property {readonly string[]} images            Fotos del producto, en su versión de la ficha.
  * @property {number} index                        Cuál se abre primero.
  * @property {string} productName
+ * @property {readonly string[]} [captions]        Rótulo de cada foto, en el mismo orden (el nombre de cada tipo, por ejemplo).
  * @property {(index: number) => void} [onClose]   Recibe la foto que se estaba viendo al cerrar.
  */
 
@@ -216,9 +217,17 @@ export function openPhotoZoom(options) {
     current = (index + total) % total;
     view = FITTED;
     const source = images[current];
-    image.alt = total > 1 ? `${productName}, foto ${current + 1} de ${total}` : productName;
+    const caption = options.captions?.[current] ?? "";
+    const position = total > 1 ? `${current + 1} / ${total}` : "";
+
+    if (caption !== "") {
+      // Con rótulo, la foto se nombra por él: «Head & Shoulders, Hidratación».
+      image.alt = `${productName}, ${caption}`;
+    } else {
+      image.alt = total > 1 ? `${productName}, foto ${current + 1} de ${total}` : productName;
+    }
     image.src = source;
-    counter.textContent = total > 1 ? `${current + 1} / ${total}` : "";
+    counter.textContent = [caption, position].filter((part) => part !== "").join(" · ");
     render(false);
     loadLarger(source);
   }

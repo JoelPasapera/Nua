@@ -13,6 +13,8 @@
 import { ensureStoreFonts, wrapText } from "./canvas-text.js";
 import { loadBitmap, loadSvg } from "./image-loader.js";
 import { drawProductPhoto } from "./photo-draw.js";
+import { isSoldOut } from "../../domain/availability.js";
+import { shownPrice } from "../../domain/line-price.js";
 import { formatSaleEnd } from "../../domain/sale-window.js";
 import { soles } from "../../lib/format.js";
 
@@ -111,25 +113,34 @@ export async function renderShareCard(product) {
   }
 
   y += 50;
+  // El precio anunciado: el más bajo de sus variantes, con «Desde» delante si las hay más caras.
+  const shown = shownPrice(product);
+  let priceLeft = left;
+  if (shown.isFrom) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = '700 36px system-ui, sans-serif';
+    ctx.fillText("Desde", left, y);
+    priceLeft = left + ctx.measureText("Desde ").width + 8;
+  }
   ctx.fillStyle = COLORS.accent;
   ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
-  ctx.fillText(soles(product.price), left, y);
+  ctx.fillText(soles(shown.cents), priceLeft, y);
 
   y += 26;
-  if (product.stock <= 0) {
+  if (isSoldOut(product)) {
     drawBadge(ctx, "Agotado", left, y, COLORS.soldOut);
-  } else if (product.compareAt !== undefined && product.compareAt > product.price) {
+  } else if (shown.compareAt !== undefined) {
     ctx.fillStyle = COLORS.muted;
     ctx.font = '400 32px "Space Mono", monospace';
     const label = "antes ";
-    const before = `${label}${soles(product.compareAt)}`;
+    const before = `${label}${soles(shown.compareAt)}`;
     ctx.fillText(before, left, y + 34);
     const beforeWidth = ctx.measureText(before).width;
     // Tachado a mano (canvas no tiene text-decoration), solo sobre la cifra: se mide
     // el ancho de «antes » con la fuente que realmente se cargó.
     const labelWidth = ctx.measureText(label).width;
     ctx.fillRect(left + labelWidth, y + 23, beforeWidth - labelWidth, 3);
-    const off = Math.round((1 - product.price / product.compareAt) * 100);
+    const off = Math.round((1 - shown.cents / shown.compareAt) * 100);
     drawBadge(ctx, `−${off} %`, left + beforeWidth + 18, y + 2, COLORS.sale);
     if (product.saleEndsAt !== undefined) {
       ctx.fillStyle = COLORS.sale;

@@ -3,16 +3,25 @@
 /**
  * @file Dibujo de una página del catálogo.
  * Responsabilidad única: pintar en un canvas una página ya distribuida
- * (cabecera con el logotipo, títulos de departamento, tarjetas de producto y
- * pie con WhatsApp) y devolver las zonas que deben ser enlaces en el PDF.
+ * (cabecera con el logotipo, títulos de departamento, tarjetas de producto,
+ * familias —un producto con cada uno de sus tipos— y pie con WhatsApp) y
+ * devolver las zonas que deben ser enlaces en el PDF.
  */
 
 import { ensureStoreFonts, wrapText } from "../media/canvas-text.js";
 import { loadBitmap, loadSvg } from "../media/image-loader.js";
 import { drawProductPhoto } from "../media/photo-draw.js";
+import { isSoldOut, isVariantAvailable } from "../../domain/availability.js";
+import { listPrice, shownPrice, shownPriceText, wholesaleTeaser } from "../../domain/line-price.js";
+import { pluralVariantName } from "../../domain/variant-kinds.js";
 import { soles } from "../../lib/format.js";
+import { familyCountLabel } from "./catalog-families.js";
 
 /** @typedef {import("../../types.js").Product} Product */
+/** @typedef {import("../../types.js").ProductVariant} ProductVariant */
+/** @typedef {import("./catalog-families.js").ProductFamily} ProductFamily */
+/** @typedef {import("./catalog-layout.js").Box} Box */
+/** @typedef {import("./catalog-layout.js").FamilyCell} FamilyCell */
 /** @typedef {import("./catalog-layout.js").PageSpec} PageSpec */
 /** @typedef {import("./catalog-layout.js").LaidOutPage<Product>} ProductPage */
 /** @typedef {import("./pdf-writer.js").PdfLink} PdfLink */
@@ -25,6 +34,8 @@ import { soles } from "../../lib/format.js";
  * @property {string} dateLabel    "noviembre de 2026"
  * @property {string} siteUrl      "https://nua-oficial.pages.dev"
  * @property {string} whatsapp     "51916669004"
+ * @property {(product: Product) => ProductFamily | null} familyOf
+ *   La familia de un producto: las variantes que enseña una por una (null si va como una tarjeta más).
  */
 
 /** Colores de la marca, en hexadecimal para canvas (los de css/tokens.css). */
@@ -87,20 +98,37 @@ function drawBadge(ctx, text, x, y, color, scale) {
 }
 
 /**
- * Plural en español de un nombre de variante: "Aroma" → "aromas", "Color" → "colores".
- * @param {string} word
- * @returns {string}
+ * Nota al pie de la foto ("6 o más: S/ 16.00 c/u"): el precio por mayor. En un
+ * catálogo que se reparte es justo lo que busca quien compra por cantidad.
+ * Si el texto no cabe a lo ancho de la tarjeta, la letra se achica hasta que quepa.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {string} text
+ * @param {number} x       Borde izquierdo de la nota.
+ * @param {number} bottom  Borde inferior de la nota.
+ * @param {number} maxWidth
+ * @param {number} scale
  */
-export function pluralVariantName(word) {
-  const lower = word.trim().toLowerCase();
-  if (lower === "") {
-    return "opciones";
+function drawPhotoNote(ctx, text, x, bottom, maxWidth, scale) {
+  const padding = 10 * scale;
+  let fontSize = Math.round(18 * scale);
+  ctx.font = `700 ${fontSize}px "Space Mono", monospace`;
+  let textWidth = ctx.measureText(text).width;
+  const room = maxWidth - padding * 2;
+  if (textWidth > room) {
+    fontSize = Math.max(10, Math.floor(fontSize * (room / textWidth)));
+    ctx.font = `700 ${fontSize}px "Space Mono", monospace`;
+    textWidth = ctx.measureText(text).width;
   }
-  if (/[aeiouáéó]$/.test(lower)) {
-    return `${lower}s`;
-  }
-  // Termina en consonante: "color" → "colores", "luz" → "luces".
-  return lower.endsWith("z") ? `${lower.slice(0, -1)}ces` : `${lower}es`;
+
+  const height = 30 * scale;
+  ctx.fillStyle = COLORS.accent;
+  ctx.beginPath();
+  ctx.roundRect(x, bottom - height, textWidth + padding * 2, height, 6 * scale);
+  ctx.fill();
+  ctx.fillStyle = COLORS.paper;
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x + padding, bottom - height / 2 + 1);
+  ctx.textBaseline = "alphabetic";
 }
 
 /**
@@ -112,8 +140,12 @@ function variantsLine(product) {
   if (product.variants.length < 2) {
     return "";
   }
-  const labels = product.variants.map((variant) => variant.label).join(", ");
-  return `${product.variants.length} ${pluralVariantName(product.variantName)}: ${labels}`;
+  // Las agotadas no se anuncian en un catálogo que se reparte: quien lo recibe las pediría.
+  const labels = product.variants.filter((variant) => variant.soldOut !== true).map((variant) => variant.label);
+  if (labels.length === 0) {
+    return "";
+  }
+  return `${labels.length} ${pluralVariantName(product.variantName)}: ${labels.join(", ")}`;
 }
 
 /**
@@ -122,8 +154,11 @@ function variantsLine(product) {
  * @param {Product} product
  * @param {{ x: number, y: number, width: number }} box
  * @param {PageSpec} spec
+ * @param {number} [memberCount]
+ *   Si el producto va como familia, cuántos tipos enseña a su lado: la tarjeta dice
+ *   solo cuántos son (sus nombres ya van, uno por uno, con su foto).
  */
-async function drawProduct(ctx, product, box, spec) {
+async function drawProduct(ctx, product, box, spec, memberCount = 0) {
   const s = spec.fontScale;
   const { x, y, width } = box;
 
@@ -140,10 +175,19 @@ async function drawProduct(ctx, product, box, spec) {
     ctx.fill();
   }
 
-  if (product.stock <= 0) {
+  // El precio anunciado: el más bajo de sus variantes («Desde…» si las hay más caras).
+  const shown = shownPrice(product);
+  if (isSoldOut(product)) {
     drawBadge(ctx, "Agotado", x + 12, y + 12, COLORS.soldOut, s);
-  } else if (product.compareAt !== undefined && product.compareAt > product.price) {
-    drawBadge(ctx, `−${Math.round((1 - product.price / product.compareAt) * 100)} %`, x + 12, y + 12, COLORS.sale, s);
+  } else if (shown.compareAt !== undefined) {
+    drawBadge(ctx, `−${Math.round((1 - shown.cents / shown.compareAt) * 100)} %`, x + 12, y + 12, COLORS.sale, s);
+  }
+
+  // El precio por mayor, si lo tiene: su primer escalón, igual que en la tarjeta de la tienda.
+  // De un agotado no se anuncia: quien recibe el catálogo lo pediría.
+  const wholesaleNote = isSoldOut(product) ? null : wholesaleTeaser(product, soles);
+  if (wholesaleNote !== null) {
+    drawPhotoNote(ctx, wholesaleNote, x + 12, y + spec.photo - 12, width - 24, s);
   }
 
   // Texto: posiciones proporcionales al alto reservado, para que sirva en ambos formatos.
@@ -156,7 +200,7 @@ async function drawProduct(ctx, product, box, spec) {
     ctx.fillText(line, x, textTop + t * 0.24 + index * 31 * s);
   });
 
-  const variants = variantsLine(product);
+  const variants = memberCount > 0 ? familyCountLabel(product, memberCount) : variantsLine(product);
   if (variants !== "") {
     ctx.fillStyle = COLORS.muted;
     ctx.font = `400 ${Math.round(18 * s)}px system-ui, sans-serif`;
@@ -165,19 +209,107 @@ async function drawProduct(ctx, product, box, spec) {
 
   ctx.fillStyle = COLORS.accent;
   ctx.font = `800 ${Math.round(34 * s)}px "Bricolage Grotesque", sans-serif`;
-  const price = soles(product.price);
+  const price = shownPriceText(product, soles);
   const priceY = textTop + t * 0.95;
   ctx.fillText(price, x, priceY);
 
-  if (product.compareAt !== undefined && product.compareAt > product.price) {
+  if (shown.compareAt !== undefined) {
     const priceWidth = ctx.measureText(price).width;
     ctx.fillStyle = COLORS.muted;
     ctx.font = `400 ${Math.round(19 * s)}px "Space Mono", monospace`;
-    const before = soles(product.compareAt);
+    const before = soles(shown.compareAt);
     const beforeX = x + priceWidth + 14;
     ctx.fillText(before, beforeX, priceY - 2);
     ctx.fillRect(beforeX, priceY - 9 * s, ctx.measureText(before).width, 2);
   }
+}
+
+/**
+ * Celda de un tipo dentro de una familia: su foto, su nombre y, si no todos
+ * cuestan lo mismo, su precio.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Product} product
+ * @param {ProductVariant} variant
+ * @param {FamilyCell} cell
+ * @param {PageSpec} spec
+ * @param {boolean} priced  La celda dice su precio (la distribución ya le reservó esa línea).
+ */
+async function drawVariantCell(ctx, product, variant, cell, spec, priced) {
+  const s = spec.fontScale;
+  const side = cell.width;
+  const available = isVariantAvailable(product, variant);
+
+  /** @type {import("../media/photo-draw.js").PhotoBox} */
+  const photoBox = { x: cell.x, y: cell.y, width: side, height: side, radius: 10, padding: 6, paper: COLORS.photoBg };
+  try {
+    // La miniatura basta para este tamaño; un tipo sin foto propia enseña la del producto.
+    const path = variant.thumbnail ?? variant.image ?? product.thumbnail;
+    drawProductPhoto(ctx, await loadBitmap(path), photoBox);
+  } catch {
+    ctx.fillStyle = photoBox.paper;
+    ctx.beginPath();
+    ctx.roundRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height, photoBox.radius);
+    ctx.fill();
+  }
+
+  if (!available) {
+    // Agotado (solo sale si se pidió incluir lo agotado): la foto se apaga y lo dice encima.
+    ctx.save();
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = COLORS.paper;
+    ctx.beginPath();
+    ctx.roundRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height, photoBox.radius);
+    ctx.fill();
+    ctx.restore();
+    drawBadge(ctx, "Agotado", cell.x + 6, cell.y + 6, COLORS.soldOut, s * 0.72);
+  }
+
+  // El nombre, en hasta tres líneas, y debajo el precio si cada tipo tiene el suyo.
+  const lineHeight = 21 * s;
+  const firstBaseline = cell.y + side + 23 * s;
+  ctx.fillStyle = available ? COLORS.ink : COLORS.muted;
+  ctx.font = `600 ${Math.round(17 * s)}px system-ui, sans-serif`;
+  const lines = wrapText(ctx, variant.label, cell.width, 3);
+  lines.forEach((line, index) => {
+    ctx.fillText(line, cell.x, firstBaseline + index * lineHeight);
+  });
+
+  if (priced) {
+    ctx.fillStyle = available ? COLORS.accent : COLORS.muted;
+    ctx.font = `700 ${Math.round(17 * s)}px "Space Mono", monospace`;
+    ctx.fillText(soles(listPrice(product, variant)), cell.x, firstBaseline + lines.length * lineHeight);
+  }
+}
+
+/**
+ * Columna izquierda de una familia que continúa en otra página: su nombre y su
+ * precio, para que las celdas de al lado no queden sin dueño. Cada página se
+ * tiene que entender sola: en un estado de WhatsApp se ve sin la anterior.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Product} product
+ * @param {Box} box
+ * @param {PageSpec} spec
+ */
+function drawFamilyContinuation(ctx, product, box, spec) {
+  const s = spec.fontScale;
+  const nameLineHeight = 31 * s;
+  const firstBaseline = box.y + 30 * s;
+
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `700 ${Math.round(27 * s)}px "Bricolage Grotesque", sans-serif`;
+  const lines = wrapText(ctx, product.name, box.width, 3);
+  lines.forEach((line, index) => {
+    ctx.fillText(line, box.x, firstBaseline + index * nameLineHeight);
+  });
+
+  const noteBaseline = firstBaseline + (lines.length - 1) * nameLineHeight + 27 * s;
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `400 ${Math.round(18 * s)}px system-ui, sans-serif`;
+  ctx.fillText("(continuación)", box.x, noteBaseline);
+
+  ctx.fillStyle = COLORS.accent;
+  ctx.font = `800 ${Math.round(28 * s)}px "Bricolage Grotesque", sans-serif`;
+  ctx.fillText(shownPriceText(product, soles), box.x, noteBaseline + 38 * s);
 }
 
 /**
@@ -233,7 +365,26 @@ export async function renderCatalogPage(page, spec, info) {
       ctx.fillText(title, placement.x, placement.y + placement.height * 0.62);
       continue;
     }
-    await drawProduct(ctx, placement.item, placement, spec);
+
+    if (placement.kind === "family") {
+      // Un producto con sus tipos: su tarjeta a la izquierda (o su nombre, si la familia
+      // viene de la página anterior) y, al lado, cada tipo con su foto y su nombre.
+      const family = info.familyOf(placement.item);
+      const members = family === null ? [] : family.members;
+      if (placement.first) {
+        await drawProduct(ctx, placement.item, placement.card, spec, members.length);
+      } else {
+        drawFamilyContinuation(ctx, placement.item, placement.card, spec);
+      }
+      for (const cell of placement.cells) {
+        const variant = members[cell.member];
+        if (family !== null && variant !== undefined) {
+          await drawVariantCell(ctx, placement.item, variant, cell, spec, family.priced);
+        }
+      }
+    } else {
+      await drawProduct(ctx, placement.item, placement, spec);
+    }
     links.push({
       x: placement.x,
       y: placement.y,

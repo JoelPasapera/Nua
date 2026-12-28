@@ -1,0 +1,85 @@
+# Comprobación automática de Núa (GitHub Actions).
+#
+# Cada vez que cambia el programa en la rama principal, GitHub revisa por su cuenta
+# que todo siga en pie: los tipos, las pruebas, las listas de módulos y la tienda y
+# el panel abiertos en un navegador de verdad. No publica ni cambia nada: solo avisa.
+#
+# ESTE ARCHIVO, AQUÍ, NO HACE NADA. Para activarlo hay que copiarlo a
+# .github/workflows/pruebas.yml desde la web de GitHub (los pasos están en
+# docs/GUIA-DEL-PANEL.md, «Comprobación automática»). No viaja ya activado porque
+# GitHub rechaza la subida entera si la clave con la que se sube no tiene permiso
+# para tocar esa carpeta; desde la web no hay ese problema.
+
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+    # Publicar el catálogo desde el panel no cambia el programa: no hace falta volver a comprobarlo.
+    paths-ignore:
+      - "data/**"
+      - "assets/productos/**"
+      - "docs/**"
+      - "**.md"
+  pull_request:
+  # Para lanzarla a mano desde la pestaña «Actions».
+  workflow_dispatch:
+
+# Solo lee el repositorio: no puede escribir en él ni publicar nada.
+permissions:
+  contents: read
+
+# Si llega otro cambio mientras se comprueba el anterior, se comprueba solo el último.
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Tipos, pruebas y navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Aquí no se salta ninguna prueba por falta de herramientas: si falta una, es un fallo.
+      NUA_REQUIRE_TOOLS: "1"
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v6
+
+      - name: Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          # El proyecto no tiene dependencias que guardar entre una comprobación y otra.
+          package-manager-cache: false
+
+      - name: Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # Un segundo par de ojos para los archivos que genera el panel: Excel, PDF y ZIP.
+      - name: Herramientas para contrastar los archivos generados
+        run: |
+          python -m pip install --quiet openpyxl pypdf
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet qpdf
+
+      - name: Archivos de versiones anteriores
+        run: node tools/ci/retirados.js
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Listas de módulos al día
+        run: npm run precarga -- --check
+
+      # Chrome ya viene instalado en los equipos de GitHub: se anota dónde está para las pruebas.
+      - name: Localizar Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser)" >> "$GITHUB_ENV"
+
+      - name: Tienda y panel en el navegador
+        run: npm run test:navegador

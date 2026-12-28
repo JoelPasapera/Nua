@@ -35,6 +35,14 @@ const CATALOG_PATH = "data/catalogo.json";
 const SETTINGS_PATH = "data/tienda.json";
 
 /**
+ * Cómo lee el panel el catálogo: con los productos ocultos. La tienda los
+ * descarta al leerlo; el panel es el único sitio donde se ven y se editan, y si
+ * no los conservara desaparecerían del catálogo en la siguiente publicación.
+ * @type {import("../data/catalog-loader.js").ParseOptions}
+ */
+const PANEL_PARSE = Object.freeze({ includeHidden: true });
+
+/**
  * Lee la cuenta de pedidos ya descontados a partir del texto del archivo.
  * Si el archivo no existe o no se entiende, se parte de una cuenta vacía.
  * @param {string | null} text
@@ -83,7 +91,7 @@ export async function loadEditableCatalog() {
         const settingsText = await readTextFile(client, snapshot, SETTINGS_PATH);
         const ledgerText = await readTextFile(client, snapshot, STOCK_LEDGER_PATH);
         return {
-          catalog: parseCatalog(JSON.parse(text)),
+          catalog: parseCatalog(JSON.parse(text), PANEL_PARSE),
           // Si el repositorio aún no tiene data/tienda.json, se parte de los datos por defecto.
           settings: settingsText === null ? structuredClone(DEFAULT_SETTINGS) : parseSettings(JSON.parse(settingsText)),
           stockLedger: ledgerFromText(ledgerText),
@@ -102,7 +110,7 @@ export async function loadEditableCatalog() {
 
   // Parámetro de tiempo: evita copias en caché del navegador.
   const [catalog, settings, stockLedger] = await Promise.all([
-    loadCatalog(`${CATALOG_PATH}?t=${Date.now()}`),
+    loadCatalog(`${CATALOG_PATH}?t=${Date.now()}`, undefined, PANEL_PARSE),
     loadStoreSettings(`${SETTINGS_PATH}?t=${Date.now()}`),
     loadLedgerFromSite(),
   ]);

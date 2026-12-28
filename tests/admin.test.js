@@ -18,6 +18,7 @@ import { thumbOf } from "../js/admin/image-store.js";
 import { blankProduct, createAdminState } from "../js/admin/admin-state.js";
 import { DEFAULT_SETTINGS } from "../js/data/store-settings.js";
 import { CATEGORIES, makeProduct } from "./fixtures.js";
+import { skipWithout } from "./helpers/tools.js";
 
 /* ---------------------------- Slugs ---------------------------- */
 
@@ -44,7 +45,7 @@ test("crc32 coincide con zlib", () => {
   assert.equal(crc32(bytes), zlib.crc32(bytes));
 });
 
-test("el ZIP generado se descomprime con una herramienta estándar", async () => {
+test("el ZIP generado se descomprime con una herramienta estándar", { skip: skipWithout("python") }, async () => {
   const zip = await createZip([
     { path: "data/catalogo.json", data: new Blob(['{"ok":true}']) },
     { path: "assets/productos/jabón/1.webp", data: new Blob([new Uint8Array([1, 2, 3])]) },
@@ -218,4 +219,52 @@ test("el enlace de un producto publicado solo cambia cuando se pide rehacerlo co
   assert.equal(admin.regenerateSlug("p040"), false);
   assert.equal(admin.store.getState().products[1].slug, "h-y-s");
   assert.equal(admin.regenerateSlug("no-existe"), false);
+});
+
+/* ---------------------------- Variantes: precio propio, agotado y precio por mayor ---------------------------- */
+
+test("el catálogo guarda el precio propio y el agotado de cada variante, y el precio por mayor", () => {
+  const product = makeProduct({
+    id: "p1",
+    slug: "shampoo",
+    price: 1700,
+    images: ["assets/productos/shampoo/a.webp", "assets/productos/shampoo/b.webp"],
+    variantName: "Tipo",
+    variants: [
+      { id: "hidratacion", label: " Hidratación ", image: "assets/productos/shampoo/b.webp" },
+      { id: "chico", label: "180 ml", price: 1000 },
+      { id: "men", label: "Men", soldOut: true },
+    ],
+    wholesale: [{ minQty: 6, price: 1600 }, { minQty: 12, price: 1500 }],
+  });
+  assert.deepEqual(validateCatalog([product], CATEGORIES), []);
+
+  const saved = JSON.parse(serializeCatalog([product], CATEGORIES)).products[0];
+  assert.deepEqual(saved.variants, [
+    { id: "hidratacion", label: "Hidratación", image: "assets/productos/shampoo/b.webp", thumbnail: thumbOf("assets/productos/shampoo/b.webp") },
+    { id: "chico", label: "180 ml", price: 1000 },
+    { id: "men", label: "Men", soldOut: true },
+  ]);
+  assert.deepEqual(saved.wholesale, [{ minQty: 6, price: 1600 }, { minQty: 12, price: 1500 }]);
+
+  // Un producto sin nada de esto no gana claves vacías.
+  const plain = JSON.parse(serializeCatalog([makeProduct({ id: "p2" })], CATEGORIES)).products[0];
+  assert.equal("wholesale" in plain, false);
+  assert.equal("variants" in plain, false);
+});
+
+test("el panel avisa de un precio propio o un precio por mayor mal puestos", () => {
+  /** @param {Partial<import("../js/types.js").Product>} changes */
+  const issuesOf = (changes) => validateCatalog([makeProduct({ id: "p1", price: 1700, ...changes })], CATEGORIES).map((issue) => issue.message);
+
+  assert.deepEqual(
+    issuesOf({ variants: [{ id: "a", label: "A", price: 0 }, { id: "b", label: "B" }] }),
+    ["El precio propio de «A» debe ser mayor que 0 (o déjalo vacío para usar el del producto)."],
+  );
+  assert.deepEqual(issuesOf({ wholesale: [{ minQty: 1, price: 1600 }] }), ["Precio por mayor: la cantidad mínima debe ser 2 o más."]);
+  assert.deepEqual(issuesOf({ wholesale: [{ minQty: 6, price: 1700 }] }), ["Precio por mayor: debe ser menor que el precio normal del producto."]);
+  assert.deepEqual(issuesOf({ wholesale: [{ minQty: 6, price: 1600 }, { minQty: 6, price: 1500 }] }), ["Precio por mayor: cada escalón debe pedir más unidades que el anterior."]);
+  assert.deepEqual(issuesOf({ wholesale: [{ minQty: 6, price: 1600 }, { minQty: 12, price: 1600 }] }), ["Precio por mayor: cada escalón debe costar menos que el anterior."]);
+  // En oferta, el precio por mayor se compara con el precio normal (el tachado), no con el rebajado.
+  assert.deepEqual(issuesOf({ price: 1500, compareAt: 1700, wholesale: [{ minQty: 6, price: 1600 }] }), []);
 });

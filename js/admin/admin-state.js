@@ -10,6 +10,7 @@
  */
 
 import { createStore } from "../core/store.js";
+import { SINGLE_VARIANT_ID } from "../data/commerce-rules.js";
 import { DEFAULT_VARIANT_KIND } from "../domain/variant-kinds.js";
 import { nextProductId, slugify, uniqueSlug } from "./slug.js";
 import { EMPTY_LEDGER } from "./stock/stock-ledger.js";
@@ -70,7 +71,7 @@ export function blankProduct(id, category) {
     thumbnail: "",
     images: [],
     variantName: DEFAULT_VARIANT_KIND,
-    variants: [{ id: "unica", label: "Única" }],
+    variants: [{ id: SINGLE_VARIANT_ID, label: "Única" }],
   };
 }
 

@@ -63,25 +63,62 @@ async function errorMessage(response) {
 }
 
 /**
- * @typedef {{ ok: true, orders: OrderView[], configured: boolean, onlinePayments: boolean } | { ok: false, message: string }} OrdersResult
+ * Una página de pedidos. `next` es la marca para pedir la siguiente; null si no hay más.
+ * @typedef {{ ok: true, orders: OrderView[], next: string | null, configured: boolean, onlinePayments: boolean } | { ok: false, message: string }} OrdersResult
  */
 
 /**
- * Pedidos registrados (panel).
+ * Páginas que se piden como mucho al leer todos los pedidos: un tope para que
+ * una respuesta rara del servidor no deje al panel pidiendo páginas sin fin.
+ * Con 500 pedidos por página son 250 000 pedidos.
+ */
+const MAX_PAGES = 500;
+
+/**
+ * Pedidos registrados (panel): los más recientes o, con `before`, la página que sigue.
  * @param {string} token  Clave de GitHub del panel.
+ * @param {string | null} [before]  El `next` de la página anterior.
  * @returns {Promise<OrdersResult>}
  */
-export async function fetchOrders(token) {
+export async function fetchOrders(token, before = null) {
+  const url = before === null ? "/api/pedidos" : `/api/pedidos?antes=${encodeURIComponent(before)}`;
   try {
-    const response = await fetch("/api/pedidos", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     if (!response.ok) {
       return { ok: false, message: await errorMessage(response) };
     }
-    const data = /** @type {{ orders: OrderView[], configured: boolean, onlinePayments: boolean }} */ (await response.json());
-    return { ok: true, orders: data.orders, configured: data.configured, onlinePayments: data.onlinePayments };
+    const data = /** @type {{ orders: OrderView[], next?: string | null, configured: boolean, onlinePayments: boolean }} */ (await response.json());
+    return { ok: true, orders: data.orders, next: data.next ?? null, configured: data.configured, onlinePayments: data.onlinePayments };
   } catch {
     return { ok: false, message: "No se pudo conectar con el servidor de pedidos." };
   }
+}
+
+/**
+ * Todos los pedidos registrados, página a página (para la copia en Excel).
+ * @param {string} token
+ * @param {(loaded: number) => void} [onProgress]  Avisa de cuántos pedidos van leídos tras cada página.
+ * @returns {Promise<{ ok: true, orders: OrderView[] } | { ok: false, message: string }>}
+ */
+export async function fetchAllOrders(token, onProgress) {
+  /** @type {OrderView[]} */
+  const orders = [];
+  /** @type {string | null} */
+  let before = null;
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const result = await fetchOrders(token, before);
+    if (!result.ok) {
+      return result;
+    }
+    orders.push(...result.orders);
+    onProgress?.(orders.length);
+    if (result.next === null) {
+      return { ok: true, orders };
+    }
+    before = result.next;
+  }
+  return { ok: false, message: "Hay demasiados pedidos para leerlos de una vez. Inténtalo de nuevo o pide ayuda." };
 }
 
 /**

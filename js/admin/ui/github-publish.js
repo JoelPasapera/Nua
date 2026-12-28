@@ -21,6 +21,7 @@ import { MONTHLY_BUILDS, budgetLevel, budgetText, daysToNextMonth, monthStart } 
 import { clearGitHubConfig, readGitHubConfig } from "../github/github-config.js";
 import { openRepository, publishToGitHub, readSnapshot } from "../github/github-publisher.js";
 import { findOrphans } from "../github/publish-plan.js";
+import { retiredFilesIn } from "../github/retired-files.js";
 import { stockLedgerFile } from "../stock/stock-file.js";
 import { confirmAction } from "./confirm-dialog.js";
 import { openGitHubConnectDialog } from "./github-connect-dialog.js";
@@ -238,6 +239,8 @@ export function initGitHubPublish(admin, toast, status, loaded, review) {
 
       /** Fotos borradas en esta publicación, para contarlas en el aviso. */
       let orphanCount = 0;
+      /** Archivos antiguos del programa retirados en esta publicación. */
+      let retiredCount = 0;
       const result = await publishToGitHub(client, {
         files: [
           ...photos.map(([path, data]) => ({ path, data })),
@@ -247,10 +250,13 @@ export function initGitHubPublish(admin, toast, status, loaded, review) {
           { path: CATALOG_PATH, data: catalogBlob },
         ],
         // Las fotos que ya no usa ningún producto se quitan: siguen en el historial de GitHub por si hicieran falta.
+        // Y con ellas, los archivos de versiones anteriores del programa que una actualización dejó sueltos.
         chooseDeletions: (current) => {
           const orphans = findOrphans(current.files, IMAGES_DIR, referenced);
+          const retired = retiredFilesIn(current.files);
           orphanCount = orphans.length;
-          return orphans;
+          retiredCount = retired.length;
+          return [...orphans, ...retired];
         },
         message: commitMessage(state.products.length),
         onProgress: (text) => status.progress(text),
@@ -274,7 +280,8 @@ export function initGitHubPublish(admin, toast, status, loaded, review) {
       const published = publishedThisMonth();
       const budgetNote = published !== null && budgetLevel(published) !== "ok" ? ` Van ${published} de ${MONTHLY_BUILDS} publicaciones este mes.` : "";
       const cleanup = orphanCount > 0 ? ` Se quitaron ${pluralize(orphanCount, "foto", "fotos")} que ya no se usaban.` : "";
-      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}${budgetNote}${pendingNote}`, {
+      const tidy = retiredCount > 0 ? ` Se retiraron ${pluralize(retiredCount, "archivo antiguo", "archivos antiguos")} del programa que ya no se usaban.` : "";
+      toast.show(`Publicado. La tienda se actualiza en 1 o 2 minutos.${cleanup}${tidy}${budgetNote}${pendingNote}`, {
         tone: "success",
         durationMs: 9000,
         action: { label: "Abrir tienda", onClick: () => window.open(storeUrl(), "_blank", "noopener") },

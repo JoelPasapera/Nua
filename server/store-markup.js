@@ -20,16 +20,19 @@
  *   popularHtml       ↔ js/ui/popular-row.js (y miniCardHtml ↔ createMiniCard)
  *   howToBuyHtml      ↔ js/ui/how-to-buy.js
  *   purchaseNotesHtml ↔ js/ui/components/purchase-notes.js
+ *   homeHeadingHtml   ↔ js/ui/page-meta.js (el titular de la portada)
  * Funciones puras: se prueban en Node.
  */
 
 import { escapeHtml, tag } from "./html.js";
+import { shownPrice } from "../js/domain/line-price.js";
 import { namedWithOwnBackground } from "../js/domain/photo-name.js";
 import { purchaseDetails, purchaseSteps } from "../js/domain/purchase-info.js";
 import {
   cardBadges,
   cardButton,
   cardPhotoLoading,
+  cardWholesaleNote,
   departmentNavItems,
   popularPhotoLoading,
   popularRow,
@@ -39,7 +42,7 @@ import {
   visibleDepartments,
 } from "../js/domain/storefront.js";
 import { formatMoney, formatRating, ratingLabel } from "../js/lib/format.js";
-import { HEART_PATH } from "../js/lib/icons.js";
+import { HEART_PATH, SCRIBBLE_PATH, SCRIBBLE_VIEWBOX } from "../js/lib/icons.js";
 import { categoryPagePath, productPath } from "../js/core/router.js";
 
 /** @typedef {import("../js/types.js").Product} Product */
@@ -80,12 +83,15 @@ function productImageHtml(src, size, loading) {
  * @returns {string}
  */
 function priceHtml(product) {
-  const hasDiscount = product.compareAt !== undefined && product.compareAt > product.price;
-  const current = tag("span", { class: hasDiscount ? "price__current price__current--sale" : "price__current" }, escapeHtml(formatMoney(product.price)));
-  const before = hasDiscount && product.compareAt !== undefined
-    ? tag("s", { class: "price__before" }, tag("span", { class: "visually-hidden" }, "Antes: ") + escapeHtml(formatMoney(product.compareAt)))
+  const shown = shownPrice(product);
+  const hasDiscount = shown.compareAt !== undefined;
+  // Si las variantes cuestan distinto, el más bajo con «Desde» delante.
+  const from = shown.isFrom ? tag("span", { class: "price__from" }, "Desde ") : "";
+  const current = tag("span", { class: hasDiscount ? "price__current price__current--sale" : "price__current" }, escapeHtml(formatMoney(shown.cents)));
+  const before = shown.compareAt !== undefined
+    ? tag("s", { class: "price__before" }, tag("span", { class: "visually-hidden" }, "Antes: ") + escapeHtml(formatMoney(shown.compareAt)))
     : "";
-  return tag("p", { class: "price price--s" }, current + before);
+  return tag("p", { class: "price price--s" }, from + current + before);
 }
 
 /**
@@ -99,6 +105,17 @@ function ratingHtml(product) {
     tag("span", { class: "rating__stars", "aria-hidden": "true" }, tag("span", { class: "rating__fill" }))
     + tag("span", { class: "rating__value mono", "aria-hidden": "true" }, formatRating(product.rating))
     + tag("span", { class: "rating__count", "aria-hidden": "true" }, `(${product.reviews})`));
+}
+
+/**
+ * Precio por mayor de la tarjeta: su primer escalón («6 o más: S/ 16.00 c/u»),
+ * igual que en js/ui/components/product-card.js.
+ * @param {Product} product
+ * @returns {string}
+ */
+function wholesaleNoteHtml(product) {
+  const note = cardWholesaleNote(product);
+  return note === null ? "" : tag("p", { class: "product-card__wholesale mono" }, escapeHtml(note));
 }
 
 /**
@@ -168,6 +185,7 @@ export function productCardHtml(product, options) {
     + (product.reviews > 0 ? ratingHtml(product) : "")
     + tag("p", { class: "product-card__desc" }, escapeHtml(product.description))
     + variantSummaryHtml(product)
+    + wholesaleNoteHtml(product)
     + tag("div", { class: "product-card__foot" }, priceHtml(product) + addButton));
 
   return tag("li", { class: "product-card", "data-product-id": product.id },
@@ -304,6 +322,21 @@ export function howToBuyHtml(settings) {
     : tag("div", { class: "how-to-buy__details" }, tag("h3", { class: "how-to-buy__title" }, "Entregas y pagos") + notes);
 
   return stepsBlock + detailsBlock;
+}
+
+/**
+ * Titular de la portada: el comienzo y, si la tienda la escribió, la frase
+ * final subrayada a mano. Idéntico al que dibuja js/ui/page-meta.js: el mismo
+ * texto, un espacio y el mismo <span> con su trazo.
+ * @param {import("../js/data/store-settings.js").HomeSettings} home
+ * @returns {string}
+ */
+export function homeHeadingHtml(home) {
+  if (home.highlight === "") {
+    return escapeHtml(home.heading);
+  }
+  const stroke = tag("svg", { viewBox: SCRIBBLE_VIEWBOX, preserveAspectRatio: "none", "aria-hidden": "true" }, tag("path", { d: SCRIBBLE_PATH }));
+  return `${escapeHtml(home.heading)} ${tag("span", { class: "intro__scribble" }, escapeHtml(home.highlight) + stroke)}`;
 }
 
 /**

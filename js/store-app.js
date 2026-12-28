@@ -40,6 +40,7 @@ import { initCartDrawer } from "./ui/cart-drawer.js";
 import { initPaymentResult } from "./ui/payment-result.js";
 import { initRecentList } from "./ui/recent-list.js";
 import { initReorderSection } from "./ui/reorder-section.js";
+import { initSharedList } from "./ui/shared-list.js";
 import { createCartCommands } from "./ui/cart-commands.js";
 import { initDepartmentNav } from "./ui/department-nav.js";
 import { initDepartmentShowcase } from "./ui/department-showcase.js";
@@ -77,9 +78,12 @@ async function main(retry) {
   const repository = createCatalogRepository(catalog.products, catalog.categories, catalog.popular);
   const searchIndex = new SearchIndex(repository.products, repository.categoriesById);
 
-  // 3. Estado.
-  const store = createStore(createInitialState(repository));
-  const actions = createActions(store, repository);
+  // 3. Estado. Los datos de la tienda (que se pidieron a la vez que el catálogo) traen el máximo
+  //    de unidades por línea, con el que se ajusta la lista guardada y se limita lo que se añade.
+  const settings = await settingsPromise;
+  const maxPerLine = settings.limits.maxPerLine;
+  const store = createStore(createInitialState(repository, maxPerLine));
+  const actions = createActions(store, repository, maxPerLine);
   const selectors = createSelectors(repository, searchIndex);
   initPersistence(store);
 
@@ -95,7 +99,7 @@ async function main(retry) {
     repository,
     searchIndex,
     toast: initToaster(),
-    settings: await settingsPromise,
+    settings,
   };
 
   // 5. Interfaz.
@@ -124,6 +128,8 @@ async function main(retry) {
   initConnectionStatus(ctx);
   // Si se vuelve de Mercado Pago, confirma el pago y muestra el resultado.
   initPaymentResult(ctx, cartDrawer.open);
+  // Si se entró con un enlace de lista compartida, enseña qué trae y pregunta qué hacer con ella.
+  initSharedList(ctx, cartDrawer.open);
 
   document.documentElement.dataset.ready = "true";
   return ctx;

@@ -12,6 +12,7 @@
 import { el, requireElement, replaceChildren } from "../lib/dom.js";
 import { debounce } from "../lib/debounce.js";
 import { createProductImage } from "./components/product-image.js";
+import { shownPriceText } from "../domain/line-price.js";
 import { formatMoney } from "../lib/format.js";
 
 /** @typedef {import("../types.js").Product} Product */
@@ -73,7 +74,7 @@ export function initSearchBox(ctx) {
           el("span", { className: "search__option-name", text: product.name }),
           el("span", { className: "search__option-meta", text: `${product.brand}, en ${category}` }),
         ]),
-        el("span", { className: "search__option-price mono", text: formatMoney(product.price) }),
+        el("span", { className: "search__option-price mono", text: shownPriceText(product, formatMoney) }),
       ],
     );
   }
